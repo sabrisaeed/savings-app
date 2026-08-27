@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تطبيق تتبع المصروفات والادخار - كتاب الادخار</title>
+    <meta name="theme-color" content="#2e7d32">
+    <meta name="description" content="تطبيق تفاعلي لتتبع المصروفات وتقسيم الراتب وإدارة الادخار وفق منهجية كتاب الادخار.">
+    <link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/2953/2953361.png">
+    <style>
+        :root {
+            --primary: #2e7d32;
+            --primary-light: #4caf50;
+            --bg: #f4f6f8;
+            --card-bg: #ffffff;
+            --text: #333333;
+            --text-muted: #666666;
+            --danger: #e53935;
+            --accent: #ff9800;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background-color: var(--bg); color: var(--text); padding-bottom: 30px; }
+        header { background: linear-gradient(135deg, #1b5e20, #2e7d32); color: white; padding: 24px 16px; text-align: center; border-bottom-left-radius: 20px; border-bottom-right-radius: 20px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+        header h1 { font-size: 1.6rem; margin-bottom: 6px; }
+        header p { font-size: 0.9rem; opacity: 0.9; }
+        .container { max-width: 500px; margin: 0 auto; padding: 16px; }
+        .card { background: var(--card-bg); border-radius: 14px; padding: 20px; margin-bottom: 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+        .balance-summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; text-align: center; }
+        .balance-item span { display: block; font-size: 0.8rem; color: var(--text-muted); margin-bottom: 4px; }
+        .balance-item strong { font-size: 1.1rem; }
+        .income-text { color: var(--primary); }
+        .expense-text { color: var(--danger); }
+        .savings-text { color: var(--accent); }
+        .form-group { margin-bottom: 14px; }
+        .form-group label { display: block; font-size: 0.85rem; margin-bottom: 6px; color: var(--text-muted); }
+        .form-control { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 8px; font-size: 0.95rem; outline: none; }
+        .form-control:focus { border-color: var(--primary); }
+        .btn { width: 100%; padding: 12px; border: none; border-radius: 8px; background: var(--primary); color: white; font-size: 1rem; font-weight: bold; cursor: pointer; transition: background 0.2s; }
+        .btn:hover { background: #236127; }
+        .rule-card { background: #e8f5e9; border-right: 4px solid var(--primary); padding: 12px; border-radius: 6px; font-size: 0.85rem; line-height: 1.5; margin-top: 10px; }
+        .transaction-list { list-style: none; }
+        .transaction-item { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid #eee; }
+        .tx-details strong { display: block; font-size: 0.95rem; }
+        .tx-details small { color: var(--text-muted); font-size: 0.75rem; }
+        .tx-amount { font-weight: bold; font-size: 1rem; }
+        .delete-btn { color: #999; background: none; border: none; cursor: pointer; font-size: 1.1rem; margin-right: 10px; }
+        .delete-btn:hover { color: var(--danger); }
+        .pwa-banner { background: #fff3e0; border: 1px solid #ffe0b2; padding: 12px; border-radius: 10px; text-align: center; margin-bottom: 16px; font-size: 0.85rem; }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>تطبيق تتبع المصروفات</h1>
+        <p>هدية مرافقة لـ "كتاب من الراتب إلى الادخار"</p>
+    </header>
+    <div class="container">
+        <div id="pwaNotice" class="pwa-banner">
+            📲 <strong>ثبّت التطبيق على جوالك:</strong> اضغط على خيارات المتصفح (⋮ أو 📤) ثم اختر <strong>"إضافة إلى الشاشة الرئيسية"</strong>.
+        </div>
+        <div class="card">
+            <div class="balance-summary">
+                <div class="balance-item"><span>الدخل/الراتب</span><strong class="income-text" id="totalIncome">0</strong></div>
+                <div class="balance-item"><span>المصروفات</span><strong class="expense-text" id="totalExpense">0</strong></div>
+                <div class="balance-item"><span>المدخرات</span><strong class="savings-text" id="totalSavings">0</strong></div>
+            </div>
+        </div>
+        <div class="card">
+            <h3>💡 حاسبة تقسيم الراتب (قاعدة 50/30/20)</h3>
+            <div class="form-group" style="margin-top: 10px;">
+                <label>أدخل صافي الراتب الشهرى:</label>
+                <input type="number" id="salaryInput" class="form-control" placeholder="مثال: 5000">
+            </div>
+            <button class="btn" onclick="calculateSalarySplit()">حساب التوزيع الموصى به</button>
+            <div id="salarySplitResult" style="display:none; margin-top: 14px;">
+                <div class="rule-card">
+                    <strong>التوزيع المالي حسب منهجية الكتاب:</strong><br>
+                    • <strong>الاحتياجات (50%):</strong> <span id="needsVal">0</span><br>
+                    • <strong>الرغبات والكماليات (30%):</strong> <span id="wantsVal">0</span><br>
+                    • <strong>الادخار والاستثمار (20%):</strong> <span id="savingsVal">0</span>
+                </div>
+            </div>
+        </div>
+        <div class="card">
+            <h3>➕ تسجيل معاملة جديدة</h3>
+            <div class="form-group" style="margin-top: 10px;">
+                <label>نوع المعاملة:</label>
+                <select id="txType" class="form-control">
+                    <option value="expense">مصروف (خرج)</option>
+                    <option value="income">دخل / راتب (دخل)</option>
+                    <option value="savings">تحويل للادخار</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>المبلغ:</label>
+                <input type="number" id="txAmount" class="form-control" placeholder="0.00">
+            </div>
+            <div class="form-group">
+                <label>الوصف / التصنيف:</label>
+                <input type="text" id="txDesc" class="form-control" placeholder="مثال: تسوق سوبرماركت، فواتير...">
+            </div>
+            <button class="btn" onclick="addTransaction()">حفظ المعاملة</button>
+        </div>
+        <div class="card">
+            <h3>📋 سجل المعاملات الأخيرة</h3>
+            <ul id="txList" class="transaction-list" style="margin-top: 10px;"></ul>
+        </div>
+    </div>
+    <script>
+        let transactions = JSON.parse(localStorage.getItem('book_savings_app_data')) || [];
+        function saveAndRender() { localStorage.setItem('book_savings_app_data', JSON.stringify(transactions)); render(); }
+        function calculateSalarySplit() {
+            const salary = parseFloat(document.getElementById('salaryInput').value);
+            if (!salary || salary <= 0) return;
+            document.getElementById('needsVal').textContent = (salary * 0.50).toFixed(2);
+            document.getElementById('wantsVal').textContent = (salary * 0.30).toFixed(2);
+            document.getElementById('savingsVal').textContent = (salary * 0.20).toFixed(2);
+            document.getElementById('salarySplitResult').style.display = 'block';
+        }
+        function addTransaction() {
+            const type = document.getElementById('txType').value;
+            const amount = parseFloat(document.getElementById('txAmount').value);
+            const desc = document.getElementById('txDesc').value.trim() || 'بدون عنوان';
+            if (!amount || amount <= 0) { alert('الرجاء أدخال مبلغ صحيح'); return; }
+            transactions.unshift({ id: Date.now(), type, amount, desc, date: new Date().toLocaleDateString('ar-EG') });
+            document.getElementById('txAmount').value = ''; document.getElementById('txDesc').value = '';
+            saveAndRender();
+        }
+        function deleteTx(id) { transactions = transactions.filter(t => t.id !== id); saveAndRender(); }
+        function render() {
+            const listEl = document.getElementById('txList'); listEl.innerHTML = '';
+            let totalInc = 0, totalExp = 0, totalSav = 0;
+            if (transactions.length === 0) listEl.innerHTML = '<li style="text-align:center; color:#999; padding:15px;">لا توجد معاملات مسجلة بعد.</li>';
+            transactions.forEach(tx => {
+                if (tx.type === 'income') totalInc += tx.amount;
+                if (tx.type === 'expense') totalExp += tx.amount;
+                if (tx.type === 'savings') totalSav += tx.amount;
+                const li = document.createElement('li'); li.className = 'transaction-item';
+                let colorClass = 'expense-text', prefix = '-';
+                if (tx.type === 'income') { colorClass = 'income-text'; prefix = '+'; }
+                if (tx.type === 'savings') { colorClass = 'savings-text'; prefix = '💰'; }
+                li.innerHTML = `<div class="tx-details"><strong>${tx.desc}</strong><small>${tx.date}</small></div><div style="display:flex; align-items:center;"><span class="tx-amount ${colorClass}">${prefix} ${tx.amount.toFixed(2)}</span><button class="delete-btn" onclick="deleteTx(${tx.id})">✕</button></div>`;
+                listEl.appendChild(li);
+            });
+            document.getElementById('totalIncome').textContent = totalInc.toFixed(2);
+            document.getElementById('totalExpense').textContent = totalExp.toFixed(2);
+            document.getElementById('totalSavings').textContent = totalSav.toFixed(2);
+        }
+        render();
+    </script>
+</body>
+</html>
