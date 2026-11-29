@@ -1,17 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-    <link rel="manifest" href="./manifest.json">
-<link rel="apple-touch-icon" href="./icon-192.png">
-<meta name="theme-color" content="#16a34a">
-<script>
-  if ("serviceWorker" in navigator) {
-    window.addEventListener("load", () => {
-      navigator.serviceWorker.register("./sw.js").catch(() => {});
-    });
-  }
-</script>
-    
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>من الراتب إلى الادخار | Du salaire à l’épargne</title>
@@ -141,6 +130,28 @@
                         <option value="2026" class="text-slate-800">2026</option>
                         <option value="2027" class="text-slate-800">2027</option>
                         <option value="2028" class="text-slate-800">2028</option>
+                        <option value="2029" class="text-slate-800">2029</option>
+                        <option value="2030" class="text-slate-800">2030</option>
+                        <option value="2031" class="text-slate-800">2031</option>
+                        <option value="2032" class="text-slate-800">2032</option>
+                        <option value="2033" class="text-slate-800">2033</option>
+                        <option value="2034" class="text-slate-800">2034</option>
+                        <option value="2035" class="text-slate-800">2035</option>
+                        <option value="2036" class="text-slate-800">2036</option>
+                        <option value="2037" class="text-slate-800">2037</option>
+                        <option value="2038" class="text-slate-800">2038</option>
+                        <option value="2039" class="text-slate-800">2039</option>
+                        <option value="2040" class="text-slate-800">2040</option>
+                        <option value="2041" class="text-slate-800">2041</option>
+                        <option value="2042" class="text-slate-800">2042</option>
+                        <option value="2043" class="text-slate-800">2043</option>
+                        <option value="2044" class="text-slate-800">2044</option>
+                        <option value="2045" class="text-slate-800">2045</option>
+                        <option value="2046" class="text-slate-800">2046</option>
+                        <option value="2047" class="text-slate-800">2047</option>
+                        <option value="2048" class="text-slate-800">2048</option>
+                        <option value="2049" class="text-slate-800">2049</option>
+                        <option value="2050" class="text-slate-800">2050</option>
                     </select>
                 </div>
             </div>
@@ -223,11 +234,11 @@
                     <div class="grid grid-cols-2 gap-2 pt-2 border-t border-white/15">
                         <button type="button" onclick="openQuickActionModal('ef_deposit')" class="py-2 px-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-forest-950 font-extrabold text-xs transition flex items-center justify-center gap-1.5 shadow-sm">
                             <i class="fa-solid fa-plus"></i>
-                            <span id="ui-btn-ef-deposit"> إيداع</span>
+                            <span id="ui-btn-ef-deposit">+ إيداع</span>
                         </button>
                         <button type="button" onclick="openQuickActionModal('ef_withdraw')" class="py-2 px-3 rounded-xl bg-white/10 hover:bg-rose-500/30 text-rose-200 border border-white/15 font-bold text-xs transition flex items-center justify-center gap-1.5">
                             <i class="fa-solid fa-minus"></i>
-                            <span id="ui-btn-ef-withdraw"> سحب طارئ</span>
+                            <span id="ui-btn-ef-withdraw">- سحب طارئ</span>
                         </button>
                     </div>
                 </div>
@@ -387,33 +398,36 @@
                 </div>
             </div>
 
-            <!-- Charts & 50/30/20 Progress -->
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-                <div class="lg:col-span-7 bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80">
-                    <div class="mb-4">
-                        <h3 id="ui-chart-title" class="text-base font-extrabold text-slate-800">تحليل قاعدة 50 / 30 / 20 (المخطط مقابل الفعلي)</h3>
-                        <p id="ui-chart-sub" class="text-xs text-slate-500">مقارنة مصروفاتك وادخارك الفعلي بالنسب المثالية من دخلك</p>
+            <!-- Actual-data analytics: no percentage budgeting rules -->
+            <div class="space-y-4">
+                <div>
+                    <h3 id="analytics-title" class="text-lg font-extrabold text-slate-800">التحليلات المالية</h3>
+                    <p id="analytics-subtitle" class="text-sm text-slate-500 mt-1">قراءة فعلية لحركة الأموال خلال السنة المحددة</p>
+                </div>
+                <div class="grid grid-cols-1 xl:grid-cols-2 gap-5">
+                    <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200/80">
+                        <h4 id="analytics-cashflow-title" class="font-bold text-slate-700 mb-3">الدخل والمصروفات والفائض شهرياً</h4>
+                        <div class="relative h-64"><canvas id="analytics-cashflow-chart"></canvas></div>
                     </div>
-                    <div class="h-64 relative">
-                        <canvas id="ruleChart"></canvas>
+                    <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200/80">
+                        <h4 id="analytics-balances-title" class="font-bold text-slate-700 mb-3">تطور الأرصدة</h4>
+                        <div class="relative h-64"><canvas id="analytics-balances-chart"></canvas></div>
+                    </div>
+                    <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200/80 xl:col-span-2">
+                        <h4 id="analytics-progress-title" class="font-bold text-slate-700 mb-3">سداد الديون والإضافات إلى الادخار</h4>
+                        <div class="relative h-64"><canvas id="analytics-progress-chart"></canvas></div>
                     </div>
                 </div>
+            </div>
 
-                <div class="lg:col-span-5 bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 flex flex-col justify-between">
-                    <div>
-                        <h3 id="ui-rule-box-title" class="text-base font-extrabold text-slate-800 mb-3">تقييم الالتزام بالميزانية</h3>
-                        <div id="dashboard-rule-list" class="space-y-3"></div>
-                    </div>
-
-                    <!-- Quick Backup / Reset Strip -->
-                    <div class="mt-5 pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
-                        <button type="button" onclick="exportBackupJSON()" class="text-xs font-bold py-2 px-3 rounded-lg bg-emerald-50 text-forest-800 hover:bg-emerald-100 transition border border-emerald-200 flex items-center gap-1.5">
-                            <i class="fa-solid fa-download"></i> <span id="ui-btn-backup-quick">حفظ نسخة JSON</span>
-                        </button>
-                        <button type="button" onclick="openResetModal()" class="text-xs font-bold py-2 px-3 rounded-lg bg-rose-50 text-rose-700 hover:bg-rose-100 transition border border-rose-200 flex items-center gap-1.5">
-                            <i class="fa-solid fa-rotate-left"></i> <span id="ui-btn-reset-quick">تصفير شامل</span>
-                        </button>
-                    </div>
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <button type="button" onclick="exportBackupJSON()" class="text-xs font-bold py-2 px-3 rounded-lg bg-emerald-50 text-forest-800 hover:bg-emerald-100 transition border border-emerald-200 flex items-center gap-1.5">
+                        <i class="fa-solid fa-download"></i> <span id="ui-btn-backup-quick">حفظ نسخة JSON</span>
+                    </button>
+                    <button type="button" onclick="openResetModal()" class="text-xs font-bold py-2 px-3 rounded-lg bg-rose-50 text-rose-700 hover:bg-rose-100 transition border border-rose-200 flex items-center gap-1.5">
+                        <i class="fa-solid fa-rotate-left"></i> <span id="ui-btn-reset-quick">تصفير شامل</span>
+                    </button>
                 </div>
             </div>
 
@@ -441,6 +455,11 @@
                         </div>
 
                         <div>
+                            <label id="ui-lbl-desc" class="block text-xs font-bold text-slate-600 mb-1">الوصف / البيان</label>
+                            <input type="text" id="tx-desc" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-semibold focus:outline-none focus:border-forest-700 focus:ring-2 focus:ring-forest-700/20">
+                        </div>
+
+                        <div>
                             <label id="ui-lbl-cat" class="block text-xs font-bold text-slate-600 mb-1">الفئة (تحدد النوع تلقائياً)</label>
                             <select id="tx-category" onchange="updateCategoryPreview()" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-semibold bg-white focus:outline-none focus:border-forest-700 focus:ring-2 focus:ring-forest-700/20"></select>
                             <div class="mt-1.5 flex items-center justify-between text-xs">
@@ -453,11 +472,6 @@
                             <label class="block text-xs font-bold text-slate-600 mb-1"><span id="ui-lbl-amount">المبلغ</span> (<span class="currency-label">DJF</span>)</label>
                             <input type="number" id="tx-amount" step="any" min="0.01" placeholder="5000" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-bold focus:outline-none focus:border-forest-700 focus:ring-2 focus:ring-forest-700/20">
                             <p id="tx-amount-error" class="text-xs font-bold text-rose-600 mt-1 hidden"></p>
-                        </div>
-
-                        <div>
-                            <label id="ui-lbl-desc" class="block text-xs font-bold text-slate-600 mb-1">الوصف / البيان</label>
-                            <input type="text" id="tx-desc" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-semibold focus:outline-none focus:border-forest-700 focus:ring-2 focus:ring-forest-700/20">
                         </div>
 
                         <button type="submit" class="w-full bg-forest-800 hover:bg-forest-900 text-white font-extrabold py-3 rounded-xl shadow-md transition flex items-center justify-center gap-2 text-sm">
@@ -567,34 +581,11 @@
                     </div>
                 </div>
 
-                <!-- 50/30/20 Rule Synthesis Table -->
-                <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200/80">
-                    <h3 class="text-base font-extrabold text-slate-800 mb-4 flex items-center gap-2">
-                        <i class="fa-solid fa-layer-group text-forest-700"></i>
-                        <span id="ui-stmt-rule-title">ملخص قاعدة 50 / 30 / 20</span>
-                    </h3>
-                    <div class="overflow-x-auto">
-                        <table class="w-full border-collapse text-sm">
-                            <thead>
-                                <tr class="bg-forest-900 text-white text-xs font-bold">
-                                    <th id="th-r-item" class="py-3 px-4 text-start">البند الرئيسي</th>
-                                    <th id="th-r-rec" class="py-3 px-4 text-start">النسبة الموصى بها</th>
-                                    <th id="th-r-target" class="py-3 px-4 text-start">المبلغ المستهدف</th>
-                                    <th id="th-r-actual" class="py-3 px-4 text-start">الفعلي المحقق</th>
-                                    <th id="th-r-actpct" class="py-3 px-4 text-start">النسبة الفعلية</th>
-                                    <th id="th-r-eval" class="py-3 px-4 text-start">التقييم</th>
-                                </tr>
-                            </thead>
-                            <tbody id="stmt-rule-body" class="divide-y divide-slate-200"></tbody>
-                        </table>
-                    </div>
-                </div>
-
                 <!-- Category Breakdown Table -->
                 <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200/80">
                     <h3 class="text-base font-extrabold text-slate-800 mb-4 flex items-center gap-2">
                         <i class="fa-solid fa-tags text-forest-700"></i>
-                        <span id="ui-stmt-cat-title">التحليل التفصيلي حسب الفئات (المخطط مقابل الفعلي)</span>
+                        <span id="ui-stmt-cat-title">العمليات الفعلية حسب الفئات</span>
                     </h3>
                     <div class="overflow-x-auto">
                         <table class="w-full border-collapse text-sm">
@@ -602,10 +593,7 @@
                                 <tr class="bg-slate-100 text-slate-700 text-xs font-extrabold border-b border-slate-200">
                                     <th id="th-c-cat" class="py-2.5 px-3 text-start">الفئة</th>
                                     <th id="th-c-type" class="py-2.5 px-3 text-start">التصنيف</th>
-                                    <th id="th-c-pct" class="py-2.5 px-3 text-start">%</th>
-                                    <th id="th-c-plan" class="py-2.5 px-3 text-start">المخطط</th>
-                                    <th id="th-c-act" class="py-2.5 px-3 text-start">الفعلي</th>
-                                    <th id="th-c-diff" class="py-2.5 px-3 text-start">الفرق</th>
+                                    <th id="th-c-act" class="py-2.5 px-3 text-start">المبلغ الفعلي</th>
                                 </tr>
                             </thead>
                             <tbody id="stmt-categories-body" class="divide-y divide-slate-100"></tbody>
@@ -688,11 +676,11 @@
                 <!-- Left Column: General Settings, Opening Balances & Backup -->
                 <div class="lg:col-span-5 space-y-6">
 
-                    <!-- Currency, Salary & Quick Distribution Calculator -->
+                    <!-- General settings and expected income -->
                     <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80">
                         <h3 class="text-base font-extrabold text-slate-800 mb-3 flex items-center gap-2">
                             <i class="fa-solid fa-calculator text-forest-700"></i>
-                            <span id="ui-set-calc-title">العملة وحاسبة التوزيع الموصى به للراتب</span>
+                            <span id="ui-set-calc-title">الإعدادات العامة والاحتياجات الأساسية</span>
                         </h3>
                         <div class="space-y-3">
                             <div>
@@ -709,26 +697,17 @@
                                 <label id="ui-set-sal-lbl" class="block text-xs font-bold text-slate-600 mb-1">الدخل الشهري المتوقع (الراتب الصافي)</label>
                                 <input type="number" id="set-salary" min="0" step="any" placeholder="0" oninput="updateCalculatorPreviews()" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-extrabold">
                             </div>
+                            <div>
+                                <label id="ui-set-essential-lbl" class="block text-xs font-bold text-slate-600 mb-1">متوسط الاحتياجات الأساسية الشهري</label>
+                                <input type="number" id="set-essential-needs" min="0" step="any" placeholder="0" oninput="updateCalculatorPreviews()" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-extrabold">
+                                <p id="ui-set-essential-help" class="text-[11px] text-slate-500 mt-1">أدخل متوسط ما تحتاجه شهرياً لتغطية الاحتياجات الأساسية.</p>
+                            </div>
                             <button type="button" onclick="saveGeneralSettings()" class="w-full bg-forest-800 hover:bg-forest-900 text-white font-bold py-2.5 rounded-xl shadow-sm transition text-sm">
-                                <span id="ui-btn-save-set1">حفظ وتحديث التوزيع الموصى به</span>
+                                <span id="ui-btn-save-set1">حفظ الإعدادات</span>
                             </button>
                         </div>
 
-                        <!-- Instant 50/30/20 Breakdown Preview -->
-                        <div class="mt-4 pt-4 border-t border-slate-100 grid grid-cols-3 gap-2 text-center">
-                            <div class="bg-emerald-50 p-2.5 rounded-xl border border-emerald-100">
-                                <span id="ui-prev-50" class="text-[11px] font-bold text-emerald-800 block">50% احتياجات</span>
-                                <strong id="calc-50" class="text-xs sm:text-sm font-extrabold text-slate-800 mt-0.5 block">0</strong>
-                            </div>
-                            <div class="bg-amber-50 p-2.5 rounded-xl border border-amber-100">
-                                <span id="ui-prev-30" class="text-[11px] font-bold text-amber-800 block">30% رغبات</span>
-                                <strong id="calc-30" class="text-xs sm:text-sm font-extrabold text-slate-800 mt-0.5 block">0</strong>
-                            </div>
-                            <div class="bg-indigo-50 p-2.5 rounded-xl border border-indigo-100">
-                                <span id="ui-prev-20" class="text-[11px] font-bold text-indigo-800 block">20% ادخار/ديون</span>
-                                <strong id="calc-20" class="text-xs sm:text-sm font-extrabold text-slate-800 mt-0.5 block">0</strong>
-                            </div>
-                        </div>
+
                     </div>
 
                     <!-- Opening Balances & Emergency Fund Target -->
@@ -821,41 +800,6 @@
 
                 </div>
 
-                <!-- Right Column: Category Percentages Allocation Table -->
-                <div class="lg:col-span-7 bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 h-fit">
-                    <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b border-slate-100">
-                        <div>
-                            <h3 id="ui-set-pct-title" class="text-base font-extrabold text-slate-800">تخصيص نسب الميزانية حسب الفئات</h3>
-                            <p id="ui-set-pct-sub" class="text-xs text-slate-500">عدّل النسب المئوية لكل فئة بحيث يكون المجموع الكلي 100%</p>
-                        </div>
-                        <div id="percent-total-badge" class="px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800">
-                            100%
-                        </div>
-                    </div>
-
-                    <div class="overflow-x-auto">
-                        <table class="w-full border-collapse text-sm">
-                            <thead>
-                                <tr class="bg-slate-50 text-slate-600 text-xs font-extrabold border-b border-slate-200">
-                                    <th id="th-s-cat" class="py-2.5 px-3 text-start">الفئة</th>
-                                    <th id="th-s-type" class="py-2.5 px-3 text-start">النوع</th>
-                                    <th id="th-s-pct" class="py-2.5 px-3 w-28 text-start">%</th>
-                                    <th id="th-s-plan" class="py-2.5 px-3 text-start">المبلغ الشهري المخطط</th>
-                                </tr>
-                            </thead>
-                            <tbody id="settings-categories-body" class="divide-y divide-slate-100"></tbody>
-                        </table>
-                    </div>
-
-                    <div class="mt-4 pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
-                        <button type="button" onclick="resetDefaultPercentages()" class="text-xs font-bold px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
-                            <span id="ui-btn-reset-pct">استعادة النسب الافتراضية</span>
-                        </button>
-                        <button type="button" onclick="saveCategoryPercentages()" class="text-xs sm:text-sm font-bold px-5 py-2.5 rounded-xl bg-forest-800 hover:bg-forest-900 text-white shadow-sm transition">
-                            <span id="ui-btn-save-pct">حفظ نسب التوزيع</span>
-                        </button>
-                    </div>
-                </div>
 
             </div>
         </section>
@@ -947,13 +891,13 @@
                 fund1Title: 'صندوق الطوارئ',
                 fund2Title: 'الديون المتبقية',
                 fund3Title: 'الادخار طويل الأجل',
-                efBtnDeposit: ' إيداع',
-                efBtnWithdraw: ' سحب طارئ',
+                efBtnDeposit: 'إيداع',
+                efBtnWithdraw: 'سحب طارئ',
                 efMonthAddLbl: 'إضافة الشهر:',
                 efMonthOutLbl: 'سحب الشهر:',
                 debtBtnPay: 'سداد قسط',
                 debtOpeningHint: 'الرصيد الافتتاحي للدين مستقل بالكامل',
-                ltsBtnSave: ' ادخار',
+                ltsBtnSave: '+ ادخار',
                 ltsBadge: 'تراكمي',
                 ltsAutoLbl: 'تحويل فائض تلقائي:',
                 wfTitle: 'التوزيع التلقائي الذكي للفائض الشهري',
@@ -973,20 +917,6 @@
                 debtMonthLbl: 'قسط الشهر:',
                 debtTotalLbl: 'إجمالي المسدد:',
                 ltsMonthLbl: 'إضافة هذا الشهر (يدوي + تلقائي):',
-                chartTitle: 'تحليل قاعدة 50 / 30 / 20 (المخطط مقابل الفعلي)',
-                chartSub: 'مقارنة مصروفاتك وادخارك الفعلي بالنسب المثالية من دخلك',
-                chartPlanned: 'المبلغ المخطط',
-                chartActual: 'المبلغ الفعلي',
-                chartLabels: ['الاحتياجات (50%)', 'الرغبات (30%)', 'الادخار والديون (20%)'],
-                ruleBoxTitle: 'تقييم الالتزام بالميزانية',
-                ruleNeeds: 'الاحتياجات الأساسية (50%)',
-                ruleWants: 'الرغبات والكماليات (30%)',
-                ruleSavings: 'الادخار والطوارئ والديون (20%)',
-                ruleGood: 'ضمن الهدف ✓',
-                ruleOver: 'تجاوز الحد!',
-                ruleLow: 'أقل من الهدف',
-                actualLbl: 'الفعلي:',
-                targetLbl: 'المستهدف:',
                 btnBackupQuick: 'حفظ نسخة JSON',
                 btnResetQuick: 'تصفير شامل',
                 wfEmpty: 'لم يتم تسجيل دخل لهذا الشهر بعد. عند تسجيل الدخل والمصروفات، سيقوم النظام بتوجيه الفائض تلقائياً لملء <strong>صندوق الطوارئ</strong> أولاً ثم تحويل الفائض الإضافي إلى <strong>الادخار طويل الأجل</strong>.',
@@ -1018,8 +948,6 @@
                 stmtOutflowLbl: 'إجمالي المصروفات التشغيلية',
                 stmtAllocLbl: 'الموجّه للصناديق وسداد الديون',
                 stmtNetLbl: 'صافي الرصيد / الفائض غير الموزع',
-                stmtRuleTitle: 'ملخص قاعدة 50 / 30 / 20',
-                thRItem: 'البند الرئيسي', thRRec: 'الموصى به', thRTarget: 'المستهدف', thRActual: 'الفعلي', thRActPct: 'النسبة الفعلية', thREval: 'التقييم',
                 stmtCatTitle: 'التحليل التفصيلي حسب الفئات (المخطط مقابل الفعلي)',
                 thPlan: 'المخطط', thAct: 'الفعلي', thDiff: 'الفرق',
                 stmtLedgerTitle: 'كشف الحركات التفصيلي المتسلسل',
@@ -1035,11 +963,10 @@
                 thMonth: 'الشهر', thInc: 'الدخل', thNeeds: 'الاحتياجات', thWants: 'الرغبات',
                 thEfAdd: 'إضافة الطوارئ', thEfBal: 'رصيد الطوارئ', thDebtPay: 'سداد الديون', thDebtBal: 'المتبقي من الدين',
                 thLtsAdd: 'إضافة الادخار', thLtsBal: 'الادخار طويل الأجل', thTotalRow: 'الإجمالي / الرصيد النهائي',
-                setCalcTitle: 'العملة وحاسبة التوزيع الموصى به للراتب',
+                setCalcTitle: 'الإعدادات العامة والاحتياجات الأساسية',
                 setCurrLbl: 'العملة',
                 setSalLbl: 'الدخل الشهري المتوقع (الراتب الصافي)',
-                btnSaveSet1: 'حفظ وتحديث التوزيع الموصى به',
-                prev50: '50% احتياجات', prev30: '30% رغبات', prev20: '20% ادخار/ديون',
+                btnSaveSet1: 'حفظ الإعدادات',
                 setFundsTitle: 'أهداف الصناديق والأرصدة الافتتاحية',
                 setFundsBadge: '3 صناديق مستقلة',
                 setFundsSub: 'عدّل الرصيد الافتتاحي وأهداف كل صندوق في أي وقت ليتم تحديث كشف الحساب والمتابعة السنوية فوراً.',
@@ -1056,11 +983,6 @@
                 btnExportJson: 'تصدير JSON',
                 btnImportJson: 'استيراد JSON',
                 btnFactoryReset: 'استعادة ضبط المصنع (تصفير شامل)',
-                setPctTitle: 'تخصيص نسب الميزانية حسب الفئات',
-                setPctSub: 'عدّل النسب المئوية لكل فئة بحيث يكون المجموع الكلي 100%',
-                thSPlan: 'المبلغ الشهري المخطط',
-                btnResetPct: 'استعادة النسب الافتراضية',
-                btnSavePct: 'حفظ نسب التوزيع',
                 qaTitle: {
                     ef_deposit: 'إيداع في صندوق الطوارئ',
                     ef_withdraw: 'سحب طارئ من صندوق الطوارئ',
@@ -1092,9 +1014,9 @@
                 footerText: 'تطبيق من الراتب إلى الادخار — تُحفظ جميع بياناتك بأمان وخصوصية تامة على جهازك المحلي',
                 groups: {
                     income: 'الإيرادات والدخل',
-                    needs: 'الاحتياجات الأساسية (50%)',
-                    wants: 'الرغبات والكماليات (30%)',
-                    funds: 'الصناديق والادخار وسداد الديون (20%)'
+                    needs: 'الاحتياجات الأساسية',
+                    wants: 'الرغبات والكماليات',
+                    funds: 'الصناديق والادخار وسداد الديون'
                 },
                 types: {
                     INCOME: 'دخل',
@@ -1129,9 +1051,6 @@
                     txDeleted: 'تم حذف المعاملة',
                     setSaved: 'تم حفظ الإعدادات والأهداف المالية بنجاح',
                     currChanged: (curr) => `تم اعتماد العملة (${curr})`,
-                    pctError: (tot) => `يجب أن يكون مجموع النسب 100% (المجموع الحالي: ${tot}%)`,
-                    pctSaved: 'تم حفظ نسب توزيع الميزانية بنجاح ✓',
-                    pctReset: 'تمت استعادة النسب الافتراضية (50/30/20)',
                     resetDone: 'تم تصفير البرنامج بالكامل. جاهز لإدخال بياناتك الحقيقية!',
                     jsonExported: 'تم تنزيل ملف النسخة الاحتياطية JSON بنجاح',
                     jsonImported: 'تمت استعادة بياناتك من النسخة الاحتياطية بنجاح ✓',
@@ -1149,8 +1068,8 @@
                 fund1Title: 'Fonds d’urgence',
                 fund2Title: 'Dettes restantes',
                 fund3Title: 'Épargne à long terme',
-                efBtnDeposit: '+ Dépôt',
-                efBtnWithdraw: '- Retrait urgence',
+                efBtnDeposit: 'Dépôt',
+                efBtnWithdraw: 'Retrait urgence',
                 efMonthAddLbl: 'Ajout mois :',
                 efMonthOutLbl: 'Retrait mois :',
                 debtBtnPay: 'Payer échéance',
@@ -1175,20 +1094,6 @@
                 debtMonthLbl: 'Payé ce mois :',
                 debtTotalLbl: 'Total remboursé :',
                 ltsMonthLbl: 'Ajout ce mois (manuel + auto) :',
-                chartTitle: 'Analyse de la règle 50 / 30 / 20 (Prévu vs Réel)',
-                chartSub: 'Comparez vos dépenses et votre épargne réelles aux objectifs',
-                chartPlanned: 'Montant prévu',
-                chartActual: 'Montant réel',
-                chartLabels: ['Besoins (50%)', 'Envies (30%)', 'Épargne & Dettes (20%)'],
-                ruleBoxTitle: 'Évaluation du respect du budget',
-                ruleNeeds: 'Besoins essentiels (50%)',
-                ruleWants: 'Envies et loisirs (30%)',
-                ruleSavings: 'Épargne, Urgence & Dettes (20%)',
-                ruleGood: 'Conforme ✓',
-                ruleOver: 'Dépassé !',
-                ruleLow: 'Sous l’objectif',
-                actualLbl: 'Réel :',
-                targetLbl: 'Cible :',
                 btnBackupQuick: 'Sauvegarde JSON',
                 btnResetQuick: 'Réinitialiser',
                 wfEmpty: 'Aucun revenu enregistré ce mois-ci. Dès que vous saisissez vos revenus et dépenses, le surplus alimente automatiquement le <strong>fonds d’urgence</strong> puis l’<strong>épargne à long terme</strong>.',
@@ -1220,8 +1125,6 @@
                 stmtOutflowLbl: 'Total des dépenses courantes',
                 stmtAllocLbl: 'Affecté aux fonds et dettes',
                 stmtNetLbl: 'Solde net / Surplus non réparti',
-                stmtRuleTitle: 'Synthèse de la règle 50 / 30 / 20',
-                thRItem: 'Rubrique', thRRec: 'Recommandé', thRTarget: 'Cible', thRActual: 'Réel', thRActPct: '% Réel', thREval: 'Évaluation',
                 stmtCatTitle: 'Analyse détaillée par catégorie (Prévu vs Réel)',
                 thPlan: 'Prévu', thAct: 'Réel', thDiff: 'Écart',
                 stmtLedgerTitle: 'Relevé chronologique des mouvements',
@@ -1237,11 +1140,10 @@
                 thMonth: 'Mois', thInc: 'Revenus', thNeeds: 'Besoins', thWants: 'Envies',
                 thEfAdd: 'Ajout Urgence', thEfBal: 'Solde Urgence', thDebtPay: 'Remb. Dettes', thDebtBal: 'Dette Restante',
                 thLtsAdd: 'Ajout Épargne', thLtsBal: 'Épargne Long Terme', thTotalRow: 'Total / Solde final',
-                setCalcTitle: 'Devise et calculateur de répartition du salaire',
+                setCalcTitle: 'Paramètres généraux et besoins essentiels',
                 setCurrLbl: 'Devise',
                 setSalLbl: 'Revenu mensuel attendu (Salaire net)',
-                btnSaveSet1: 'Enregistrer et calculer la répartition',
-                prev50: '50% Besoins', prev30: '30% Envies', prev20: '20% Épargne/Dettes',
+                btnSaveSet1: 'Enregistrer les paramètres',
                 setFundsTitle: 'Objectifs des fonds et soldes initiaux',
                 setFundsBadge: '3 fonds indépendants',
                 setFundsSub: 'Modifiez le solde initial et les objectifs de chaque fonds à tout moment pour mettre à jour le relevé et le suivi annuel.',
@@ -1258,11 +1160,6 @@
                 btnExportJson: 'Exporter JSON',
                 btnImportJson: 'Importer JSON',
                 btnFactoryReset: 'Réinitialisation complète (Remise à zéro)',
-                setPctTitle: 'Répartition du budget par catégorie (%)',
-                setPctSub: 'Ajustez les pourcentages pour que le total soit égal à 100%',
-                thSPlan: 'Montant mensuel prévu',
-                btnResetPct: 'Pourcentages par défaut',
-                btnSavePct: 'Enregistrer les pourcentages',
                 qaTitle: {
                     ef_deposit: 'Dépôt sur le fonds d’urgence',
                     ef_withdraw: 'Retrait d’urgence du fonds',
@@ -1294,8 +1191,8 @@
                 footerText: 'Application « Du salaire à l’épargne » — Vos données sont enregistrées localement et en toute confidentialité',
                 groups: {
                     income: 'Revenus',
-                    needs: 'Besoins essentiels (50%)',
-                    wants: 'Envies et loisirs (30%)',
+                    needs: 'Besoins essentiels',
+                    wants: 'Envies et loisirs',
                     funds: 'Fonds, Épargne & Dettes (20%)'
                 },
                 types: {
@@ -1331,9 +1228,6 @@
                     txDeleted: 'Opération supprimée',
                     setSaved: 'Paramètres enregistrés avec succès',
                     currChanged: (curr) => `Devise sélectionnée : ${curr}`,
-                    pctError: (tot) => `Le total des pourcentages doit être 100% (Actuel : ${tot}%)`,
-                    pctSaved: 'Pourcentages enregistrés avec succès ✓',
-                    pctReset: 'Pourcentages par défaut restaurés (50/30/20)',
                     resetDone: 'Application remise à zéro. Prête pour vos données réelles !',
                     jsonExported: 'Sauvegarde JSON téléchargée',
                     jsonImported: 'Données restaurées depuis la sauvegarde JSON ✓',
@@ -1351,8 +1245,8 @@
                 fund1Title: 'Emergency Fund',
                 fund2Title: 'Remaining Debt',
                 fund3Title: 'Long-Term Savings',
-                efBtnDeposit: '+ Deposit',
-                efBtnWithdraw: '- Emergency Withdrawal',
+                efBtnDeposit: 'Deposit',
+                efBtnWithdraw: 'Emergency Withdrawal',
                 efMonthAddLbl: 'Month Added:',
                 efMonthOutLbl: 'Month Withdrawn:',
                 debtBtnPay: 'Pay Installment',
@@ -1377,20 +1271,6 @@
                 debtMonthLbl: 'Paid This Month:',
                 debtTotalLbl: 'Total Repaid:',
                 ltsMonthLbl: 'Added This Month (Manual + Auto):',
-                chartTitle: '50 / 30 / 20 Rule Analysis (Planned vs Actual)',
-                chartSub: 'Compare your actual spending and savings against target ratios',
-                chartPlanned: 'Planned Amount',
-                chartActual: 'Actual Amount',
-                chartLabels: ['Needs (50%)', 'Wants (30%)', 'Savings & Debt (20%)'],
-                ruleBoxTitle: 'Budget Adherence Evaluation',
-                ruleNeeds: 'Essential Needs (50%)',
-                ruleWants: 'Wants & Lifestyle (30%)',
-                ruleSavings: 'Savings, Emergency & Debt (20%)',
-                ruleGood: 'On Track ✓',
-                ruleOver: 'Over Limit!',
-                ruleLow: 'Below Target',
-                actualLbl: 'Actual:',
-                targetLbl: 'Target:',
                 btnBackupQuick: 'Backup JSON',
                 btnResetQuick: 'Factory Reset',
                 wfEmpty: 'No income recorded for this month yet. Once you log income and expenses, any surplus is automatically routed to fill your <strong>Emergency Fund</strong> first, then into <strong>Long-Term Savings</strong>.',
@@ -1422,8 +1302,6 @@
                 stmtOutflowLbl: 'Total Operating Expenses',
                 stmtAllocLbl: 'Allocated to Funds & Debt',
                 stmtNetLbl: 'Net Balance / Unallocated Surplus',
-                stmtRuleTitle: '50 / 30 / 20 Rule Summary',
-                thRItem: 'Category Group', thRRec: 'Recommended', thRTarget: 'Target', thRActual: 'Actual', thRActPct: 'Actual %', thREval: 'Status',
                 stmtCatTitle: 'Detailed Category Breakdown (Planned vs Actual)',
                 thPlan: 'Planned', thAct: 'Actual', thDiff: 'Variance',
                 stmtLedgerTitle: 'Chronological Account Ledger',
@@ -1439,11 +1317,10 @@
                 thMonth: 'Month', thInc: 'Income', thNeeds: 'Needs', thWants: 'Wants',
                 thEfAdd: 'EF Added', thEfBal: 'EF Balance', thDebtPay: 'Debt Paid', thDebtBal: 'Remaining Debt',
                 thLtsAdd: 'Savings Added', thLtsBal: 'Long-Term Savings', thTotalRow: 'Total / Ending Balance',
-                setCalcTitle: 'Currency & Salary Allocation Calculator',
+                setCalcTitle: 'General Settings & Essential Needs',
                 setCurrLbl: 'Currency',
                 setSalLbl: 'Expected Monthly Income (Net Salary)',
-                btnSaveSet1: 'Save & Update Recommended Allocation',
-                prev50: '50% Needs', prev30: '30% Wants', prev20: '20% Savings/Debt',
+                btnSaveSet1: 'Save Settings',
                 setFundsTitle: 'Fund Targets & Opening Balances',
                 setFundsBadge: '3 independent funds',
                 setFundsSub: 'Edit opening balances and targets for any fund at any time to immediately recalculate statements and annual tracking.',
@@ -1460,11 +1337,6 @@
                 btnExportJson: 'Export JSON',
                 btnImportJson: 'Import JSON',
                 btnFactoryReset: 'Factory Reset (Clear All Data)',
-                setPctTitle: 'Budget Category Percentages (%)',
-                setPctSub: 'Adjust category percentages so the total equals 100%',
-                thSPlan: 'Planned Monthly Amount',
-                btnResetPct: 'Restore Default %',
-                btnSavePct: 'Save Percentages',
                 qaTitle: {
                     ef_deposit: 'Deposit to Emergency Fund',
                     ef_withdraw: 'Emergency Fund Withdrawal',
@@ -1496,9 +1368,9 @@
                 footerText: 'From Salary to Savings — All your financial data is stored privately on your local device',
                 groups: {
                     income: 'Income',
-                    needs: 'Essential Needs (50%)',
-                    wants: 'Wants & Lifestyle (30%)',
-                    funds: 'Funds, Savings & Debt (20%)'
+                    needs: 'Essential Needs',
+                    wants: 'Wants & Lifestyle',
+                    funds: 'Funds, Savings & Debt Repayment'
                 },
                 types: {
                     INCOME: 'Income',
@@ -1533,9 +1405,6 @@
                     txDeleted: 'Transaction deleted',
                     setSaved: 'Settings and financial targets saved',
                     currChanged: (curr) => `Currency set to ${curr}`,
-                    pctError: (tot) => `Percentages must total 100% (Current: ${tot}%)`,
-                    pctSaved: 'Budget percentages saved ✓',
-                    pctReset: 'Default percentages restored (50/30/20)',
                     resetDone: 'Application completely reset. Ready for your real data!',
                     jsonExported: 'JSON backup file downloaded',
                     jsonImported: 'Data restored from JSON backup ✓',
@@ -1571,6 +1440,7 @@
             lang: 'ar',
             currency: 'DJF',
             expectedSalary: 0,
+            monthlyEssentialNeeds: 0,
             efMonths: 6,
             efOpening: 0,
             debtOpening: 0,
@@ -1585,7 +1455,6 @@
             transactions: []
         };
 
-        let ruleChartInstance = null;
         let activeQuickActionMode = null;
 
         function t() {
@@ -1649,7 +1518,6 @@
             syncCurrencySelectors();
             saveState();
             updateCalculatorPreviews();
-            renderSettingsCategoriesTable();
             refreshAll();
             showToast(t().toasts.currChanged(newCurrency), 'info');
         }
@@ -1669,15 +1537,9 @@
             htmlEl.setAttribute('dir', tr.dir);
 
             document.getElementById('global-lang').value = state.settings.lang;
-document.title = state.settings.lang === 'ar' ? `كنز (Kanz) — ${tr.appTitle}` : `Kanz — ${tr.appTitle}`;
+            document.title = `${tr.appTitle} | Du salaire à l’épargne`;
+
             // Header & Navigation
-const appTitleEl = document.getElementById('ui-app-title');
-const appSubEl = document.getElementById('ui-app-subtitle');
-if (appTitleEl) appTitleEl.textContent = tr.appTitle;
-if (appSubEl) appSubEl.textContent = tr.appSubtitle;
-document.title = state.settings.lang === 'ar'
-    ? `كنز (Kanz) — ${tr.appTitle}`
-    : `Kanz — ${tr.appTitle}`;
             document.getElementById('nav-dashboard').textContent = tr.nav.dashboard;
             document.getElementById('nav-journal').textContent = tr.nav.journal;
             document.getElementById('nav-statement').textContent = tr.nav.statement;
@@ -1722,9 +1584,6 @@ document.title = state.settings.lang === 'ar'
             document.getElementById('ui-kpi-wants-lbl').textContent = tr.kpiWantsLbl;
             document.getElementById('ui-kpi-surplus-lbl').textContent = tr.kpiSurplusLbl;
             document.getElementById('ui-kpi-surplus-sub').textContent = tr.kpiSurplusSub;
-            document.getElementById('ui-chart-title').textContent = tr.chartTitle;
-            document.getElementById('ui-chart-sub').textContent = tr.chartSub;
-            document.getElementById('ui-rule-box-title').textContent = tr.ruleBoxTitle;
             document.getElementById('ui-btn-backup-quick').textContent = tr.btnBackupQuick;
             document.getElementById('ui-btn-reset-quick').textContent = tr.btnResetQuick;
 
@@ -1769,19 +1628,10 @@ document.title = state.settings.lang === 'ar'
             document.getElementById('ui-stmt-outflow-lbl').textContent = tr.stmtOutflowLbl;
             document.getElementById('ui-stmt-alloc-lbl').textContent = tr.stmtAllocLbl;
             document.getElementById('ui-stmt-net-lbl').textContent = tr.stmtNetLbl;
-            document.getElementById('ui-stmt-rule-title').textContent = tr.stmtRuleTitle;
-            document.getElementById('th-r-item').textContent = tr.thRItem;
-            document.getElementById('th-r-rec').textContent = tr.thRRec;
-            document.getElementById('th-r-target').textContent = tr.thRTarget;
-            document.getElementById('th-r-actual').textContent = tr.thRActual;
-            document.getElementById('th-r-actpct').textContent = tr.thRActPct;
-            document.getElementById('th-r-eval').textContent = tr.thREval;
             document.getElementById('ui-stmt-cat-title').textContent = tr.stmtCatTitle;
             document.getElementById('th-c-cat').textContent = tr.thCat;
             document.getElementById('th-c-type').textContent = tr.thType;
-            document.getElementById('th-c-plan').textContent = tr.thPlan;
             document.getElementById('th-c-act').textContent = tr.thAct;
-            document.getElementById('th-c-diff').textContent = tr.thDiff;
             document.getElementById('ui-stmt-ledger-title').textContent = tr.stmtLedgerTitle;
             document.getElementById('th-l-date').textContent = tr.thDate;
             document.getElementById('th-l-desc').textContent = tr.thDesc;
@@ -1809,10 +1659,14 @@ document.title = state.settings.lang === 'ar'
             document.getElementById('ui-set-calc-title').textContent = tr.setCalcTitle;
             document.getElementById('ui-set-curr-lbl').textContent = tr.setCurrLbl;
             document.getElementById('ui-set-sal-lbl').textContent = tr.setSalLbl;
+            document.getElementById('ui-set-essential-lbl').textContent =
+                state.settings.lang === 'ar' ? 'متوسط الاحتياجات الأساسية الشهري' :
+                (state.settings.lang === 'fr' ? 'Moyenne mensuelle des besoins essentiels' : 'Average monthly essential needs');
+            document.getElementById('ui-set-essential-help').textContent =
+                state.settings.lang === 'ar' ? 'أدخل متوسط ما تحتاجه شهرياً لتغطية الاحتياجات الأساسية.' :
+                (state.settings.lang === 'fr' ? 'Saisissez le montant moyen nécessaire chaque mois pour couvrir vos besoins essentiels.' : 'Enter the average amount needed each month to cover essential needs.');
+
             document.getElementById('ui-btn-save-set1').textContent = tr.btnSaveSet1;
-            document.getElementById('ui-prev-50').textContent = tr.prev50;
-            document.getElementById('ui-prev-30').textContent = tr.prev30;
-            document.getElementById('ui-prev-20').textContent = tr.prev20;
             document.getElementById('ui-set-funds-title').textContent = tr.setFundsTitle;
             document.getElementById('ui-set-funds-badge').textContent = tr.setFundsBadge;
             document.getElementById('ui-set-funds-sub').textContent = tr.setFundsSub;
@@ -1829,13 +1683,6 @@ document.title = state.settings.lang === 'ar'
             document.getElementById('ui-btn-export-json').textContent = tr.btnExportJson;
             document.getElementById('ui-btn-import-json').textContent = tr.btnImportJson;
             document.getElementById('ui-btn-factory-reset').textContent = tr.btnFactoryReset;
-            document.getElementById('ui-set-pct-title').textContent = tr.setPctTitle;
-            document.getElementById('ui-set-pct-sub').textContent = tr.setPctSub;
-            document.getElementById('th-s-cat').textContent = tr.thCat;
-            document.getElementById('th-s-type').textContent = tr.thType;
-            document.getElementById('th-s-plan').textContent = tr.thSPlan;
-            document.getElementById('ui-btn-reset-pct').textContent = tr.btnResetPct;
-            document.getElementById('ui-btn-save-pct').textContent = tr.btnSavePct;
 
             // Quick Action Modal Labels
             document.getElementById('qa-lbl-date').textContent = tr.qaLblDate;
@@ -1985,11 +1832,9 @@ document.title = state.settings.lang === 'ar'
         }
 
         function getEmergencyFundTarget() {
-            const needsPct = state.categories
-                .filter(c => c.typeKey === 'NEEDS')
-                .reduce((sum, c) => sum + (Number(c.pct) || 0), 0);
-            const monthlyNeedsBudget = (Number(state.settings.expectedSalary) || 0) * (needsPct / 100);
-            return Math.round(monthlyNeedsBudget * (Number(state.settings.efMonths) || 6));
+            const monthlyNeeds = Math.max(0, Number(state.settings.monthlyEssentialNeeds) || 0);
+            const months = Math.max(1, Number(state.settings.efMonths) || 6);
+            return Math.round(monthlyNeeds * months);
         }
 
         function computeLongitudinalLedger() {
@@ -2082,9 +1927,77 @@ document.title = state.settings.lang === 'ar'
             document.querySelectorAll('.currency-label').forEach(el => el.textContent = state.settings.currency);
 
             renderDashboard(currentData, efTarget);
+            renderAnalytics(monthlyMap, Number(year));
             renderJournal();
             renderStatement(currentData, efTarget, Number(month), Number(year));
             renderAnnualTable(monthlyMap, Number(year));
+        }
+
+        let analyticsCharts = {};
+
+        function renderAnalytics(monthlyMap, year) {
+            if (typeof Chart === 'undefined') return;
+
+            const lang = state.settings.lang || 'ar';
+            const labelsByLang = {
+                ar: { income: 'الدخل', expenses: 'المصروفات', surplus: 'الفائض', ef: 'صندوق الطوارئ', debt: 'الديون المتبقية', lts: 'الادخار طويل الأجل', debtPaid: 'سداد الديون', efAdded: 'إضافات الطوارئ', ltsAdded: 'إضافات الادخار', title: 'التحليلات المالية', subtitle: 'قراءة فعلية لحركة الأموال خلال السنة المحددة', cashflow: 'الدخل والمصروفات والفائض شهرياً', balances: 'تطور الأرصدة', progress: 'سداد الديون والإضافات إلى الادخار' },
+                fr: { income: 'Revenus', expenses: 'Dépenses', surplus: 'Excédent', ef: 'Fonds d’urgence', debt: 'Dette restante', lts: 'Épargne à long terme', debtPaid: 'Remboursement des dettes', efAdded: 'Ajouts au fonds d’urgence', ltsAdded: 'Ajouts à l’épargne', title: 'Analyses financières', subtitle: 'Suivi réel des flux financiers pour l’année sélectionnée', cashflow: 'Revenus, dépenses et excédent par mois', balances: 'Évolution des soldes', progress: 'Remboursement des dettes et ajouts à l’épargne' },
+                en: { income: 'Income', expenses: 'Expenses', surplus: 'Surplus', ef: 'Emergency fund', debt: 'Remaining debt', lts: 'Long-term savings', debtPaid: 'Debt repayments', efAdded: 'Emergency fund additions', ltsAdded: 'Savings additions', title: 'Financial analytics', subtitle: 'Actual money movements for the selected year', cashflow: 'Monthly income, expenses and surplus', balances: 'Balance trends', progress: 'Debt repayments and savings additions' }
+            };
+            const labels = labelsByLang[lang] || labelsByLang.ar;
+            const tr = t();
+            const monthNames = (tr.monthsShort || labelsByLang.ar.monthsShort);
+            const months = Array.from({ length: 12 }, (_, i) => {
+                const ym = `${year}-${String(i + 1).padStart(2, '0')}`;
+                return monthlyMap[ym] || {
+                    income: 0, totalExpenses: 0, unallocatedSurplus: 0,
+                    efClosingBalance: 0, debtClosingBalance: 0, ltsClosingBalance: 0,
+                    debtPaid: 0, totalEFAdded: 0, totalLTSAdded: 0
+                };
+            });
+
+            document.getElementById('analytics-title').textContent = labels.title;
+            document.getElementById('analytics-subtitle').textContent = labels.subtitle;
+            document.getElementById('analytics-cashflow-title').textContent = labels.cashflow;
+            document.getElementById('analytics-balances-title').textContent = labels.balances;
+            document.getElementById('analytics-progress-title').textContent = labels.progress;
+
+            Object.values(analyticsCharts).forEach(chart => chart.destroy());
+            analyticsCharts = {};
+
+            const commonOptions = {
+                responsive: true,
+                maintainAspectRatio: false,
+                interaction: { mode: 'index', intersect: false },
+                plugins: { legend: { position: 'bottom', labels: { usePointStyle: true, boxWidth: 8 } } },
+                scales: { y: { beginAtZero: true, ticks: { callback: value => formatNumber(value) } } }
+            };
+
+            const createChart = (id, type, datasets) => {
+                const canvas = document.getElementById(id);
+                if (!canvas) return;
+                analyticsCharts[id] = new Chart(canvas, {
+                    type,
+                    data: { labels: monthNames, datasets },
+                    options: JSON.parse(JSON.stringify(commonOptions))
+                });
+            };
+
+            createChart('analytics-cashflow-chart', 'bar', [
+                { label: labels.income, data: months.map(m => m.income), backgroundColor: '#15803d', borderRadius: 5 },
+                { label: labels.expenses, data: months.map(m => m.totalExpenses), backgroundColor: '#f59e0b', borderRadius: 5 },
+                { label: labels.surplus, data: months.map(m => m.unallocatedSurplus), backgroundColor: '#0ea5e9', borderRadius: 5 }
+            ]);
+            createChart('analytics-balances-chart', 'line', [
+                { label: labels.ef, data: months.map(m => m.efClosingBalance), borderColor: '#059669', backgroundColor: '#059669', tension: 0.25 },
+                { label: labels.debt, data: months.map(m => m.debtClosingBalance), borderColor: '#d97706', backgroundColor: '#d97706', tension: 0.25 },
+                { label: labels.lts, data: months.map(m => m.ltsClosingBalance), borderColor: '#2563eb', backgroundColor: '#2563eb', tension: 0.25 }
+            ]);
+            createChart('analytics-progress-chart', 'bar', [
+                { label: labels.debtPaid, data: months.map(m => m.debtPaid), backgroundColor: '#d97706', borderRadius: 5 },
+                { label: labels.efAdded, data: months.map(m => m.totalEFAdded), backgroundColor: '#059669', borderRadius: 5 },
+                { label: labels.ltsAdded, data: months.map(m => m.totalLTSAdded), backgroundColor: '#2563eb', borderRadius: 5 }
+            ]);
         }
 
         function renderDashboard(data, efTarget) {
@@ -2144,86 +2057,8 @@ document.title = state.settings.lang === 'ar'
                 wfDesc.innerHTML = tr.wfBalanced(formatMoney(data.income));
             }
 
-            // 50/30/20 Rules
-            const baseIncome = data.income > 0 ? data.income : (Number(state.settings.expectedSalary) || 0);
-            const actualSavingsAndDebt = data.totalEFAdded + data.debtPaid + data.totalLTSAdded;
-
-            const rules = [
-                { label: tr.ruleNeeds, targetAmt: baseIncome * 0.50, actualAmt: data.needs, isExpense: true, color: '#15803d' },
-                { label: tr.ruleWants, targetAmt: baseIncome * 0.30, actualAmt: data.wants, isExpense: true, color: '#d97706' },
-                { label: tr.ruleSavings, targetAmt: baseIncome * 0.20, actualAmt: actualSavingsAndDebt, isExpense: false, color: '#4338ca' }
-            ];
-
-            document.getElementById('dashboard-rule-list').innerHTML = rules.map(r => {
-                const actualPct = baseIncome > 0 ? Math.round((r.actualAmt / baseIncome) * 100) : 0;
-                const isGood = r.isExpense ? (r.actualAmt <= r.targetAmt) : (r.actualAmt >= r.targetAmt);
-                const statusText = isGood ? tr.ruleGood : (r.isExpense ? tr.ruleOver : tr.ruleLow);
-                const badgeClass = isGood ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-700';
-                const barWidth = r.targetAmt > 0 ? Math.min(100, Math.round((r.actualAmt / r.targetAmt) * 100)) : 0;
-
-                return `
-                    <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/70">
-                        <div class="flex justify-between items-center text-xs font-bold mb-1">
-                            <span class="text-slate-800">${r.label}</span>
-                            <span class="px-2 py-0.5 rounded-full text-[11px] ${badgeClass}">${statusText}</span>
-                        </div>
-                        <div class="flex justify-between text-xs text-slate-500 mb-1.5">
-                            <span>${tr.actualLbl} <strong class="text-slate-800">${formatMoney(r.actualAmt)}</strong> (${actualPct}%)</span>
-                            <span>${tr.targetLbl} <strong>${formatMoney(r.targetAmt)}</strong></span>
-                        </div>
-                        <div class="w-full bg-slate-200 rounded-full h-1.5 overflow-hidden">
-                            <div class="h-1.5 rounded-full transition-all duration-500" style="width: ${barWidth}%; background-color: ${r.color}"></div>
-                        </div>
-                    </div>
-                `;
-            }).join('');
-
-            renderRuleChart(rules);
         }
 
-        function renderRuleChart(rules) {
-            const tr = t();
-            const fontFam = state.settings.lang === 'ar' ? 'Cairo' : 'Inter';
-            const ctx = document.getElementById('ruleChart').getContext('2d');
-            if (ruleChartInstance) ruleChartInstance.destroy();
-
-            ruleChartInstance = new Chart(ctx, {
-                type: 'bar',
-                data: {
-                    labels: tr.chartLabels,
-                    datasets: [
-                        {
-                            label: tr.chartPlanned,
-                            data: rules.map(r => Math.round(r.targetAmt)),
-                            backgroundColor: '#cbd5e1',
-                            borderRadius: 6
-                        },
-                        {
-                            label: tr.chartActual,
-                            data: rules.map(r => Math.round(r.actualAmt)),
-                            backgroundColor: ['#15803d', '#d97706', '#4338ca'],
-                            borderRadius: 6
-                        }
-                    ]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: {
-                        legend: {
-                            position: 'bottom',
-                            labels: { font: { family: fontFam, weight: 'bold' } }
-                        }
-                    },
-                    scales: {
-                        y: { beginAtZero: true, ticks: { font: { family: fontFam } } },
-                        x: { ticks: { font: { family: fontFam, weight: 'bold' } } }
-                    }
-                }
-            });
-        }
-
-        // --- 7. JOURNAL TAB ---
         function populateTransactionCategories() {
             const tr = t();
             const select = document.getElementById('tx-category');
@@ -2381,55 +2216,19 @@ document.title = state.settings.lang === 'ar'
             document.getElementById('stmt-allocated').textContent = formatMoney(totalAllocated);
             document.getElementById('stmt-net').textContent = formatMoney(data.income - data.totalExpenses - totalAllocated);
 
-            // 50/30/20 Table
-            const baseIncome = data.income > 0 ? data.income : (Number(state.settings.expectedSalary) || 0);
-            const rows = [
-                { name: tr.ruleNeeds, pct: 50, target: baseIncome * 0.5, actual: data.needs, isExp: true },
-                { name: tr.ruleWants, pct: 30, target: baseIncome * 0.3, actual: data.wants, isExp: true },
-                { name: tr.ruleSavings, pct: 20, target: baseIncome * 0.2, actual: totalAllocated, isExp: false }
-            ];
-
-            document.getElementById('stmt-rule-body').innerHTML = rows.map(r => {
-                const actualPct = baseIncome > 0 ? ((r.actual / baseIncome) * 100).toFixed(1) : '0.0';
-                const ok = r.isExp ? r.actual <= r.target : r.actual >= r.target;
-                return `
-                    <tr>
-                        <td class="py-3 px-4 font-bold text-slate-800">${r.name}</td>
-                        <td class="py-3 px-4 font-bold text-slate-600">${r.pct}%</td>
-                        <td class="py-3 px-4 font-bold text-slate-700">${formatMoney(r.target)}</td>
-                        <td class="py-3 px-4 font-extrabold text-slate-900">${formatMoney(r.actual)}</td>
-                        <td class="py-3 px-4 font-bold">${actualPct}%</td>
-                        <td class="py-3 px-4">
-                            <span class="text-xs font-bold px-2.5 py-1 rounded-full ${ok ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-700'}">
-                                ${ok ? tr.ruleGood : (r.isExp ? tr.ruleOver : tr.ruleLow)}
-                            </span>
-                        </td>
-                    </tr>
-                `;
-            }).join('');
-
-            // Category Breakdown
+            // Actual category totals only (no percentage-based planning)
             const budgetCats = state.categories.filter(c => !c.isIncome && !c.isSpecial);
             document.getElementById('stmt-categories-body').innerHTML = budgetCats.map(cat => {
-                const planned = baseIncome * ((Number(cat.pct) || 0) / 100);
-                let actual = data.txs.filter(tx => tx.categoryId === cat.id).reduce((s, tx) => s + Number(tx.amount), 0);
+                let actual = data.txs
+                    .filter(tx => tx.categoryId === cat.id)
+                    .reduce((sum, tx) => sum + (Number(tx.amount) || 0), 0);
                 if (cat.id === 'emergency_in') actual += data.autoEFIn;
                 if (cat.id === 'long_term') actual += data.autoLTSIn;
-
-                const diff = planned - actual;
-                const isSavingCat = ['EF_IN', 'DEBT', 'LTS'].includes(cat.typeKey);
-                const diffColor = isSavingCat
-                    ? (actual >= planned ? 'text-emerald-700' : 'text-amber-600')
-                    : (diff >= 0 ? 'text-emerald-700' : 'text-rose-600');
-
                 return `
                     <tr>
                         <td class="py-2.5 px-3 font-bold text-slate-800">${getCatName(cat.id)}</td>
                         <td class="py-2.5 px-3 text-xs"><span class="px-2 py-0.5 rounded-full font-bold ${getTypeBadgeStyle(cat.typeKey)}">${getTypeName(cat.typeKey)}</span></td>
-                        <td class="py-2.5 px-3 font-bold text-slate-600">${cat.pct}%</td>
-                        <td class="py-2.5 px-3 text-slate-700">${formatMoney(planned)}</td>
                         <td class="py-2.5 px-3 font-extrabold text-slate-900">${formatMoney(actual)}</td>
-                        <td class="py-2.5 px-3 font-bold ${diffColor}" dir="ltr">${diff >= 0 ? '+' : ''}${formatMoney(diff)}</td>
                     </tr>
                 `;
             }).join('');
@@ -2494,10 +2293,12 @@ document.title = state.settings.lang === 'ar'
             const activeYM = `${year}-${month}`;
             const txs = state.transactions.filter(tx => tx.date && tx.date.startsWith(activeYM));
 
-            let csv = `\uFEFF${tr.thDate},${tr.thDesc},${tr.thCat},${tr.thType},${tr.thAmt},${tr.setCurrLbl}\n`;
+            let csv = `\uFEFF${tr.thDate},${tr.thDesc},${tr.thCat},${tr.thType},${tr.thAmt},${tr.setCurrLbl}
+`;
             txs.forEach(tx => {
                 const cat = getCategoryObj(tx.categoryId);
-                csv += `${tx.date},"${tx.desc.replace(/"/g, '""')}","${getCatName(cat.id)}","${getTypeName(cat.typeKey)}",${tx.amount},${state.settings.currency}\n`;
+                csv += `${tx.date},"${tx.desc.replace(/"/g, '""')}","${getCatName(cat.id)}","${getTypeName(cat.typeKey)}",${tx.amount},${state.settings.currency}
+`;
             });
 
             const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
@@ -2570,115 +2371,36 @@ document.title = state.settings.lang === 'ar'
         // --- 10. SETTINGS, BACKUP & RESET ---
         function populateSettingsInputs() {
             syncCurrencySelectors();
-            document.getElementById('set-salary').value = state.settings.expectedSalary;
-            document.getElementById('set-ef-months').value = state.settings.efMonths;
-            document.getElementById('set-ef-opening').value = state.settings.efOpening;
-            document.getElementById('set-debt-opening').value = state.settings.debtOpening;
-            document.getElementById('set-lts-opening').value = state.settings.ltsOpening;
-
+            document.getElementById('set-salary').value = state.settings.expectedSalary || 0;
+            document.getElementById('set-essential-needs').value = state.settings.monthlyEssentialNeeds || 0;
+            document.getElementById('set-ef-months').value = state.settings.efMonths || 6;
+            document.getElementById('set-ef-opening').value = state.settings.efOpening || 0;
+            document.getElementById('set-debt-opening').value = state.settings.debtOpening || 0;
+            document.getElementById('set-lts-opening').value = state.settings.ltsOpening || 0;
             updateCalculatorPreviews();
-            renderSettingsCategoriesTable();
         }
 
         function updateCalculatorPreviews() {
-            const sal = Number(document.getElementById('set-salary').value) || 0;
+            const monthlyNeeds = Math.max(0, Number(document.getElementById('set-essential-needs').value) || 0);
             const efMonths = Math.max(1, Number(document.getElementById('set-ef-months').value) || 6);
-            const needsPct = state.categories
-                .filter(c => c.typeKey === 'NEEDS')
-                .reduce((sum, c) => sum + (Number(c.pct) || 0), 0);
-            const liveEfTarget = Math.round((sal * (needsPct / 100)) * efMonths);
-
-            document.getElementById('calc-50').textContent = formatMoney(sal * 0.50);
-            document.getElementById('calc-30').textContent = formatMoney(sal * 0.30);
-            document.getElementById('calc-20').textContent = formatMoney(sal * 0.20);
-            document.getElementById('set-ef-target-preview').textContent = formatMoney(liveEfTarget);
+            const liveEfTarget = Math.round(monthlyNeeds * efMonths);
+            const preview = document.getElementById('set-ef-target-preview');
+            if (preview) preview.textContent = formatMoney(liveEfTarget);
         }
 
         function saveGeneralSettings() {
             const selectedCurr = document.getElementById('set-currency').value;
             state.settings.currency = SUPPORTED_CURRENCIES.includes(selectedCurr) ? selectedCurr : 'DJF';
             state.settings.expectedSalary = Math.max(0, Number(document.getElementById('set-salary').value) || 0);
+            state.settings.monthlyEssentialNeeds = Math.max(0, Number(document.getElementById('set-essential-needs').value) || 0);
             state.settings.efMonths = Math.max(1, Number(document.getElementById('set-ef-months').value) || 6);
             state.settings.efOpening = Math.max(0, Number(document.getElementById('set-ef-opening').value) || 0);
             state.settings.debtOpening = Math.max(0, Number(document.getElementById('set-debt-opening').value) || 0);
             state.settings.ltsOpening = Math.max(0, Number(document.getElementById('set-lts-opening').value) || 0);
-
             saveState();
             updateCalculatorPreviews();
-            renderSettingsCategoriesTable();
             refreshAll();
             showToast(t().toasts.setSaved, 'success');
-        }
-
-        function renderSettingsCategoriesTable() {
-            const sal = Number(state.settings.expectedSalary) || 0;
-            const allocatableCats = state.categories.filter(c => !c.isIncome && !c.isSpecial);
-
-            document.getElementById('settings-categories-body').innerHTML = allocatableCats.map(cat => {
-                const plannedAmt = sal * ((Number(cat.pct) || 0) / 100);
-                return `
-                    <tr>
-                        <td class="py-2.5 px-3 font-bold text-slate-800">${getCatName(cat.id)}</td>
-                        <td class="py-2.5 px-3"><span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${getTypeBadgeStyle(cat.typeKey)}">${getTypeName(cat.typeKey)}</span></td>
-                        <td class="py-2.5 px-3">
-                            <input type="number" step="0.5" min="0" max="100" data-cat-id="${cat.id}" value="${cat.pct}" oninput="recalcTotalPercentage()" class="cat-pct-input w-20 rounded-lg border border-slate-300 px-2 py-1 text-center font-extrabold text-slate-800">
-                        </td>
-                        <td class="py-2.5 px-3 font-bold text-slate-600" id="planned-preview-${cat.id}">${formatMoney(plannedAmt)}</td>
-                    </tr>
-                `;
-            }).join('');
-
-            recalcTotalPercentage();
-        }
-
-        function recalcTotalPercentage() {
-            const sal = Number(state.settings.expectedSalary) || 0;
-            let total = 0;
-            document.querySelectorAll('.cat-pct-input').forEach(inp => {
-                const val = Number(inp.value) || 0;
-                total += val;
-                const catId = inp.getAttribute('data-cat-id');
-                const previewEl = document.getElementById(`planned-preview-${catId}`);
-                if (previewEl) previewEl.textContent = formatMoney(sal * (val / 100));
-            });
-
-            const badge = document.getElementById('percent-total-badge');
-            badge.textContent = `${total}%`;
-            if (Math.abs(total - 100) < 0.01) {
-                badge.className = 'px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800';
-            } else {
-                badge.className = 'px-3 py-1 rounded-full text-xs font-extrabold bg-rose-100 text-rose-700';
-            }
-            return total;
-        }
-
-        function saveCategoryPercentages() {
-            const tr = t();
-            const total = recalcTotalPercentage();
-            if (Math.abs(total - 100) > 0.01) {
-                showToast(tr.toasts.pctError(total), 'error');
-                return;
-            }
-
-            document.querySelectorAll('.cat-pct-input').forEach(inp => {
-                const catId = inp.getAttribute('data-cat-id');
-                const cat = state.categories.find(c => c.id === catId);
-                if (cat) cat.pct = Number(inp.value) || 0;
-            });
-
-            saveState();
-            updateCalculatorPreviews();
-            refreshAll();
-            showToast(tr.toasts.pctSaved, 'success');
-        }
-
-        function resetDefaultPercentages() {
-            state.categories = JSON.parse(JSON.stringify(DEFAULT_CATEGORIES));
-            saveState();
-            renderSettingsCategoriesTable();
-            updateCalculatorPreviews();
-            refreshAll();
-            showToast(t().toasts.pctReset, 'info');
         }
 
         function openResetModal() {
