@@ -1,0 +1,2812 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>من الراتب إلى الادخار | Du salaire à l’épargne</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Cairo (Arabic) & Inter (French / English) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        arabic: ['Cairo', 'sans-serif'],
+                        latin: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        forest: {
+                            50: '#f0fdf4',
+                            100: '#dcfce7',
+                            200: '#bbf7d0',
+                            600: '#16a34a',
+                            700: '#15803d',
+                            800: '#166534',
+                            900: '#14532d',
+                            950: '#052e16',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #f8fafc;
+            color: #1e293b;
+            transition: all 0.2s ease;
+        }
+        html[dir="rtl"] body {
+            font-family: 'Cairo', sans-serif;
+        }
+        html[dir="ltr"] body {
+            font-family: 'Inter', sans-serif;
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #166534;
+            border-radius: 4px;
+        }
+        /* Print Styles for Account Statement */
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #printable-statement, #printable-statement * {
+                visibility: visible;
+            }
+            #printable-statement {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                background: white !important;
+                padding: 16px !important;
+                box-shadow: none !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed top-4 left-1/2 transform -translate-x-1/2 z-50 flex flex-col gap-2 w-11/12 max-w-md pointer-events-none"></div>
+
+    <!-- Top Header -->
+    <header class="bg-gradient-to-r from-forest-900 via-forest-800 to-forest-700 text-white shadow-lg sticky top-0 z-40 no-print">
+            <!-- Controls: Language Dropdown + Currency Dropdown + Month/Year Selector -->
+            <div class="flex flex-wrap items-center gap-2">
+                <!-- Language Switcher Dropdown -->
+                <div class="flex items-center gap-1.5 bg-white/15 hover:bg-white/20 transition px-2.5 py-1.5 rounded-xl border border-white/20">
+                    <i class="fa-solid fa-globe text-emerald-200 text-sm"></i>
+                    <select id="global-lang" onchange="changeLanguage(this.value)" aria-label="Language" class="bg-transparent text-white text-xs sm:text-sm font-bold focus:outline-none cursor-pointer">
+                        <option value="ar" class="text-slate-800">🇸🇦 العربية</option>
+                        <option value="fr" class="text-slate-800">🇫🇷 Français</option>
+                        <option value="en" class="text-slate-800">🇬🇧 English</option>
+                    </select>
+                </div>
+
+                <!-- Quick Currency Switcher Dropdown (No Exchange Rate Conversion) -->
+                <div class="flex items-center gap-1.5 bg-white/15 hover:bg-white/20 transition px-2.5 py-1.5 rounded-xl border border-white/20">
+                    <i class="fa-solid fa-coins text-emerald-200 text-sm"></i>
+                    <select id="global-currency" onchange="handleCurrencySelectChange(this.value)" aria-label="Currency" class="bg-transparent text-white text-xs sm:text-sm font-bold focus:outline-none cursor-pointer">
+                        <option value="DJF" class="text-slate-800">DJF</option>
+                        <option value="USD" class="text-slate-800">USD</option>
+                        <option value="EUR" class="text-slate-800">EUR</option>
+                        <option value="SAR" class="text-slate-800">SAR</option>
+                        <option value="YER" class="text-slate-800">YER</option>
+                    </select>
+                </div>
+
+                <!-- Month & Year Selector -->
+                <div class="flex items-center gap-1.5 bg-forest-950/40 px-2.5 py-1.5 rounded-xl border border-white/15">
+                    <i class="fa-regular fa-calendar text-emerald-300 text-xs sm:text-sm"></i>
+                    <select id="global-month" onchange="refreshAll()" class="bg-transparent text-white text-xs sm:text-sm font-bold focus:outline-none cursor-pointer">
+                        <!-- Populated dynamically in selected language -->
+                    </select>
+                    <span class="text-white/30">|</span>
+                    <select id="global-year" onchange="refreshAll()" class="bg-transparent text-white text-xs sm:text-sm font-bold focus:outline-none cursor-pointer">
+                        <option value="2025" class="text-slate-800">2025</option>
+                        <option value="2026" class="text-slate-800">2026</option>
+                        <option value="2027" class="text-slate-800">2027</option>
+                        <option value="2028" class="text-slate-800">2028</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <nav class="bg-forest-950/35 border-t border-white/10 overflow-x-auto">
+            <div class="max-w-7xl mx-auto px-4 flex items-center gap-1.5 py-1.5 min-w-max">
+                <button onclick="switchTab('dashboard')" id="tab-btn-dashboard" class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition flex items-center gap-2 bg-white text-forest-900 shadow-sm">
+                    <i class="fa-solid fa-chart-pie"></i>
+                    <span id="nav-dashboard">نظرة عامة</span>
+                </button>
+                <button onclick="switchTab('journal')" id="tab-btn-journal" class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition flex items-center gap-2 text-emerald-100 hover:bg-white/10">
+                    <i class="fa-solid fa-plus-circle"></i>
+                    <span id="nav-journal">سجل العمليات</span>
+                </button>
+                <button onclick="switchTab('statement')" id="tab-btn-statement" class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition flex items-center gap-2 text-emerald-100 hover:bg-white/10">
+                    <i class="fa-solid fa-file-invoice-dollar"></i>
+                    <span id="nav-statement">كشف الحساب</span>
+                </button>
+                <button onclick="switchTab('annual')" id="tab-btn-annual" class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition flex items-center gap-2 text-emerald-100 hover:bg-white/10">
+                    <i class="fa-solid fa-calendar-check"></i>
+                    <span id="nav-annual">المتابعة السنوية</span>
+                </button>
+                <button onclick="switchTab('settings')" id="tab-btn-settings" class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition flex items-center gap-2 text-emerald-100 hover:bg-white/10">
+                    <i class="fa-solid fa-sliders"></i>
+                    <span id="nav-settings">الإعدادات</span>
+                </button>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 py-6 space-y-6">
+
+        <!-- ========================================================= -->
+        <!-- TAB 1: DASHBOARD (نظرة عامة)                              -->
+        <!-- ========================================================= -->
+        <section id="tab-dashboard" class="tab-content space-y-6">
+
+            <!-- 3 Visually Separated Independent Fund Cards -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+
+                <!-- Independent Fund Card 1: Emergency Fund -->
+                <div class="bg-gradient-to-br from-forest-950 via-forest-900 to-forest-800 text-white rounded-2xl p-5 shadow-md border border-forest-700/60 flex flex-col justify-between gap-4">
+                    <div>
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="flex items-center gap-2.5">
+                                <div class="w-10 h-10 rounded-xl bg-emerald-400/20 text-emerald-300 flex items-center justify-center text-lg shrink-0">
+                                    <i class="fa-solid fa-shield-halved"></i>
+                                </div>
+                                <div>
+                                    <p id="ui-fund1-title" class="text-xs font-bold text-emerald-200">صندوق الطوارئ</p>
+                                    <h3 id="kpi-ef-balance" class="text-2xl font-extrabold text-white mt-0.5">0 DJF</h3>
+                                </div>
+                            </div>
+                            <span id="ef-status-pill" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-white/15 text-emerald-100 shrink-0">قيد البناء</span>
+                        </div>
+
+                        <div class="mt-4 space-y-1.5">
+                            <div class="flex justify-between text-xs text-emerald-100">
+                                <span>
+                                    <span id="ui-kpi-ef-target-lbl">الهدف</span>
+                                    (<span id="kpi-ef-months">6</span> <span id="ui-kpi-months-unit">أشهر</span>):
+                                    <strong id="kpi-ef-target" class="text-white">0 DJF</strong>
+                                </span>
+                                <span id="kpi-ef-percent" class="font-extrabold text-emerald-300">0%</span>
+                            </div>
+                            <div class="w-full bg-black/35 rounded-full h-2.5 overflow-hidden">
+                                <div id="kpi-ef-bar" class="bg-emerald-400 h-2.5 rounded-full transition-all duration-500" style="width: 0%"></div>
+                            </div>
+                            <div class="flex justify-between text-[11px] text-emerald-200/90 pt-0.5">
+                                <span><span id="ui-ef-month-add-lbl">إضافة الشهر:</span> <strong id="kpi-ef-month-add">+0</strong></span>
+                                <span><span id="ui-ef-month-out-lbl">سحب الشهر:</span> <strong id="kpi-ef-month-out">-0</strong></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quick Actions for Emergency Fund -->
+                    <div class="grid grid-cols-2 gap-2 pt-2 border-t border-white/15">
+                        <button type="button" onclick="openQuickActionModal('ef_deposit')" class="py-2 px-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-forest-950 font-extrabold text-xs transition flex items-center justify-center gap-1.5 shadow-sm">
+                            <i class="fa-solid fa-plus"></i>
+                            <span id="ui-btn-ef-deposit">+ إيداع</span>
+                        </button>
+                        <button type="button" onclick="openQuickActionModal('ef_withdraw')" class="py-2 px-3 rounded-xl bg-white/10 hover:bg-rose-500/30 text-rose-200 border border-white/15 font-bold text-xs transition flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-minus"></i>
+                            <span id="ui-btn-ef-withdraw">- سحب طارئ</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Independent Fund Card 2: Remaining Debt -->
+                <div class="bg-white rounded-2xl p-5 shadow-sm border-2 border-amber-200/80 flex flex-col justify-between gap-4">
+                    <div>
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="flex items-center gap-2.5">
+                                <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center text-lg shrink-0">
+                                    <i class="fa-solid fa-hand-holding-dollar"></i>
+                                </div>
+                                <div>
+                                    <p id="ui-fund2-title" class="text-xs font-bold text-amber-800">الديون المتبقية</p>
+                                    <h3 id="kpi-debt-remaining" class="text-2xl font-extrabold text-amber-600 mt-0.5">0 DJF</h3>
+                                </div>
+                            </div>
+                            <span id="kpi-debt-pct-badge" class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 shrink-0">0%</span>
+                        </div>
+
+                        <div class="mt-4 space-y-1.5">
+                            <div class="flex justify-between text-xs text-slate-600">
+                                <span><span id="ui-debt-month-lbl">قسط الشهر:</span> <strong id="kpi-debt-paid-month" class="text-emerald-700">0 DJF</strong></span>
+                                <span><span id="ui-debt-total-lbl">إجمالي المسدد:</span> <strong id="kpi-debt-paid-total" class="text-slate-800">0 DJF</strong></span>
+                            </div>
+                            <div class="w-full bg-amber-100 rounded-full h-2.5 overflow-hidden">
+                                <div id="kpi-debt-bar" class="bg-amber-500 h-2.5 rounded-full transition-all duration-500" style="width: 0%"></div>
+                            </div>
+                            <div class="flex justify-between text-[11px] text-slate-500 pt-0.5">
+                                <span id="ui-debt-opening-hint">الرصيد الافتتاحي للدين مستقل بالكامل</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quick Action for Debt Payoff -->
+                    <div class="pt-2 border-t border-slate-100">
+                        <button type="button" onclick="openQuickActionModal('debt_pay')" class="w-full py-2 px-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-extrabold text-xs transition flex items-center justify-center gap-1.5 shadow-sm">
+                            <i class="fa-solid fa-money-bill-transfer"></i>
+                            <span id="ui-btn-debt-pay">سداد قسط</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Independent Fund Card 3: Long-Term Savings -->
+                <div class="bg-white rounded-2xl p-5 shadow-sm border-2 border-indigo-200/80 flex flex-col justify-between gap-4">
+                    <div>
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="flex items-center gap-2.5">
+                                <div class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center text-lg shrink-0">
+                                    <i class="fa-solid fa-vault"></i>
+                                </div>
+                                <div>
+                                    <p id="ui-fund3-title" class="text-xs font-bold text-indigo-800">الادخار طويل الأجل</p>
+                                    <h3 id="kpi-lts-balance" class="text-2xl font-extrabold text-indigo-700 mt-0.5">0 DJF</h3>
+                                </div>
+                            </div>
+                            <span id="ui-lts-badge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200 shrink-0">تراكمي</span>
+                        </div>
+
+                        <div class="mt-4 space-y-1.5">
+                            <div class="flex justify-between text-xs text-slate-600">
+                                <span id="ui-lts-month-lbl">إضافة هذا الشهر (يدوي + تلقائي):</span>
+                                <strong id="kpi-lts-month" class="text-indigo-700 font-extrabold">+0 DJF</strong>
+                            </div>
+                            <div class="w-full bg-indigo-100 rounded-full h-2.5 overflow-hidden">
+                                <div id="kpi-lts-bar" class="bg-indigo-600 h-2.5 rounded-full transition-all duration-500" style="width: 100%"></div>
+                            </div>
+                            <div class="flex justify-between text-[11px] text-slate-500 pt-0.5">
+                                <span><span id="ui-lts-auto-lbl">تحويل فائض تلقائي:</span> <strong id="kpi-lts-auto" class="text-indigo-700">+0</strong></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quick Action for Long-Term Savings -->
+                    <div class="pt-2 border-t border-slate-100">
+                        <button type="button" onclick="openQuickActionModal('lts_save')" class="w-full py-2 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs transition flex items-center justify-center gap-1.5 shadow-sm">
+                            <i class="fa-solid fa-piggy-bank"></i>
+                            <span id="ui-btn-lts-save">+ ادخار</span>
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Smart Waterfall Surplus Banner -->
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
+                <div class="flex items-start gap-3.5">
+                    <div class="w-11 h-11 rounded-xl bg-emerald-100 text-forest-800 flex items-center justify-center text-xl shrink-0 mt-0.5">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <h2 id="ui-wf-title" class="text-base font-extrabold text-slate-800">التوزيع التلقائي الذكي للفائض الشهري</h2>
+                            <span id="ui-wf-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">نشط تلقائياً</span>
+                        </div>
+                        <p id="waterfall-description" class="text-sm text-slate-600 mt-1 leading-relaxed"></p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 w-full lg:w-auto shrink-0">
+                    <button onclick="switchTab('journal')" class="w-full lg:w-auto bg-forest-800 hover:bg-forest-900 text-white font-bold text-sm px-4 py-2.5 rounded-xl shadow-sm transition flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-plus"></i>
+                        <span id="ui-btn-new-tx">تسجيل معاملة جديدة</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 3 Monthly Cash-Flow KPI Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <!-- Card 1: Monthly Income -->
+                <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <p id="ui-kpi-income-lbl" class="text-xs font-bold text-slate-500">إجمالي الدخل الشهري</p>
+                            <h3 id="kpi-income" class="text-2xl font-extrabold text-slate-800 mt-1">0 DJF</h3>
+                        </div>
+                        <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-lg">
+                            <i class="fa-solid fa-arrow-trend-up"></i>
+                        </div>
+                    </div>
+                    <p class="text-xs text-slate-500 mt-3 flex items-center gap-1">
+                        <span id="ui-kpi-planned-lbl">الراتب المخطط:</span>
+                        <span id="kpi-planned-income" class="font-bold text-slate-700">0 DJF</span>
+                    </p>
+                </div>
+
+                <!-- Card 2: Total Expenses -->
+                <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <p id="ui-kpi-exp-lbl" class="text-xs font-bold text-slate-500">إجمالي المصروفات (احتياجات + رغبات)</p>
+                            <h3 id="kpi-expenses" class="text-2xl font-extrabold text-rose-600 mt-1">0 DJF</h3>
+                        </div>
+                        <div class="w-10 h-10 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center text-lg">
+                            <i class="fa-solid fa-cart-shopping"></i>
+                        </div>
+                    </div>
+                    <div class="text-xs text-slate-500 mt-3 flex items-center justify-between">
+                        <span><span id="ui-kpi-needs-lbl">احتياجات:</span> <strong id="kpi-needs" class="text-slate-700">0</strong></span>
+                        <span><span id="ui-kpi-wants-lbl">رغبات:</span> <strong id="kpi-wants" class="text-slate-700">0</strong></span>
+                    </div>
+                </div>
+
+                <!-- Card 3: Monthly Surplus Before Auto-Allocation -->
+                <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <p id="ui-kpi-surplus-lbl" class="text-xs font-bold text-slate-500">الفائض المتاح للتوزيع هذا الشهر</p>
+                            <h3 id="kpi-surplus" class="text-2xl font-extrabold text-forest-700 mt-1">0 DJF</h3>
+                        </div>
+                        <div class="w-10 h-10 rounded-xl bg-forest-50 text-forest-700 flex items-center justify-center text-lg">
+                            <i class="fa-solid fa-scale-balanced"></i>
+                        </div>
+                    </div>
+                    <p id="ui-kpi-surplus-sub" class="text-xs text-slate-500 mt-3">
+                        يُوجّه تلقائياً لصندوق الطوارئ ثم للادخار طويل الأجل
+                    </p>
+                </div>
+            </div>
+
+            <!-- Charts & 50/30/20 Progress -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <div class="lg:col-span-7 bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80">
+                    <div class="mb-4">
+                        <h3 id="ui-chart-title" class="text-base font-extrabold text-slate-800">تحليل قاعدة 50 / 30 / 20 (المخطط مقابل الفعلي)</h3>
+                        <p id="ui-chart-sub" class="text-xs text-slate-500">مقارنة مصروفاتك وادخارك الفعلي بالنسب المثالية من دخلك</p>
+                    </div>
+                    <div class="h-64 relative">
+                        <canvas id="ruleChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-5 bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 flex flex-col justify-between">
+                    <div>
+                        <h3 id="ui-rule-box-title" class="text-base font-extrabold text-slate-800 mb-3">تقييم الالتزام بالميزانية</h3>
+                        <div id="dashboard-rule-list" class="space-y-3"></div>
+                    </div>
+
+                    <!-- Quick Backup / Reset Strip -->
+                    <div class="mt-5 pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+                        <button type="button" onclick="exportBackupJSON()" class="text-xs font-bold py-2 px-3 rounded-lg bg-emerald-50 text-forest-800 hover:bg-emerald-100 transition border border-emerald-200 flex items-center gap-1.5">
+                            <i class="fa-solid fa-download"></i> <span id="ui-btn-backup-quick">حفظ نسخة JSON</span>
+                        </button>
+                        <button type="button" onclick="openResetModal()" class="text-xs font-bold py-2 px-3 rounded-lg bg-rose-50 text-rose-700 hover:bg-rose-100 transition border border-rose-200 flex items-center gap-1.5">
+                            <i class="fa-solid fa-rotate-left"></i> <span id="ui-btn-reset-quick">تصفير شامل</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- TAB 2: JOURNAL DES OPÉRATIONS (سجل العمليات اليومية)      -->
+        <!-- ========================================================= -->
+        <section id="tab-journal" class="tab-content hidden space-y-6">
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Add Transaction Card -->
+                <div class="lg:col-span-4 bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 h-fit">
+                    <div class="flex items-center gap-2.5 pb-3 mb-4 border-b border-slate-100">
+                        <div class="w-8 h-8 rounded-lg bg-forest-800 text-white flex items-center justify-center text-sm">
+                            <i class="fa-solid fa-plus"></i>
+                        </div>
+                        <h2 id="ui-form-title" class="text-base font-extrabold text-slate-800">تسجيل معاملة جديدة</h2>
+                    </div>
+
+                    <form id="transaction-form" onsubmit="handleAddTransaction(event)" class="space-y-4">
+                        <div>
+                            <label id="ui-lbl-date" class="block text-xs font-bold text-slate-600 mb-1">التاريخ</label>
+                            <input type="date" id="tx-date" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-semibold focus:outline-none focus:border-forest-700 focus:ring-2 focus:ring-forest-700/20">
+                        </div>
+
+                        <div>
+                            <label id="ui-lbl-cat" class="block text-xs font-bold text-slate-600 mb-1">الفئة (تحدد النوع تلقائياً)</label>
+                            <select id="tx-category" onchange="updateCategoryPreview()" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-semibold bg-white focus:outline-none focus:border-forest-700 focus:ring-2 focus:ring-forest-700/20"></select>
+                            <div class="mt-1.5 flex items-center justify-between text-xs">
+                                <span id="ui-lbl-auto-type" class="text-slate-500">التصنيف التلقائي:</span>
+                                <span id="tx-type-preview" class="font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">دخل</span>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1"><span id="ui-lbl-amount">المبلغ</span> (<span class="currency-label">DJF</span>)</label>
+                            <input type="number" id="tx-amount" step="any" min="0.01" placeholder="5000" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-bold focus:outline-none focus:border-forest-700 focus:ring-2 focus:ring-forest-700/20">
+                            <p id="tx-amount-error" class="text-xs font-bold text-rose-600 mt-1 hidden"></p>
+                        </div>
+
+                        <div>
+                            <label id="ui-lbl-desc" class="block text-xs font-bold text-slate-600 mb-1">الوصف / البيان</label>
+                            <input type="text" id="tx-desc" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-semibold focus:outline-none focus:border-forest-700 focus:ring-2 focus:ring-forest-700/20">
+                        </div>
+
+                        <button type="submit" class="w-full bg-forest-800 hover:bg-forest-900 text-white font-extrabold py-3 rounded-xl shadow-md transition flex items-center justify-center gap-2 text-sm">
+                            <i class="fa-solid fa-check-circle"></i>
+                            <span id="ui-btn-save-tx">حفظ المعاملة</span>
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Transactions Log Table -->
+                <div class="lg:col-span-8 bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 flex flex-col">
+                    <div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-4 border-b border-slate-100">
+                        <div class="flex items-center gap-2">
+                            <i class="fa-solid fa-clipboard-list text-forest-800 text-lg"></i>
+                            <h2 id="ui-log-title" class="text-base font-extrabold text-slate-800">سجل العمليات التفصيلي</h2>
+                            <span id="journal-count-badge" class="text-xs font-bold bg-slate-100 text-slate-700 px-2.5 py-0.5 rounded-full">0</span>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-2">
+                            <select id="journal-filter-scope" onchange="renderJournal()" class="text-xs font-bold border border-slate-200 rounded-lg px-2.5 py-1.5 bg-slate-50 focus:outline-none">
+                                <option value="month" id="opt-scope-month">الشهر المحدد فقط</option>
+                                <option value="all" id="opt-scope-all">جميع الأشهر</option>
+                            </select>
+                            <select id="journal-filter-type" onchange="renderJournal()" class="text-xs font-bold border border-slate-200 rounded-lg px-2.5 py-1.5 bg-slate-50 focus:outline-none">
+                                <!-- Populated dynamically in selected language -->
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="overflow-x-auto flex-grow">
+                        <table class="w-full border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50 text-slate-600 text-xs font-extrabold border-b border-slate-200">
+                                    <th id="th-j-date" class="py-3 px-3 text-start">التاريخ</th>
+                                    <th id="th-j-desc" class="py-3 px-3 text-start">الوصف</th>
+                                    <th id="th-j-cat" class="py-3 px-3 text-start">الفئة</th>
+                                    <th id="th-j-type" class="py-3 px-3 text-start">النوع</th>
+                                    <th id="th-j-amt" class="py-3 px-3 text-start">المبلغ</th>
+                                    <th id="th-j-del" class="py-3 px-3 text-center">حذف</th>
+                                </tr>
+                            </thead>
+                            <tbody id="journal-table-body" class="divide-y divide-slate-100 text-sm"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- TAB 3: ACCOUNT STATEMENT (كشف الحساب والملخص الشهري)      -->
+        <!-- ========================================================= -->
+        <section id="tab-statement" class="tab-content hidden space-y-6">
+
+            <!-- Action Header -->
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 flex flex-wrap items-center justify-between gap-3 no-print">
+                <div>
+                    <h2 id="ui-stmt-bar-title" class="text-base font-extrabold text-slate-800">الملخص الشهري وكشف الحساب المالي</h2>
+                    <p id="ui-stmt-bar-sub" class="text-xs text-slate-500">تحليل الفئات وكشف الحركات المعتمد للطباعة أو التصدير</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button onclick="exportStatementCSV()" class="bg-emerald-50 hover:bg-emerald-100 text-forest-800 border border-emerald-200 font-bold text-xs sm:text-sm px-3.5 py-2 rounded-xl transition flex items-center gap-2">
+                        <i class="fa-solid fa-file-csv"></i>
+                        <span id="ui-btn-csv">تصدير CSV (Excel)</span>
+                    </button>
+                    <button onclick="window.print()" class="bg-forest-800 hover:bg-forest-900 text-white font-bold text-xs sm:text-sm px-3.5 py-2 rounded-xl shadow-sm transition flex items-center gap-2">
+                        <i class="fa-solid fa-print"></i>
+                        <span id="ui-btn-print">طباعة / حفظ PDF</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Printable Container -->
+            <div id="printable-statement" class="space-y-6">
+
+                <!-- Statement Header Banner -->
+                <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200/80">
+                    <div class="flex flex-wrap justify-between items-center border-b border-slate-200 pb-4 mb-5 gap-4">
+                        <div>
+                            <span id="ui-stmt-badge" class="text-xs font-extrabold uppercase tracking-wider text-forest-700 bg-forest-50 px-3 py-1 rounded-full">كشف حساب مالي شخصي</span>
+                            <h3 class="text-lg sm:text-xl font-extrabold text-slate-900 mt-2"><span id="ui-stmt-doc-title">تقرير الميزانية والتدفقات النقدية</span> - <span id="stmt-period-title"></span></h3>
+                        </div>
+                        <div class="text-end">
+                            <p class="text-xs text-slate-500"><span id="ui-stmt-curr-lbl">العملة المعتمدة:</span> <strong id="stmt-currency" class="text-slate-800">DJF</strong></p>
+                            <p class="text-xs text-slate-500 mt-0.5"><span id="ui-stmt-gen-lbl">تاريخ الإصدار:</span> <strong id="stmt-generated-date" class="text-slate-800"></strong></p>
+                        </div>
+                    </div>
+
+                    <!-- Statement Summary Strip -->
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                        <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200/70">
+                            <p id="ui-stmt-inflow-lbl" class="text-xs text-slate-500 font-bold">إجمالي التدفقات الداخلة (الدخل)</p>
+                            <p id="stmt-inflow" class="text-lg font-extrabold text-emerald-700 mt-1">0</p>
+                        </div>
+                        <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200/70">
+                            <p id="ui-stmt-outflow-lbl" class="text-xs text-slate-500 font-bold">إجمالي المصروفات التشغيلية</p>
+                            <p id="stmt-outflow" class="text-lg font-extrabold text-rose-600 mt-1">0</p>
+                        </div>
+                        <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200/70">
+                            <p id="ui-stmt-alloc-lbl" class="text-xs text-slate-500 font-bold">الموجّه للصناديق وسداد الديون</p>
+                            <p id="stmt-allocated" class="text-lg font-extrabold text-indigo-700 mt-1">0</p>
+                        </div>
+                        <div class="bg-forest-50 p-3.5 rounded-xl border border-forest-200">
+                            <p id="ui-stmt-net-lbl" class="text-xs text-forest-800 font-bold">صافي الرصيد / الفائض غير الموزع</p>
+                            <p id="stmt-net" class="text-lg font-extrabold text-forest-900 mt-1">0</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 50/30/20 Rule Synthesis Table -->
+                <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200/80">
+                    <h3 class="text-base font-extrabold text-slate-800 mb-4 flex items-center gap-2">
+                        <i class="fa-solid fa-layer-group text-forest-700"></i>
+                        <span id="ui-stmt-rule-title">ملخص قاعدة 50 / 30 / 20</span>
+                    </h3>
+                    <div class="overflow-x-auto">
+                        <table class="w-full border-collapse text-sm">
+                            <thead>
+                                <tr class="bg-forest-900 text-white text-xs font-bold">
+                                    <th id="th-r-item" class="py-3 px-4 text-start">البند الرئيسي</th>
+                                    <th id="th-r-rec" class="py-3 px-4 text-start">النسبة الموصى بها</th>
+                                    <th id="th-r-target" class="py-3 px-4 text-start">المبلغ المستهدف</th>
+                                    <th id="th-r-actual" class="py-3 px-4 text-start">الفعلي المحقق</th>
+                                    <th id="th-r-actpct" class="py-3 px-4 text-start">النسبة الفعلية</th>
+                                    <th id="th-r-eval" class="py-3 px-4 text-start">التقييم</th>
+                                </tr>
+                            </thead>
+                            <tbody id="stmt-rule-body" class="divide-y divide-slate-200"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Category Breakdown Table -->
+                <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200/80">
+                    <h3 class="text-base font-extrabold text-slate-800 mb-4 flex items-center gap-2">
+                        <i class="fa-solid fa-tags text-forest-700"></i>
+                        <span id="ui-stmt-cat-title">التحليل التفصيلي حسب الفئات (المخطط مقابل الفعلي)</span>
+                    </h3>
+                    <div class="overflow-x-auto">
+                        <table class="w-full border-collapse text-sm">
+                            <thead>
+                                <tr class="bg-slate-100 text-slate-700 text-xs font-extrabold border-b border-slate-200">
+                                    <th id="th-c-cat" class="py-2.5 px-3 text-start">الفئة</th>
+                                    <th id="th-c-type" class="py-2.5 px-3 text-start">التصنيف</th>
+                                    <th id="th-c-pct" class="py-2.5 px-3 text-start">%</th>
+                                    <th id="th-c-plan" class="py-2.5 px-3 text-start">المخطط</th>
+                                    <th id="th-c-act" class="py-2.5 px-3 text-start">الفعلي</th>
+                                    <th id="th-c-diff" class="py-2.5 px-3 text-start">الفرق</th>
+                                </tr>
+                            </thead>
+                            <tbody id="stmt-categories-body" class="divide-y divide-slate-100"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Chronological Account Statement Ledger -->
+                <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200/80">
+                    <h3 class="text-base font-extrabold text-slate-800 mb-4 flex items-center gap-2">
+                        <i class="fa-solid fa-receipt text-forest-700"></i>
+                        <span id="ui-stmt-ledger-title">كشف الحركات التفصيلي المتسلسل</span>
+                    </h3>
+                    <div class="overflow-x-auto">
+                        <table class="w-full border-collapse text-sm">
+                            <thead>
+                                <tr class="bg-slate-100 text-slate-700 text-xs font-extrabold border-b border-slate-200">
+                                    <th id="th-l-date" class="py-2.5 px-3 text-start">التاريخ</th>
+                                    <th id="th-l-desc" class="py-2.5 px-3 text-start">البيان / الوصف</th>
+                                    <th id="th-l-type" class="py-2.5 px-3 text-start">النوع</th>
+                                    <th id="th-l-cred" class="py-2.5 px-3 text-start">دائن (+)</th>
+                                    <th id="th-l-deb" class="py-2.5 px-3 text-start">مدين (-)</th>
+                                    <th id="th-l-bal" class="py-2.5 px-3 text-start">الرصيد التراكمي</th>
+                                </tr>
+                            </thead>
+                            <tbody id="stmt-ledger-body" class="divide-y divide-slate-100"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- TAB 4: ANNUAL TRACKING (المتابعة السنوية - 12 شهراً)      -->
+        <!-- ========================================================= -->
+        <section id="tab-annual" class="tab-content hidden space-y-6">
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80">
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+                    <div>
+                        <h2 class="text-base font-extrabold text-slate-800"><span id="ui-ann-title">جدول المتابعة السنوية التراكمي لعام</span> <span id="annual-year-label">2026</span></h2>
+                        <p id="ui-ann-sub" class="text-xs text-slate-500">يعرض تطور صندوق الطوارئ، تناقص الديون، ونمو الادخار طويل الأجل شهراً بشهر</p>
+                    </div>
+                    <div class="flex items-center gap-2 text-xs font-bold bg-emerald-50 text-forest-800 px-3 py-1.5 rounded-xl border border-emerald-200">
+                        <i class="fa-solid fa-circle-info"></i>
+                        <span id="ui-ann-note">تتراكم الأرصدة تلقائياً عبر الأشهر</span>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full border-collapse text-xs sm:text-sm whitespace-nowrap">
+                        <thead>
+                            <tr class="bg-forest-900 text-white text-xs font-bold">
+                                <th id="th-a-month" class="py-3 px-3 text-start">الشهر</th>
+                                <th id="th-a-inc" class="py-3 px-3 text-start">الدخل</th>
+                                <th id="th-a-needs" class="py-3 px-3 text-start">الاحتياجات</th>
+                                <th id="th-a-wants" class="py-3 px-3 text-start">الرغبات</th>
+                                <th id="th-a-efadd" class="py-3 px-3 text-start">إضافة الطوارئ</th>
+                                <th id="th-a-efbal" class="py-3 px-3 text-start bg-forest-800">رصيد الطوارئ</th>
+                                <th id="th-a-debtpay" class="py-3 px-3 text-start">سداد الديون</th>
+                                <th id="th-a-debtbal" class="py-3 px-3 text-start bg-amber-900/40">المتبقي من الدين</th>
+                                <th id="th-a-ltsadd" class="py-3 px-3 text-start">إضافة الادخار</th>
+                                <th id="th-a-ltsbal" class="py-3 px-3 text-start bg-indigo-950/60">الادخار طويل الأجل</th>
+                            </tr>
+                        </thead>
+                        <tbody id="annual-table-body" class="divide-y divide-slate-200"></tbody>
+                        <tfoot id="annual-table-foot" class="bg-slate-100 font-extrabold text-slate-900 border-t-2 border-slate-300"></tfoot>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- TAB 5: SETTINGS & ALLOCATION (الإعدادات والتوزيع الموصى به)-->
+        <!-- ========================================================= -->
+        <section id="tab-settings" class="tab-content hidden space-y-6">
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+                <!-- Left Column: General Settings, Opening Balances & Backup -->
+                <div class="lg:col-span-5 space-y-6">
+
+                    <!-- Currency, Salary & Quick Distribution Calculator -->
+                    <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80">
+                        <h3 class="text-base font-extrabold text-slate-800 mb-3 flex items-center gap-2">
+                            <i class="fa-solid fa-calculator text-forest-700"></i>
+                            <span id="ui-set-calc-title">العملة وحاسبة التوزيع الموصى به للراتب</span>
+                        </h3>
+                        <div class="space-y-3">
+                            <div>
+                                <label id="ui-set-curr-lbl" class="block text-xs font-bold text-slate-600 mb-1">العملة</label>
+                                <select id="set-currency" onchange="handleCurrencySelectChange(this.value)" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-bold bg-white">
+                                    <option value="DJF">DJF - Franc Djibouti</option>
+                                    <option value="USD">USD - US Dollar ($)</option>
+                                    <option value="EUR">EUR - Euro (€)</option>
+                                    <option value="SAR">SAR - Saudi Riyal</option>
+                                    <option value="YER">YER - Yemeni Rial</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label id="ui-set-sal-lbl" class="block text-xs font-bold text-slate-600 mb-1">الدخل الشهري المتوقع (الراتب الصافي)</label>
+                                <input type="number" id="set-salary" min="0" step="any" placeholder="0" oninput="updateCalculatorPreviews()" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-extrabold">
+                            </div>
+                            <button type="button" onclick="saveGeneralSettings()" class="w-full bg-forest-800 hover:bg-forest-900 text-white font-bold py-2.5 rounded-xl shadow-sm transition text-sm">
+                                <span id="ui-btn-save-set1">حفظ وتحديث التوزيع الموصى به</span>
+                            </button>
+                        </div>
+
+                        <!-- Instant 50/30/20 Breakdown Preview -->
+                        <div class="mt-4 pt-4 border-t border-slate-100 grid grid-cols-3 gap-2 text-center">
+                            <div class="bg-emerald-50 p-2.5 rounded-xl border border-emerald-100">
+                                <span id="ui-prev-50" class="text-[11px] font-bold text-emerald-800 block">50% احتياجات</span>
+                                <strong id="calc-50" class="text-xs sm:text-sm font-extrabold text-slate-800 mt-0.5 block">0</strong>
+                            </div>
+                            <div class="bg-amber-50 p-2.5 rounded-xl border border-amber-100">
+                                <span id="ui-prev-30" class="text-[11px] font-bold text-amber-800 block">30% رغبات</span>
+                                <strong id="calc-30" class="text-xs sm:text-sm font-extrabold text-slate-800 mt-0.5 block">0</strong>
+                            </div>
+                            <div class="bg-indigo-50 p-2.5 rounded-xl border border-indigo-100">
+                                <span id="ui-prev-20" class="text-[11px] font-bold text-indigo-800 block">20% ادخار/ديون</span>
+                                <strong id="calc-20" class="text-xs sm:text-sm font-extrabold text-slate-800 mt-0.5 block">0</strong>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Opening Balances & Emergency Fund Target -->
+                    <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80">
+                        <div class="flex items-center justify-between gap-2 mb-3">
+                            <h3 class="text-base font-extrabold text-slate-800 flex items-center gap-2">
+                                <i class="fa-solid fa-shield-halved text-forest-700"></i>
+                                <span id="ui-set-funds-title">أهداف الصناديق والأرصدة الافتتاحية</span>
+                            </h3>
+                            <span id="ui-set-funds-badge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 text-forest-800 border border-emerald-200">
+                                3 صناديق مستقلة
+                            </span>
+                        </div>
+                        <p id="ui-set-funds-sub" class="text-xs text-slate-500 mb-4 leading-relaxed">
+                            عدّل الرصيد الافتتاحي وأهداف كل صندوق في أي وقت ليتم تحديث كشف الحساب والمتابعة السنوية فوراً.
+                        </p>
+
+                        <div class="space-y-4">
+                            <!-- 1. Emergency Fund Opening & Target Box -->
+                            <div class="p-3.5 rounded-xl bg-emerald-50/50 border border-emerald-200/80 space-y-2.5">
+                                <div class="flex items-center justify-between">
+                                    <span id="ui-fund-box-ef" class="text-xs font-extrabold text-forest-900 flex items-center gap-1.5">
+                                        <i class="fa-solid fa-shield-halved text-forest-700"></i> صندوق الطوارئ
+                                    </span>
+                                    <span class="text-[11px] font-bold text-forest-800">
+                                        <span id="ui-set-eftarget-lbl">الهدف التلقائي:</span>
+                                        <strong id="set-ef-target-preview">0</strong>
+                                    </span>
+                                </div>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                                    <div>
+                                        <label id="ui-set-efo-lbl" class="block text-[11px] font-bold text-slate-600 mb-1">الرصيد الافتتاحي للطوارئ</label>
+                                        <input type="number" id="set-ef-opening" min="0" step="any" oninput="updateCalculatorPreviews()" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-bold">
+                                    </div>
+                                    <div>
+                                        <label id="ui-set-efm-lbl" class="block text-[11px] font-bold text-slate-600 mb-1">عدد أشهر الاحتياجات</label>
+                                        <input type="number" id="set-ef-months" min="1" max="24" oninput="updateCalculatorPreviews()" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-bold">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 2. Remaining Debt Opening Box -->
+                            <div class="p-3.5 rounded-xl bg-amber-50/50 border border-amber-200/80 space-y-2">
+                                <span id="ui-fund-box-debt" class="text-xs font-extrabold text-amber-900 flex items-center gap-1.5">
+                                    <i class="fa-solid fa-hand-holding-dollar text-amber-600"></i> الديون المتبقية
+                                </span>
+                                <div>
+                                    <label id="ui-set-debto-lbl" class="block text-[11px] font-bold text-slate-600 mb-1">إجمالي الديون الافتتاحية المطلوب سدادها</label>
+                                    <input type="number" id="set-debt-opening" min="0" step="any" oninput="updateCalculatorPreviews()" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-bold">
+                                </div>
+                            </div>
+
+                            <!-- 3. Long-Term Savings Opening Box -->
+                            <div class="p-3.5 rounded-xl bg-indigo-50/50 border border-indigo-200/80 space-y-2">
+                                <span id="ui-fund-box-lts" class="text-xs font-extrabold text-indigo-900 flex items-center gap-1.5">
+                                    <i class="fa-solid fa-vault text-indigo-600"></i> الادخار طويل الأجل
+                                </span>
+                                <div>
+                                    <label id="ui-set-ltso-lbl" class="block text-[11px] font-bold text-slate-600 mb-1">الرصيد الافتتاحي للادخار طويل الأجل</label>
+                                    <input type="number" id="set-lts-opening" min="0" step="any" oninput="updateCalculatorPreviews()" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-bold">
+                                </div>
+                            </div>
+
+                            <button type="button" onclick="saveGeneralSettings()" class="w-full bg-slate-800 hover:bg-slate-900 text-white font-bold py-2.5 rounded-xl transition text-sm flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-check"></i>
+                                <span id="ui-btn-save-set2">حفظ الأرصدة والأهداف</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Backup, Restore & Factory Reset Card -->
+                    <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 space-y-3">
+                        <h3 class="text-base font-extrabold text-slate-800 flex items-center gap-2">
+                            <i class="fa-solid fa-database text-forest-700"></i>
+                            <span id="ui-set-backup-title">النسخ الاحتياطي وإدارة البيانات</span>
+                        </h3>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button type="button" onclick="exportBackupJSON()" class="text-xs font-bold py-2.5 px-3 rounded-xl bg-emerald-50 text-forest-800 hover:bg-emerald-100 transition border border-emerald-200 flex items-center justify-center gap-1.5">
+                                <i class="fa-solid fa-download"></i> <span id="ui-btn-export-json">تصدير JSON</span>
+                            </button>
+                            <label class="text-xs font-bold py-2.5 px-3 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 transition border border-slate-200 flex items-center justify-center gap-1.5 cursor-pointer">
+                                <i class="fa-solid fa-upload"></i> <span id="ui-btn-import-json">استيراد JSON</span>
+                                <input type="file" id="import-json-input" accept=".json" onchange="importBackupJSON(event)" class="hidden">
+                            </label>
+                        </div>
+                        <button type="button" onclick="openResetModal()" class="w-full text-xs font-bold py-2.5 px-3 rounded-xl bg-rose-50 text-rose-700 hover:bg-rose-100 transition border border-rose-200 flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-rotate-left"></i> <span id="ui-btn-factory-reset">استعادة ضبط المصنع (تصفير شامل)</span>
+                        </button>
+                    </div>
+
+                </div>
+
+                <!-- Right Column: Category Percentages Allocation Table -->
+                <div class="lg:col-span-7 bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 h-fit">
+                    <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b border-slate-100">
+                        <div>
+                            <h3 id="ui-set-pct-title" class="text-base font-extrabold text-slate-800">تخصيص نسب الميزانية حسب الفئات</h3>
+                            <p id="ui-set-pct-sub" class="text-xs text-slate-500">عدّل النسب المئوية لكل فئة بحيث يكون المجموع الكلي 100%</p>
+                        </div>
+                        <div id="percent-total-badge" class="px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800">
+                            100%
+                        </div>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full border-collapse text-sm">
+                            <thead>
+                                <tr class="bg-slate-50 text-slate-600 text-xs font-extrabold border-b border-slate-200">
+                                    <th id="th-s-cat" class="py-2.5 px-3 text-start">الفئة</th>
+                                    <th id="th-s-type" class="py-2.5 px-3 text-start">النوع</th>
+                                    <th id="th-s-pct" class="py-2.5 px-3 w-28 text-start">%</th>
+                                    <th id="th-s-plan" class="py-2.5 px-3 text-start">المبلغ الشهري المخطط</th>
+                                </tr>
+                            </thead>
+                            <tbody id="settings-categories-body" class="divide-y divide-slate-100"></tbody>
+                        </table>
+                    </div>
+
+                    <div class="mt-4 pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+                        <button type="button" onclick="resetDefaultPercentages()" class="text-xs font-bold px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+                            <span id="ui-btn-reset-pct">استعادة النسب الافتراضية</span>
+                        </button>
+                        <button type="button" onclick="saveCategoryPercentages()" class="text-xs sm:text-sm font-bold px-5 py-2.5 rounded-xl bg-forest-800 hover:bg-forest-900 text-white shadow-sm transition">
+                            <span id="ui-btn-save-pct">حفظ نسب التوزيع</span>
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Quick Fund Action Modal -->
+    <div id="quick-action-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <div class="flex items-center gap-2.5">
+                    <div id="qa-icon-box" class="w-9 h-9 rounded-xl bg-emerald-100 text-forest-800 flex items-center justify-center text-base">
+                        <i class="fa-solid fa-shield-halved"></i>
+                    </div>
+                    <h3 id="qa-modal-title" class="text-base font-extrabold text-slate-900">إجراء سريع</h3>
+                </div>
+                <button type="button" onclick="closeQuickActionModal()" class="text-slate-400 hover:text-slate-700 p-1">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <form id="quick-action-form" onsubmit="submitQuickAction(event)" class="space-y-3.5">
+                <div>
+                    <label id="qa-lbl-date" class="block text-xs font-bold text-slate-600 mb-1">التاريخ</label>
+                    <input type="date" id="qa-date" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm font-semibold">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1"><span id="qa-lbl-amount">المبلغ</span> (<span class="currency-label">DJF</span>)</label>
+                    <input type="number" id="qa-amount" step="any" min="0.01" required placeholder="0" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-extrabold">
+                    <p id="qa-error" class="text-xs font-bold text-rose-600 mt-1 hidden"></p>
+                </div>
+                <div>
+                    <label id="qa-lbl-reason" class="block text-xs font-bold text-slate-600 mb-1">السبب / البيان</label>
+                    <input type="text" id="qa-reason" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm font-semibold">
+                </div>
+                <div class="flex items-center justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeQuickActionModal()" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 transition">
+                        <span id="qa-btn-cancel">إلغاء</span>
+                    </button>
+                    <button type="submit" id="qa-btn-submit" class="px-5 py-2 rounded-xl text-xs sm:text-sm font-extrabold text-white bg-forest-800 hover:bg-forest-900 shadow-sm transition">
+                        <span id="qa-btn-submit-txt">تأكيد</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Custom Confirmation Modal for Factory Reset -->
+    <div id="reset-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+            <div class="flex items-center gap-3 text-rose-600">
+                <div class="w-10 h-10 rounded-full bg-rose-100 flex items-center justify-center text-lg shrink-0">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                </div>
+                <h3 id="ui-modal-title" class="text-lg font-extrabold text-slate-900">تأكيد استعادة ضبط المصنع</h3>
+            </div>
+            <p id="ui-modal-body" class="text-sm text-slate-600 leading-relaxed">
+                هل أنت متأكد من رغبتك في مسح جميع العمليات المسجلة وتصفير كافة الأرصدة الافتتاحية للبدء من الصفر؟
+            </p>
+            <div class="flex items-center justify-end gap-2 pt-2">
+                <button type="button" onclick="closeResetModal()" class="px-4 py-2 rounded-xl text-sm font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 transition">
+                    <span id="ui-modal-cancel">إلغاء</span>
+                </button>
+                <button type="button" onclick="executeFactoryReset()" class="px-4 py-2 rounded-xl text-sm font-bold text-white bg-rose-600 hover:bg-rose-700 shadow-sm transition">
+                    <span id="ui-modal-confirm">نعم، امسح الكل</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 py-4 mt-8 text-center text-xs text-slate-500 no-print">
+        <p id="ui-footer-text">تطبيق من الراتب إلى الادخار — تُحفظ جميع بياناتك بأمان وخصوصية تامة على جهازك المحلي</p>
+    </footer>
+
+    <!-- ========================================================= -->
+    <!-- APPLICATION LOGIC & MULTILINGUAL DICTIONARY               -->
+    <!-- ========================================================= -->
+    <script>
+        // --- 1. MULTILINGUAL TRANSLATIONS (AR, FR, EN) ---
+        const I18N = {
+            ar: {
+                dir: 'rtl',
+                appTitle: 'من الراتب إلى الادخار',
+                appSubtitle: 'نظام التتبع المالي وصندوق الطوارئ الذكي',
+                months: ['يناير (01)', 'فبراير (02)', 'مارس (03)', 'أبريل (04)', 'مايو (05)', 'يونيو (06)', 'يوليو (07)', 'أغسطس (08)', 'سبتمبر (09)', 'أكتوبر (10)', 'نوفمبر (11)', 'ديسمبر (12)'],
+                monthsShort: ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'],
+                nav: { dashboard: 'نظرة عامة', journal: 'سجل العمليات', statement: 'كشف الحساب', annual: 'المتابعة السنوية', settings: 'الإعدادات' },
+                fund1Title: 'صندوق الطوارئ',
+                fund2Title: 'الديون المتبقية',
+                fund3Title: 'الادخار طويل الأجل',
+                efBtnDeposit: '+ إيداع',
+                efBtnWithdraw: '- سحب طارئ',
+                efMonthAddLbl: 'إضافة الشهر:',
+                efMonthOutLbl: 'سحب الشهر:',
+                debtBtnPay: 'سداد قسط',
+                debtOpeningHint: 'الرصيد الافتتاحي للدين مستقل بالكامل',
+                ltsBtnSave: '+ ادخار',
+                ltsBadge: 'تراكمي',
+                ltsAutoLbl: 'تحويل فائض تلقائي:',
+                wfTitle: 'التوزيع التلقائي الذكي للفائض الشهري',
+                wfBadge: 'نشط تلقائياً',
+                btnNewTx: 'تسجيل معاملة جديدة',
+                kpiIncomeLbl: 'إجمالي الدخل الشهري',
+                kpiPlannedLbl: 'الراتب المخطط:',
+                kpiExpLbl: 'إجمالي المصروفات (احتياجات + رغبات)',
+                kpiNeedsLbl: 'احتياجات:',
+                kpiWantsLbl: 'رغبات:',
+                kpiSurplusLbl: 'الفائض المتاح للتوزيع هذا الشهر',
+                kpiSurplusSub: 'يُوجّه تلقائياً لصندوق الطوارئ ثم للادخار طويل الأجل',
+                efStatusBuilt: 'مكتمل 100% ✓',
+                efStatusBuilding: 'قيد البناء',
+                kpiEfTargetLbl: 'الهدف',
+                kpiMonthsUnit: 'أشهر',
+                debtMonthLbl: 'قسط الشهر:',
+                debtTotalLbl: 'إجمالي المسدد:',
+                ltsMonthLbl: 'إضافة هذا الشهر (يدوي + تلقائي):',
+                chartTitle: 'تحليل قاعدة 50 / 30 / 20 (المخطط مقابل الفعلي)',
+                chartSub: 'مقارنة مصروفاتك وادخارك الفعلي بالنسب المثالية من دخلك',
+                chartPlanned: 'المبلغ المخطط',
+                chartActual: 'المبلغ الفعلي',
+                chartLabels: ['الاحتياجات (50%)', 'الرغبات (30%)', 'الادخار والديون (20%)'],
+                ruleBoxTitle: 'تقييم الالتزام بالميزانية',
+                ruleNeeds: 'الاحتياجات الأساسية (50%)',
+                ruleWants: 'الرغبات والكماليات (30%)',
+                ruleSavings: 'الادخار والطوارئ والديون (20%)',
+                ruleGood: 'ضمن الهدف ✓',
+                ruleOver: 'تجاوز الحد!',
+                ruleLow: 'أقل من الهدف',
+                actualLbl: 'الفعلي:',
+                targetLbl: 'المستهدف:',
+                btnBackupQuick: 'حفظ نسخة JSON',
+                btnResetQuick: 'تصفير شامل',
+                wfEmpty: 'لم يتم تسجيل دخل لهذا الشهر بعد. عند تسجيل الدخل والمصروفات، سيقوم النظام بتوجيه الفائض تلقائياً لملء <strong>صندوق الطوارئ</strong> أولاً ثم تحويل الفائض الإضافي إلى <strong>الادخار طويل الأجل</strong>.',
+                wfSurplus: (surplus, efAuto, ltsAuto) => `لديك فائض شهري غير موزع قدره <strong class="text-forest-800">${surplus}</strong>: تم توجيه <strong class="text-emerald-700">${efAuto}</strong> تلقائياً إلى <strong>صندوق الطوارئ</strong>، وتوجيه <strong class="text-indigo-700">${ltsAuto}</strong> إلى <strong>الادخار طويل الأجل</strong>.`,
+                wfBalanced: (inc) => `تم توزيع كامل دخل هذا الشهر (${inc}) على المصروفات والتحويلات المباشرة للصناديق وسداد الديون.`,
+                formTitle: 'تسجيل معاملة جديدة',
+                lblDate: 'التاريخ',
+                lblCat: 'الفئة (تحدد النوع تلقائياً)',
+                lblAutoType: 'التصنيف التلقائي:',
+                lblAmount: 'المبلغ',
+                lblDesc: 'الوصف / البيان',
+                descPlaceholder: 'مثال: الراتب الشهري، فاتورة الكهرباء، قسط دين...',
+                btnSaveTx: 'حفظ المعاملة',
+                logTitle: 'سجل العمليات التفصيلي',
+                scopeMonth: 'الشهر المحدد فقط',
+                scopeAll: 'جميع الأشهر',
+                filterAllTypes: 'كل الأنواع',
+                thDate: 'التاريخ', thDesc: 'الوصف', thCat: 'الفئة', thType: 'النوع', thAmt: 'المبلغ', thDel: 'حذف',
+                noTxMsg: 'لا توجد عمليات مسجلة مطابقة للفلتر الحالي',
+                stmtBarTitle: 'الملخص الشهري وكشف الحساب المالي',
+                stmtBarSub: 'تحليل الفئات وكشف الحركات المعتمد للطباعة أو التصدير',
+                btnCsv: 'تصدير CSV (Excel)',
+                btnPrint: 'طباعة / حفظ PDF',
+                stmtBadge: 'كشف حساب مالي شخصي',
+                stmtDocTitle: 'تقرير الميزانية والتدفقات النقدية',
+                stmtCurrLbl: 'العملة المعتمدة:',
+                stmtGenLbl: 'تاريخ الإصدار:',
+                stmtInflowLbl: 'إجمالي التدفقات الداخلة (الدخل)',
+                stmtOutflowLbl: 'إجمالي المصروفات التشغيلية',
+                stmtAllocLbl: 'الموجّه للصناديق وسداد الديون',
+                stmtNetLbl: 'صافي الرصيد / الفائض غير الموزع',
+                stmtRuleTitle: 'ملخص قاعدة 50 / 30 / 20',
+                thRItem: 'البند الرئيسي', thRRec: 'الموصى به', thRTarget: 'المستهدف', thRActual: 'الفعلي', thRActPct: 'النسبة الفعلية', thREval: 'التقييم',
+                stmtCatTitle: 'التحليل التفصيلي حسب الفئات (المخطط مقابل الفعلي)',
+                thPlan: 'المخطط', thAct: 'الفعلي', thDiff: 'الفرق',
+                stmtLedgerTitle: 'كشف الحركات التفصيلي المتسلسل',
+                thCred: 'دائن (+)', thDeb: 'مدين (-)', thBal: 'الرصيد التراكمي',
+                autoEfDesc: 'تحويل تلقائي من الفائض إلى صندوق الطوارئ',
+                autoLtsDesc: 'تحويل تلقائي للفائض المتبقي إلى الادخار طويل الأجل',
+                autoTypeLabel: 'توزيع تلقائي',
+                endOfMonth: 'نهاية الشهر',
+                noTxMonth: 'لا توجد حركات مسجلة في هذا الشهر',
+                annTitle: 'جدول المتابعة السنوية التراكمي لعام',
+                annSub: 'يعرض تطور صندوق الطوارئ، تناقص الديون، ونمو الادخار طويل الأجل شهراً بشهر',
+                annNote: 'تتراكم الأرصدة تلقائياً عبر الأشهر',
+                thMonth: 'الشهر', thInc: 'الدخل', thNeeds: 'الاحتياجات', thWants: 'الرغبات',
+                thEfAdd: 'إضافة الطوارئ', thEfBal: 'رصيد الطوارئ', thDebtPay: 'سداد الديون', thDebtBal: 'المتبقي من الدين',
+                thLtsAdd: 'إضافة الادخار', thLtsBal: 'الادخار طويل الأجل', thTotalRow: 'الإجمالي / الرصيد النهائي',
+                setCalcTitle: 'العملة وحاسبة التوزيع الموصى به للراتب',
+                setCurrLbl: 'العملة',
+                setSalLbl: 'الدخل الشهري المتوقع (الراتب الصافي)',
+                btnSaveSet1: 'حفظ وتحديث التوزيع الموصى به',
+                prev50: '50% احتياجات', prev30: '30% رغبات', prev20: '20% ادخار/ديون',
+                setFundsTitle: 'أهداف الصناديق والأرصدة الافتتاحية',
+                setFundsBadge: '3 صناديق مستقلة',
+                setFundsSub: 'عدّل الرصيد الافتتاحي وأهداف كل صندوق في أي وقت ليتم تحديث كشف الحساب والمتابعة السنوية فوراً.',
+                fundBoxEf: 'صندوق الطوارئ',
+                fundBoxDebt: 'الديون المتبقية',
+                fundBoxLts: 'الادخار طويل الأجل',
+                setEfmLbl: 'عدد أشهر الاحتياجات',
+                setEfTargetLbl: 'الهدف التلقائي:',
+                setEfoLbl: 'الرصيد الافتتاحي للطوارئ',
+                setDebtoLbl: 'إجمالي الديون الافتتاحية المطلوب سدادها',
+                setLtsoLbl: 'الرصيد الافتتاحي للادخار طويل الأجل',
+                btnSaveSet2: 'حفظ الأرصدة والأهداف',
+                setBackupTitle: 'النسخ الاحتياطي وإدارة البيانات',
+                btnExportJson: 'تصدير JSON',
+                btnImportJson: 'استيراد JSON',
+                btnFactoryReset: 'استعادة ضبط المصنع (تصفير شامل)',
+                setPctTitle: 'تخصيص نسب الميزانية حسب الفئات',
+                setPctSub: 'عدّل النسب المئوية لكل فئة بحيث يكون المجموع الكلي 100%',
+                thSPlan: 'المبلغ الشهري المخطط',
+                btnResetPct: 'استعادة النسب الافتراضية',
+                btnSavePct: 'حفظ نسب التوزيع',
+                qaTitle: {
+                    ef_deposit: 'إيداع في صندوق الطوارئ',
+                    ef_withdraw: 'سحب طارئ من صندوق الطوارئ',
+                    debt_pay: 'سداد قسط دين',
+                    lts_save: 'إضافة للادخار طويل الأجل'
+                },
+                qaDefaultReason: {
+                    ef_deposit: 'إيداع إضافي في صندوق الطوارئ',
+                    ef_withdraw: 'سحب طارئ',
+                    debt_pay: 'سداد قسط من الدين',
+                    lts_save: 'ادخار طويل الأجل'
+                },
+                qaReasonPlaceholder: {
+                    ef_deposit: 'مثال: تعزيز صندوق الطوارئ',
+                    ef_withdraw: 'اذكر سبب السحب الطارئ (مثال: علاج طبي عاجل)',
+                    debt_pay: 'مثال: قسط شهري للبنك أو جهة التمويل',
+                    lts_save: 'مثال: ادخار لمشروع أو هدف بعيد'
+                },
+                qaLblDate: 'التاريخ',
+                qaLblAmount: 'المبلغ',
+                qaLblReason: 'السبب / البيان',
+                qaCancel: 'إلغاء',
+                qaConfirm: 'تأكيد العملية',
+                qaReasonRequired: 'الرجاء إدخال سبب السحب الطارئ بوضوح',
+                modalTitle: 'تأكيد استعادة ضبط المصنع',
+                modalBody: 'هل أنت متأكد من رغبتك في مسح جميع العمليات المسجلة وتصفير كافة الأرصدة الافتتاحية للبدء من الصفر؟',
+                modalCancel: 'إلغاء',
+                modalConfirm: 'نعم، امسح الكل',
+                footerText: 'تطبيق من الراتب إلى الادخار — تُحفظ جميع بياناتك بأمان وخصوصية تامة على جهازك المحلي',
+                groups: {
+                    income: 'الإيرادات والدخل',
+                    needs: 'الاحتياجات الأساسية (50%)',
+                    wants: 'الرغبات والكماليات (30%)',
+                    funds: 'الصناديق والادخار وسداد الديون (20%)'
+                },
+                types: {
+                    INCOME: 'دخل',
+                    NEEDS: 'احتياجات',
+                    WANTS: 'رغبات',
+                    EF_IN: 'صندوق الطوارئ',
+                    EF_OUT: 'سحب طوارئ',
+                    DEBT: 'سداد الديون',
+                    LTS: 'ادخار طويل الأجل'
+                },
+                cats: {
+                    income: 'دخل (راتب / أرباح / مكافأة)',
+                    housing: 'السكن والإيجار',
+                    food: 'الطعام والمقاضي',
+                    transport: 'المواصلات والوقود',
+                    bills: 'الفواتير (كهرباء/ماء/إنترنت)',
+                    health: 'الصحة والأدوية',
+                    education: 'التعليم والتطوير',
+                    restaurants: 'المطاعم والمقاهي',
+                    entertainment: 'الترفيه والرحلات',
+                    clothing: 'الملابس والعناية',
+                    subscriptions: 'الاشتراكات الرقمية',
+                    gifts: 'الهدايا والمناسبات',
+                    emergency_in: 'صندوق الطوارئ (إيداع)',
+                    debt_pay: 'سداد الديون',
+                    long_term: 'ادخار طويل الأجل / استثمار',
+                    emergency_out: 'سحب من صندوق الطوارئ (طارئ)'
+                },
+                toasts: {
+                    invalidAmt: 'الرجاء إدخال مبلغ صحيح أكبر من الصفر',
+                    txSaved: 'تم حفظ المعاملة وتحديث الأرصدة بنجاح ✓',
+                    txDeleted: 'تم حذف المعاملة',
+                    setSaved: 'تم حفظ الإعدادات والأهداف المالية بنجاح',
+                    currChanged: (curr) => `تم اعتماد العملة (${curr})`,
+                    pctError: (tot) => `يجب أن يكون مجموع النسب 100% (المجموع الحالي: ${tot}%)`,
+                    pctSaved: 'تم حفظ نسب توزيع الميزانية بنجاح ✓',
+                    pctReset: 'تمت استعادة النسب الافتراضية (50/30/20)',
+                    resetDone: 'تم تصفير البرنامج بالكامل. جاهز لإدخال بياناتك الحقيقية!',
+                    jsonExported: 'تم تنزيل ملف النسخة الاحتياطية JSON بنجاح',
+                    jsonImported: 'تمت استعادة بياناتك من النسخة الاحتياطية بنجاح ✓',
+                    jsonError: 'فشل استيراد الملف: تأكد من اختيار ملف JSON صحيح',
+                    csvExported: 'تم تصدير كشف الحساب بصيغة CSV بنجاح'
+                }
+            },
+            fr: {
+                dir: 'ltr',
+                appTitle: 'Du salaire à l’épargne',
+                appSubtitle: 'Gestion budgétaire intelligente et fonds d’urgence',
+                months: ['Janvier (01)', 'Février (02)', 'Mars (03)', 'Avril (04)', 'Mai (05)', 'Juin (06)', 'Juillet (07)', 'Août (08)', 'Septembre (09)', 'Octobre (10)', 'Novembre (11)', 'Décembre (12)'],
+                monthsShort: ['Jan', 'Fév', 'Mar', 'Avr', 'Mai', 'Juin', 'Juil', 'Août', 'Sep', 'Oct', 'Nov', 'Déc'],
+                nav: { dashboard: 'Vue d’ensemble', journal: 'Opérations', statement: 'Relevé de compte', annual: 'Suivi annuel', settings: 'Paramètres' },
+                fund1Title: 'Fonds d’urgence',
+                fund2Title: 'Dettes restantes',
+                fund3Title: 'Épargne à long terme',
+                efBtnDeposit: '+ Dépôt',
+                efBtnWithdraw: '- Retrait urgence',
+                efMonthAddLbl: 'Ajout mois :',
+                efMonthOutLbl: 'Retrait mois :',
+                debtBtnPay: 'Payer échéance',
+                debtOpeningHint: 'Solde initial de la dette suivi indépendamment',
+                ltsBtnSave: '+ Épargner',
+                ltsBadge: 'Cumulé',
+                ltsAutoLbl: 'Surplus auto :',
+                wfTitle: 'Allocation automatique intelligente du surplus',
+                wfBadge: 'Actif',
+                btnNewTx: 'Nouvelle opération',
+                kpiIncomeLbl: 'Revenu mensuel total',
+                kpiPlannedLbl: 'Salaire prévu :',
+                kpiExpLbl: 'Dépenses totales (Besoins + Envies)',
+                kpiNeedsLbl: 'Besoins :',
+                kpiWantsLbl: 'Envies :',
+                kpiSurplusLbl: 'Surplus disponible à répartir ce mois',
+                kpiSurplusSub: 'Alloué au fonds d’urgence puis à l’épargne long terme',
+                efStatusBuilt: 'Atteint 100% ✓',
+                efStatusBuilding: 'En cours',
+                kpiEfTargetLbl: 'Objectif',
+                kpiMonthsUnit: 'mois',
+                debtMonthLbl: 'Payé ce mois :',
+                debtTotalLbl: 'Total remboursé :',
+                ltsMonthLbl: 'Ajout ce mois (manuel + auto) :',
+                chartTitle: 'Analyse de la règle 50 / 30 / 20 (Prévu vs Réel)',
+                chartSub: 'Comparez vos dépenses et votre épargne réelles aux objectifs',
+                chartPlanned: 'Montant prévu',
+                chartActual: 'Montant réel',
+                chartLabels: ['Besoins (50%)', 'Envies (30%)', 'Épargne & Dettes (20%)'],
+                ruleBoxTitle: 'Évaluation du respect du budget',
+                ruleNeeds: 'Besoins essentiels (50%)',
+                ruleWants: 'Envies et loisirs (30%)',
+                ruleSavings: 'Épargne, Urgence & Dettes (20%)',
+                ruleGood: 'Conforme ✓',
+                ruleOver: 'Dépassé !',
+                ruleLow: 'Sous l’objectif',
+                actualLbl: 'Réel :',
+                targetLbl: 'Cible :',
+                btnBackupQuick: 'Sauvegarde JSON',
+                btnResetQuick: 'Réinitialiser',
+                wfEmpty: 'Aucun revenu enregistré ce mois-ci. Dès que vous saisissez vos revenus et dépenses, le surplus alimente automatiquement le <strong>fonds d’urgence</strong> puis l’<strong>épargne à long terme</strong>.',
+                wfSurplus: (surplus, efAuto, ltsAuto) => `Surplus non affecté de <strong class="text-forest-800">${surplus}</strong> : <strong class="text-emerald-700">${efAuto}</strong> orientés vers le <strong>fonds d’urgence</strong> et <strong class="text-indigo-700">${ltsAuto}</strong> vers l’<strong>épargne à long terme</strong>.`,
+                wfBalanced: (inc) => `La totalité du revenu de ce mois (${inc}) a été répartie entre vos dépenses, vos fonds et le remboursement des dettes.`,
+                formTitle: 'Enregistrer une opération',
+                lblDate: 'Date',
+                lblCat: 'Catégorie (définit le type automatiquement)',
+                lblAutoType: 'Type automatique :',
+                lblAmount: 'Montant',
+                lblDesc: 'Description / Libellé',
+                descPlaceholder: 'Ex : Salaire mensuel, facture électricité, échéance...',
+                btnSaveTx: 'Enregistrer l’opération',
+                logTitle: 'Journal détaillé des opérations',
+                scopeMonth: 'Mois sélectionné uniquement',
+                scopeAll: 'Tous les mois',
+                filterAllTypes: 'Tous les types',
+                thDate: 'Date', thDesc: 'Description', thCat: 'Catégorie', thType: 'Type', thAmt: 'Montant', thDel: 'Suppr.',
+                noTxMsg: 'Aucune opération enregistrée pour ce filtre',
+                stmtBarTitle: 'Synthèse mensuelle et relevé de compte',
+                stmtBarSub: 'Analyse par catégorie et relevé prêt pour impression ou export',
+                btnCsv: 'Exporter CSV (Excel)',
+                btnPrint: 'Imprimer / PDF',
+                stmtBadge: 'Relevé de compte financier',
+                stmtDocTitle: 'Rapport budgétaire et flux de trésorerie',
+                stmtCurrLbl: 'Devise :',
+                stmtGenLbl: 'Date d’édition :',
+                stmtInflowLbl: 'Total des entrées (Revenus)',
+                stmtOutflowLbl: 'Total des dépenses courantes',
+                stmtAllocLbl: 'Affecté aux fonds et dettes',
+                stmtNetLbl: 'Solde net / Surplus non réparti',
+                stmtRuleTitle: 'Synthèse de la règle 50 / 30 / 20',
+                thRItem: 'Rubrique', thRRec: 'Recommandé', thRTarget: 'Cible', thRActual: 'Réel', thRActPct: '% Réel', thREval: 'Évaluation',
+                stmtCatTitle: 'Analyse détaillée par catégorie (Prévu vs Réel)',
+                thPlan: 'Prévu', thAct: 'Réel', thDiff: 'Écart',
+                stmtLedgerTitle: 'Relevé chronologique des mouvements',
+                thCred: 'Crédit (+)', thDeb: 'Débit (-)', thBal: 'Solde cumulé',
+                autoEfDesc: 'Virement automatique du surplus vers le fonds d’urgence',
+                autoLtsDesc: 'Virement automatique du surplus vers l’épargne long terme',
+                autoTypeLabel: 'Allocation auto',
+                endOfMonth: 'Fin de mois',
+                noTxMonth: 'Aucun mouvement enregistré pour ce mois',
+                annTitle: 'Tableau de suivi annuel cumulé - Année',
+                annSub: 'Évolution du fonds d’urgence, baisse des dettes et croissance de l’épargne mois par mois',
+                annNote: 'Les soldes se cumulent automatiquement',
+                thMonth: 'Mois', thInc: 'Revenus', thNeeds: 'Besoins', thWants: 'Envies',
+                thEfAdd: 'Ajout Urgence', thEfBal: 'Solde Urgence', thDebtPay: 'Remb. Dettes', thDebtBal: 'Dette Restante',
+                thLtsAdd: 'Ajout Épargne', thLtsBal: 'Épargne Long Terme', thTotalRow: 'Total / Solde final',
+                setCalcTitle: 'Devise et calculateur de répartition du salaire',
+                setCurrLbl: 'Devise',
+                setSalLbl: 'Revenu mensuel attendu (Salaire net)',
+                btnSaveSet1: 'Enregistrer et calculer la répartition',
+                prev50: '50% Besoins', prev30: '30% Envies', prev20: '20% Épargne/Dettes',
+                setFundsTitle: 'Objectifs des fonds et soldes initiaux',
+                setFundsBadge: '3 fonds indépendants',
+                setFundsSub: 'Modifiez le solde initial et les objectifs de chaque fonds à tout moment pour mettre à jour le relevé et le suivi annuel.',
+                fundBoxEf: 'Fonds d’urgence',
+                fundBoxDebt: 'Dettes restantes',
+                fundBoxLts: 'Épargne à long terme',
+                setEfmLbl: 'Mois de besoins essentiels',
+                setEfTargetLbl: 'Objectif auto :',
+                setEfoLbl: 'Solde initial urgence',
+                setDebtoLbl: 'Total initial des dettes à rembourser',
+                setLtsoLbl: 'Solde initial de l’épargne à long terme',
+                btnSaveSet2: 'Enregistrer les soldes et objectifs',
+                setBackupTitle: 'Sauvegarde et gestion des données',
+                btnExportJson: 'Exporter JSON',
+                btnImportJson: 'Importer JSON',
+                btnFactoryReset: 'Réinitialisation complète (Remise à zéro)',
+                setPctTitle: 'Répartition du budget par catégorie (%)',
+                setPctSub: 'Ajustez les pourcentages pour que le total soit égal à 100%',
+                thSPlan: 'Montant mensuel prévu',
+                btnResetPct: 'Pourcentages par défaut',
+                btnSavePct: 'Enregistrer les pourcentages',
+                qaTitle: {
+                    ef_deposit: 'Dépôt sur le fonds d’urgence',
+                    ef_withdraw: 'Retrait d’urgence du fonds',
+                    debt_pay: 'Payer une échéance de dette',
+                    lts_save: 'Ajouter à l’épargne à long terme'
+                },
+                qaDefaultReason: {
+                    ef_deposit: 'Dépôt sur le fonds d’urgence',
+                    ef_withdraw: 'Retrait d’urgence',
+                    debt_pay: 'Paiement d’échéance de dette',
+                    lts_save: 'Épargne à long terme'
+                },
+                qaReasonPlaceholder: {
+                    ef_deposit: 'Ex : Renforcement du fonds d’urgence',
+                    ef_withdraw: 'Précisez le motif (ex : urgence médicale)',
+                    debt_pay: 'Ex : Échéance mensuelle banque / crédit',
+                    lts_save: 'Ex : Projet ou objectif à long terme'
+                },
+                qaLblDate: 'Date',
+                qaLblAmount: 'Montant',
+                qaLblReason: 'Motif / Libellé',
+                qaCancel: 'Annuler',
+                qaConfirm: 'Confirmer',
+                qaReasonRequired: 'Veuillez indiquer le motif du retrait d’urgence',
+                modalTitle: 'Confirmer la réinitialisation',
+                modalBody: 'Voulez-vous vraiment supprimer toutes les opérations et remettre tous les soldes à zéro ?',
+                modalCancel: 'Annuler',
+                modalConfirm: 'Oui, tout effacer',
+                footerText: 'Application « Du salaire à l’épargne » — Vos données sont enregistrées localement et en toute confidentialité',
+                groups: {
+                    income: 'Revenus',
+                    needs: 'Besoins essentiels (50%)',
+                    wants: 'Envies et loisirs (30%)',
+                    funds: 'Fonds, Épargne & Dettes (20%)'
+                },
+                types: {
+                    INCOME: 'Revenu',
+                    NEEDS: 'Besoins',
+                    WANTS: 'Envies',
+                    EF_IN: 'Fonds d’urgence',
+                    EF_OUT: 'Retrait urgence',
+                    DEBT: 'Remb. dette',
+                    LTS: 'Épargne long terme'
+                },
+                cats: {
+                    income: 'Revenu (Salaire / Prime / Activité)',
+                    housing: 'Logement et loyer',
+                    food: 'Alimentation et courses',
+                    transport: 'Transport et carburant',
+                    bills: 'Factures (Électricité / Eau / Internet)',
+                    health: 'Santé et pharmacie',
+                    education: 'Éducation et formation',
+                    restaurants: 'Restaurants et cafés',
+                    entertainment: 'Loisirs et sorties',
+                    clothing: 'Vêtements et soins',
+                    subscriptions: 'Abonnements numériques',
+                    gifts: 'Cadeaux et événements',
+                    emergency_in: 'Fonds d’urgence (Dépôt)',
+                    debt_pay: 'Remboursement de dette',
+                    long_term: 'Épargne à long terme / Investissement',
+                    emergency_out: 'Retrait du fonds d’urgence'
+                },
+                toasts: {
+                    invalidAmt: 'Veuillez saisir un montant valide supérieur à zéro',
+                    txSaved: 'Opération enregistrée et soldes mis à jour ✓',
+                    txDeleted: 'Opération supprimée',
+                    setSaved: 'Paramètres enregistrés avec succès',
+                    currChanged: (curr) => `Devise sélectionnée : ${curr}`,
+                    pctError: (tot) => `Le total des pourcentages doit être 100% (Actuel : ${tot}%)`,
+                    pctSaved: 'Pourcentages enregistrés avec succès ✓',
+                    pctReset: 'Pourcentages par défaut restaurés (50/30/20)',
+                    resetDone: 'Application remise à zéro. Prête pour vos données réelles !',
+                    jsonExported: 'Sauvegarde JSON téléchargée',
+                    jsonImported: 'Données restaurées depuis la sauvegarde JSON ✓',
+                    jsonError: 'Erreur d’importation : fichier JSON invalide',
+                    csvExported: 'Relevé exporté en CSV avec succès'
+                }
+            },
+            en: {
+                dir: 'ltr',
+                appTitle: 'From Salary to Savings',
+                appSubtitle: 'Smart Personal Budgeting & Emergency Fund System',
+                months: ['January (01)', 'February (02)', 'March (03)', 'April (04)', 'May (05)', 'June (06)', 'July (07)', 'August (08)', 'September (09)', 'October (10)', 'November (11)', 'December (12)'],
+                monthsShort: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+                nav: { dashboard: 'Overview', journal: 'Transactions', statement: 'Statement', annual: 'Annual Tracking', settings: 'Settings' },
+                fund1Title: 'Emergency Fund',
+                fund2Title: 'Remaining Debt',
+                fund3Title: 'Long-Term Savings',
+                efBtnDeposit: '+ Deposit',
+                efBtnWithdraw: '- Emergency Withdrawal',
+                efMonthAddLbl: 'Month Added:',
+                efMonthOutLbl: 'Month Withdrawn:',
+                debtBtnPay: 'Pay Installment',
+                debtOpeningHint: 'Opening debt balance tracked independently',
+                ltsBtnSave: '+ Save',
+                ltsBadge: 'Cumulative',
+                ltsAutoLbl: 'Auto Surplus:',
+                wfTitle: 'Smart Automatic Surplus Allocation',
+                wfBadge: 'Auto Active',
+                btnNewTx: 'New Transaction',
+                kpiIncomeLbl: 'Total Monthly Income',
+                kpiPlannedLbl: 'Planned Salary:',
+                kpiExpLbl: 'Total Expenses (Needs + Wants)',
+                kpiNeedsLbl: 'Needs:',
+                kpiWantsLbl: 'Wants:',
+                kpiSurplusLbl: 'Available Surplus This Month',
+                kpiSurplusSub: 'Auto-routed to Emergency Fund first, then Long-Term Savings',
+                efStatusBuilt: '100% Funded ✓',
+                efStatusBuilding: 'Building',
+                kpiEfTargetLbl: 'Target',
+                kpiMonthsUnit: 'mos',
+                debtMonthLbl: 'Paid This Month:',
+                debtTotalLbl: 'Total Repaid:',
+                ltsMonthLbl: 'Added This Month (Manual + Auto):',
+                chartTitle: '50 / 30 / 20 Rule Analysis (Planned vs Actual)',
+                chartSub: 'Compare your actual spending and savings against target ratios',
+                chartPlanned: 'Planned Amount',
+                chartActual: 'Actual Amount',
+                chartLabels: ['Needs (50%)', 'Wants (30%)', 'Savings & Debt (20%)'],
+                ruleBoxTitle: 'Budget Adherence Evaluation',
+                ruleNeeds: 'Essential Needs (50%)',
+                ruleWants: 'Wants & Lifestyle (30%)',
+                ruleSavings: 'Savings, Emergency & Debt (20%)',
+                ruleGood: 'On Track ✓',
+                ruleOver: 'Over Limit!',
+                ruleLow: 'Below Target',
+                actualLbl: 'Actual:',
+                targetLbl: 'Target:',
+                btnBackupQuick: 'Backup JSON',
+                btnResetQuick: 'Factory Reset',
+                wfEmpty: 'No income recorded for this month yet. Once you log income and expenses, any surplus is automatically routed to fill your <strong>Emergency Fund</strong> first, then into <strong>Long-Term Savings</strong>.',
+                wfSurplus: (surplus, efAuto, ltsAuto) => `Unallocated surplus of <strong class="text-forest-800">${surplus}</strong>: <strong class="text-emerald-700">${efAuto}</strong> auto-routed to <strong>Emergency Fund</strong> and <strong class="text-indigo-700">${ltsAuto}</strong> to <strong>Long-Term Savings</strong>.`,
+                wfBalanced: (inc) => `All income for this month (${inc}) has been allocated across expenses, funds, and debt repayments.`,
+                formTitle: 'Record New Transaction',
+                lblDate: 'Date',
+                lblCat: 'Category (Auto-assigns Type)',
+                lblAutoType: 'Auto Classification:',
+                lblAmount: 'Amount',
+                lblDesc: 'Description / Note',
+                descPlaceholder: 'e.g., Monthly salary, electricity bill, debt installment...',
+                btnSaveTx: 'Save Transaction',
+                logTitle: 'Detailed Transaction Log',
+                scopeMonth: 'Selected Month Only',
+                scopeAll: 'All Months',
+                filterAllTypes: 'All Types',
+                thDate: 'Date', thDesc: 'Description', thCat: 'Category', thType: 'Type', thAmt: 'Amount', thDel: 'Del',
+                noTxMsg: 'No transactions match the current filter',
+                stmtBarTitle: 'Monthly Summary & Account Statement',
+                stmtBarSub: 'Category variance & chronological ledger ready for print or export',
+                btnCsv: 'Export CSV (Excel)',
+                btnPrint: 'Print / Save PDF',
+                stmtBadge: 'Personal Financial Statement',
+                stmtDocTitle: 'Budget & Cash Flow Statement',
+                stmtCurrLbl: 'Currency:',
+                stmtGenLbl: 'Generated:',
+                stmtInflowLbl: 'Total Cash Inflow (Income)',
+                stmtOutflowLbl: 'Total Operating Expenses',
+                stmtAllocLbl: 'Allocated to Funds & Debt',
+                stmtNetLbl: 'Net Balance / Unallocated Surplus',
+                stmtRuleTitle: '50 / 30 / 20 Rule Summary',
+                thRItem: 'Category Group', thRRec: 'Recommended', thRTarget: 'Target', thRActual: 'Actual', thRActPct: 'Actual %', thREval: 'Status',
+                stmtCatTitle: 'Detailed Category Breakdown (Planned vs Actual)',
+                thPlan: 'Planned', thAct: 'Actual', thDiff: 'Variance',
+                stmtLedgerTitle: 'Chronological Account Ledger',
+                thCred: 'Credit (+)', thDeb: 'Debit (-)', thBal: 'Running Balance',
+                autoEfDesc: 'Auto-transfer from monthly surplus to Emergency Fund',
+                autoLtsDesc: 'Auto-transfer of remaining surplus to Long-Term Savings',
+                autoTypeLabel: 'Auto Allocation',
+                endOfMonth: 'End of Month',
+                noTxMonth: 'No entries recorded for this month',
+                annTitle: 'Cumulative Annual Tracking Table - Year',
+                annSub: 'Tracks Emergency Fund growth, Debt reduction, and Long-Term Savings month by month',
+                annNote: 'Balances carry forward automatically across months',
+                thMonth: 'Month', thInc: 'Income', thNeeds: 'Needs', thWants: 'Wants',
+                thEfAdd: 'EF Added', thEfBal: 'EF Balance', thDebtPay: 'Debt Paid', thDebtBal: 'Remaining Debt',
+                thLtsAdd: 'Savings Added', thLtsBal: 'Long-Term Savings', thTotalRow: 'Total / Ending Balance',
+                setCalcTitle: 'Currency & Salary Allocation Calculator',
+                setCurrLbl: 'Currency',
+                setSalLbl: 'Expected Monthly Income (Net Salary)',
+                btnSaveSet1: 'Save & Update Recommended Allocation',
+                prev50: '50% Needs', prev30: '30% Wants', prev20: '20% Savings/Debt',
+                setFundsTitle: 'Fund Targets & Opening Balances',
+                setFundsBadge: '3 independent funds',
+                setFundsSub: 'Edit opening balances and targets for any fund at any time to immediately recalculate statements and annual tracking.',
+                fundBoxEf: 'Emergency Fund',
+                fundBoxDebt: 'Remaining Debt',
+                fundBoxLts: 'Long-Term Savings',
+                setEfmLbl: 'Months of Essential Needs',
+                setEfTargetLbl: 'Auto Target:',
+                setEfoLbl: 'Emergency Fund Opening',
+                setDebtoLbl: 'Total Opening Debt to Repay',
+                setLtsoLbl: 'Long-Term Savings Opening Balance',
+                btnSaveSet2: 'Save Balances & Targets',
+                setBackupTitle: 'Backup & Data Management',
+                btnExportJson: 'Export JSON',
+                btnImportJson: 'Import JSON',
+                btnFactoryReset: 'Factory Reset (Clear All Data)',
+                setPctTitle: 'Budget Category Percentages (%)',
+                setPctSub: 'Adjust category percentages so the total equals 100%',
+                thSPlan: 'Planned Monthly Amount',
+                btnResetPct: 'Restore Default %',
+                btnSavePct: 'Save Percentages',
+                qaTitle: {
+                    ef_deposit: 'Deposit to Emergency Fund',
+                    ef_withdraw: 'Emergency Fund Withdrawal',
+                    debt_pay: 'Pay Debt Installment',
+                    lts_save: 'Add to Long-Term Savings'
+                },
+                qaDefaultReason: {
+                    ef_deposit: 'Deposit to Emergency Fund',
+                    ef_withdraw: 'Emergency withdrawal',
+                    debt_pay: 'Debt installment payment',
+                    lts_save: 'Long-term savings contribution'
+                },
+                qaReasonPlaceholder: {
+                    ef_deposit: 'e.g., Boosting emergency reserve',
+                    ef_withdraw: 'Enter withdrawal reason (e.g., urgent medical bill)',
+                    debt_pay: 'e.g., Monthly loan or creditor installment',
+                    lts_save: 'e.g., Long-term goal or investment'
+                },
+                qaLblDate: 'Date',
+                qaLblAmount: 'Amount',
+                qaLblReason: 'Reason / Note',
+                qaCancel: 'Cancel',
+                qaConfirm: 'Confirm',
+                qaReasonRequired: 'Please enter a clear reason for the emergency withdrawal',
+                modalTitle: 'Confirm Factory Reset',
+                modalBody: 'Are you sure you want to delete all recorded transactions and reset all opening balances to zero?',
+                modalCancel: 'Cancel',
+                modalConfirm: 'Yes, Clear Everything',
+                footerText: 'From Salary to Savings — All your financial data is stored privately on your local device',
+                groups: {
+                    income: 'Income',
+                    needs: 'Essential Needs (50%)',
+                    wants: 'Wants & Lifestyle (30%)',
+                    funds: 'Funds, Savings & Debt (20%)'
+                },
+                types: {
+                    INCOME: 'Income',
+                    NEEDS: 'Needs',
+                    WANTS: 'Wants',
+                    EF_IN: 'Emergency Fund',
+                    EF_OUT: 'EF Withdrawal',
+                    DEBT: 'Debt Payoff',
+                    LTS: 'Long-Term Savings'
+                },
+                cats: {
+                    income: 'Income (Salary / Bonus / Business)',
+                    housing: 'Housing & Rent',
+                    food: 'Groceries & Food',
+                    transport: 'Transportation & Fuel',
+                    bills: 'Utilities (Electricity / Water / Internet)',
+                    health: 'Healthcare & Medicine',
+                    education: 'Education & Learning',
+                    restaurants: 'Dining Out & Cafes',
+                    entertainment: 'Entertainment & Trips',
+                    clothing: 'Clothing & Personal Care',
+                    subscriptions: 'Digital Subscriptions',
+                    gifts: 'Gifts & Occasions',
+                    emergency_in: 'Emergency Fund (Deposit)',
+                    debt_pay: 'Debt Repayment',
+                    long_term: 'Long-Term Savings / Investment',
+                    emergency_out: 'Emergency Fund Withdrawal'
+                },
+                toasts: {
+                    invalidAmt: 'Please enter a valid amount greater than zero',
+                    txSaved: 'Transaction saved and balances updated ✓',
+                    txDeleted: 'Transaction deleted',
+                    setSaved: 'Settings and financial targets saved',
+                    currChanged: (curr) => `Currency set to ${curr}`,
+                    pctError: (tot) => `Percentages must total 100% (Current: ${tot}%)`,
+                    pctSaved: 'Budget percentages saved ✓',
+                    pctReset: 'Default percentages restored (50/30/20)',
+                    resetDone: 'Application completely reset. Ready for your real data!',
+                    jsonExported: 'JSON backup file downloaded',
+                    jsonImported: 'Data restored from JSON backup ✓',
+                    jsonError: 'Import failed: Please select a valid JSON backup file',
+                    csvExported: 'Account statement exported to CSV'
+                }
+            }
+        };
+
+        // --- 2. DEFAULT CONFIGURATION & CLEAN INITIAL STATE ---
+        const DEFAULT_CATEGORIES = [
+            { id: 'income', typeKey: 'INCOME', group: 'income', pct: 0, isIncome: true },
+            { id: 'housing', typeKey: 'NEEDS', group: 'needs', pct: 25 },
+            { id: 'food', typeKey: 'NEEDS', group: 'needs', pct: 12 },
+            { id: 'transport', typeKey: 'NEEDS', group: 'needs', pct: 5 },
+            { id: 'bills', typeKey: 'NEEDS', group: 'needs', pct: 5 },
+            { id: 'health', typeKey: 'NEEDS', group: 'needs', pct: 2 },
+            { id: 'education', typeKey: 'NEEDS', group: 'needs', pct: 1 },
+            { id: 'restaurants', typeKey: 'WANTS', group: 'wants', pct: 10 },
+            { id: 'entertainment', typeKey: 'WANTS', group: 'wants', pct: 8 },
+            { id: 'clothing', typeKey: 'WANTS', group: 'wants', pct: 6 },
+            { id: 'subscriptions', typeKey: 'WANTS', group: 'wants', pct: 3 },
+            { id: 'gifts', typeKey: 'WANTS', group: 'wants', pct: 3 },
+            { id: 'emergency_in', typeKey: 'EF_IN', group: 'funds', pct: 8 },
+            { id: 'debt_pay', typeKey: 'DEBT', group: 'funds', pct: 7 },
+            { id: 'long_term', typeKey: 'LTS', group: 'funds', pct: 5 },
+            { id: 'emergency_out', typeKey: 'EF_OUT', group: 'funds', pct: 0, isSpecial: true }
+        ];
+
+        const SUPPORTED_CURRENCIES = ['DJF', 'USD', 'EUR', 'SAR', 'YER'];
+
+        const DEFAULT_SETTINGS = {
+            lang: 'ar',
+            currency: 'DJF',
+            expectedSalary: 0,
+            efMonths: 6,
+            efOpening: 0,
+            debtOpening: 0,
+            ltsOpening: 0
+        };
+
+        const STORAGE_KEY = 'sabri_budget_djibouti_clean_v2';
+
+        let state = {
+            settings: { ...DEFAULT_SETTINGS },
+            categories: JSON.parse(JSON.stringify(DEFAULT_CATEGORIES)),
+            transactions: []
+        };
+
+        let ruleChartInstance = null;
+        let activeQuickActionMode = null;
+
+        function t() {
+            return I18N[state.settings.lang] || I18N.ar;
+        }
+
+        function getCatName(catId) {
+            return t().cats[catId] || catId;
+        }
+
+        function getTypeName(typeKey) {
+            return t().types[typeKey] || typeKey;
+        }
+
+        // --- 3. STORAGE, LANGUAGE & CURRENCY ---
+        function loadState() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    state.settings = { ...DEFAULT_SETTINGS, ...(parsed.settings || {}) };
+                    if (!SUPPORTED_CURRENCIES.includes(state.settings.currency)) {
+                        state.settings.currency = 'DJF';
+                    }
+                    if (Array.isArray(parsed.categories) && parsed.categories.length) {
+                        state.categories = DEFAULT_CATEGORIES.map(def => {
+                            const found = parsed.categories.find(c => c.id === def.id);
+                            return found ? { ...def, pct: Number(found.pct) || 0 } : { ...def };
+                        });
+                    }
+                    state.transactions = Array.isArray(parsed.transactions) ? parsed.transactions : [];
+                } else {
+                    saveState();
+                }
+            } catch (e) {
+                console.error('Error loading state:', e);
+            }
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            } catch (e) {
+                console.error('Save failed:', e);
+            }
+        }
+
+        function changeLanguage(lang) {
+            if (!I18N[lang]) return;
+            state.settings.lang = lang;
+            saveState();
+            applyTranslations();
+            populateTransactionCategories();
+            populateSettingsInputs();
+            refreshAll();
+        }
+
+        function handleCurrencySelectChange(newCurrency) {
+            if (!SUPPORTED_CURRENCIES.includes(newCurrency)) return;
+            state.settings.currency = newCurrency;
+            syncCurrencySelectors();
+            saveState();
+            updateCalculatorPreviews();
+            renderSettingsCategoriesTable();
+            refreshAll();
+            showToast(t().toasts.currChanged(newCurrency), 'info');
+        }
+
+        function syncCurrencySelectors() {
+            const curr = SUPPORTED_CURRENCIES.includes(state.settings.currency) ? state.settings.currency : 'DJF';
+            const topCurr = document.getElementById('global-currency');
+            const setCurr = document.getElementById('set-currency');
+            if (topCurr) topCurr.value = curr;
+            if (setCurr) setCurr.value = curr;
+        }
+
+        function applyTranslations() {
+            const tr = t();
+            const htmlEl = document.documentElement;
+            htmlEl.setAttribute('lang', state.settings.lang);
+            htmlEl.setAttribute('dir', tr.dir);
+
+            document.getElementById('global-lang').value = state.settings.lang;
+            document.title = `${tr.appTitle} | Du salaire à l’épargne`;
+
+            // Header & Navigation
+            document.getElementById('ui-app-title').textContent = tr.appTitle;
+            document.getElementById('ui-app-subtitle').textContent = tr.appSubtitle;
+            document.getElementById('nav-dashboard').textContent = tr.nav.dashboard;
+            document.getElementById('nav-journal').textContent = tr.nav.journal;
+            document.getElementById('nav-statement').textContent = tr.nav.statement;
+            document.getElementById('nav-annual').textContent = tr.nav.annual;
+            document.getElementById('nav-settings').textContent = tr.nav.settings;
+
+            // Populate Months Dropdown preserving selected month
+            const monthSel = document.getElementById('global-month');
+            const currentMonthVal = monthSel.value || String(new Date().getMonth() + 1);
+            monthSel.innerHTML = tr.months.map((m, i) => `<option value="${i + 1}" class="text-slate-800">${m}</option>`).join('');
+            monthSel.value = currentMonthVal;
+
+            // 3 Independent Fund Cards Labels
+            document.getElementById('ui-fund1-title').textContent = tr.fund1Title;
+            document.getElementById('ui-btn-ef-deposit').textContent = tr.efBtnDeposit;
+            document.getElementById('ui-btn-ef-withdraw').textContent = tr.efBtnWithdraw;
+            document.getElementById('ui-ef-month-add-lbl').textContent = tr.efMonthAddLbl;
+            document.getElementById('ui-ef-month-out-lbl').textContent = tr.efMonthOutLbl;
+            document.getElementById('ui-kpi-ef-target-lbl').textContent = tr.kpiEfTargetLbl;
+            document.getElementById('ui-kpi-months-unit').textContent = tr.kpiMonthsUnit;
+
+            document.getElementById('ui-fund2-title').textContent = tr.fund2Title;
+            document.getElementById('ui-debt-month-lbl').textContent = tr.debtMonthLbl;
+            document.getElementById('ui-debt-total-lbl').textContent = tr.debtTotalLbl;
+            document.getElementById('ui-debt-opening-hint').textContent = tr.debtOpeningHint;
+            document.getElementById('ui-btn-debt-pay').textContent = tr.debtBtnPay;
+
+            document.getElementById('ui-fund3-title').textContent = tr.fund3Title;
+            document.getElementById('ui-lts-badge').textContent = tr.ltsBadge;
+            document.getElementById('ui-lts-month-lbl').textContent = tr.ltsMonthLbl;
+            document.getElementById('ui-lts-auto-lbl').textContent = tr.ltsAutoLbl;
+            document.getElementById('ui-btn-lts-save').textContent = tr.ltsBtnSave;
+
+            // Dashboard Static Labels
+            document.getElementById('ui-wf-title').textContent = tr.wfTitle;
+            document.getElementById('ui-wf-badge').textContent = tr.wfBadge;
+            document.getElementById('ui-btn-new-tx').textContent = tr.btnNewTx;
+            document.getElementById('ui-kpi-income-lbl').textContent = tr.kpiIncomeLbl;
+            document.getElementById('ui-kpi-planned-lbl').textContent = tr.kpiPlannedLbl;
+            document.getElementById('ui-kpi-exp-lbl').textContent = tr.kpiExpLbl;
+            document.getElementById('ui-kpi-needs-lbl').textContent = tr.kpiNeedsLbl;
+            document.getElementById('ui-kpi-wants-lbl').textContent = tr.kpiWantsLbl;
+            document.getElementById('ui-kpi-surplus-lbl').textContent = tr.kpiSurplusLbl;
+            document.getElementById('ui-kpi-surplus-sub').textContent = tr.kpiSurplusSub;
+            document.getElementById('ui-chart-title').textContent = tr.chartTitle;
+            document.getElementById('ui-chart-sub').textContent = tr.chartSub;
+            document.getElementById('ui-rule-box-title').textContent = tr.ruleBoxTitle;
+            document.getElementById('ui-btn-backup-quick').textContent = tr.btnBackupQuick;
+            document.getElementById('ui-btn-reset-quick').textContent = tr.btnResetQuick;
+
+            // Journal Tab
+            document.getElementById('ui-form-title').textContent = tr.formTitle;
+            document.getElementById('ui-lbl-date').textContent = tr.lblDate;
+            document.getElementById('ui-lbl-cat').textContent = tr.lblCat;
+            document.getElementById('ui-lbl-auto-type').textContent = tr.lblAutoType;
+            document.getElementById('ui-lbl-amount').textContent = tr.lblAmount;
+            document.getElementById('ui-lbl-desc').textContent = tr.lblDesc;
+            document.getElementById('tx-desc').placeholder = tr.descPlaceholder;
+            document.getElementById('ui-btn-save-tx').textContent = tr.btnSaveTx;
+            document.getElementById('ui-log-title').textContent = tr.logTitle;
+            document.getElementById('opt-scope-month').textContent = tr.scopeMonth;
+            document.getElementById('opt-scope-all').textContent = tr.scopeAll;
+            document.getElementById('th-j-date').textContent = tr.thDate;
+            document.getElementById('th-j-desc').textContent = tr.thDesc;
+            document.getElementById('th-j-cat').textContent = tr.thCat;
+            document.getElementById('th-j-type').textContent = tr.thType;
+            document.getElementById('th-j-amt').textContent = tr.thAmt;
+            document.getElementById('th-j-del').textContent = tr.thDel;
+
+            // Populate Type Filter Dropdown
+            const typeFilterSel = document.getElementById('journal-filter-type');
+            const prevTypeVal = typeFilterSel.value || 'ALL';
+            typeFilterSel.innerHTML = `
+                <option value="ALL">${tr.filterAllTypes}</option>
+                ${Object.keys(tr.types).map(k => `<option value="${k}">${tr.types[k]}</option>`).join('')}
+            `;
+            typeFilterSel.value = prevTypeVal;
+
+            // Statement Tab
+            document.getElementById('ui-stmt-bar-title').textContent = tr.stmtBarTitle;
+            document.getElementById('ui-stmt-bar-sub').textContent = tr.stmtBarSub;
+            document.getElementById('ui-btn-csv').textContent = tr.btnCsv;
+            document.getElementById('ui-btn-print').textContent = tr.btnPrint;
+            document.getElementById('ui-stmt-badge').textContent = tr.stmtBadge;
+            document.getElementById('ui-stmt-doc-title').textContent = tr.stmtDocTitle;
+            document.getElementById('ui-stmt-curr-lbl').textContent = tr.stmtCurrLbl;
+            document.getElementById('ui-stmt-gen-lbl').textContent = tr.stmtGenLbl;
+            document.getElementById('ui-stmt-inflow-lbl').textContent = tr.stmtInflowLbl;
+            document.getElementById('ui-stmt-outflow-lbl').textContent = tr.stmtOutflowLbl;
+            document.getElementById('ui-stmt-alloc-lbl').textContent = tr.stmtAllocLbl;
+            document.getElementById('ui-stmt-net-lbl').textContent = tr.stmtNetLbl;
+            document.getElementById('ui-stmt-rule-title').textContent = tr.stmtRuleTitle;
+            document.getElementById('th-r-item').textContent = tr.thRItem;
+            document.getElementById('th-r-rec').textContent = tr.thRRec;
+            document.getElementById('th-r-target').textContent = tr.thRTarget;
+            document.getElementById('th-r-actual').textContent = tr.thRActual;
+            document.getElementById('th-r-actpct').textContent = tr.thRActPct;
+            document.getElementById('th-r-eval').textContent = tr.thREval;
+            document.getElementById('ui-stmt-cat-title').textContent = tr.stmtCatTitle;
+            document.getElementById('th-c-cat').textContent = tr.thCat;
+            document.getElementById('th-c-type').textContent = tr.thType;
+            document.getElementById('th-c-plan').textContent = tr.thPlan;
+            document.getElementById('th-c-act').textContent = tr.thAct;
+            document.getElementById('th-c-diff').textContent = tr.thDiff;
+            document.getElementById('ui-stmt-ledger-title').textContent = tr.stmtLedgerTitle;
+            document.getElementById('th-l-date').textContent = tr.thDate;
+            document.getElementById('th-l-desc').textContent = tr.thDesc;
+            document.getElementById('th-l-type').textContent = tr.thType;
+            document.getElementById('th-l-cred').textContent = tr.thCred;
+            document.getElementById('th-l-deb').textContent = tr.thDeb;
+            document.getElementById('th-l-bal').textContent = tr.thBal;
+
+            // Annual Tab
+            document.getElementById('ui-ann-title').textContent = tr.annTitle;
+            document.getElementById('ui-ann-sub').textContent = tr.annSub;
+            document.getElementById('ui-ann-note').textContent = tr.annNote;
+            document.getElementById('th-a-month').textContent = tr.thMonth;
+            document.getElementById('th-a-inc').textContent = tr.thInc;
+            document.getElementById('th-a-needs').textContent = tr.thNeeds;
+            document.getElementById('th-a-wants').textContent = tr.thWants;
+            document.getElementById('th-a-efadd').textContent = tr.thEfAdd;
+            document.getElementById('th-a-efbal').textContent = tr.thEfBal;
+            document.getElementById('th-a-debtpay').textContent = tr.thDebtPay;
+            document.getElementById('th-a-debtbal').textContent = tr.thDebtBal;
+            document.getElementById('th-a-ltsadd').textContent = tr.thLtsAdd;
+            document.getElementById('th-a-ltsbal').textContent = tr.thLtsBal;
+
+            // Settings Tab
+            document.getElementById('ui-set-calc-title').textContent = tr.setCalcTitle;
+            document.getElementById('ui-set-curr-lbl').textContent = tr.setCurrLbl;
+            document.getElementById('ui-set-sal-lbl').textContent = tr.setSalLbl;
+            document.getElementById('ui-btn-save-set1').textContent = tr.btnSaveSet1;
+            document.getElementById('ui-prev-50').textContent = tr.prev50;
+            document.getElementById('ui-prev-30').textContent = tr.prev30;
+            document.getElementById('ui-prev-20').textContent = tr.prev20;
+            document.getElementById('ui-set-funds-title').textContent = tr.setFundsTitle;
+            document.getElementById('ui-set-funds-badge').textContent = tr.setFundsBadge;
+            document.getElementById('ui-set-funds-sub').textContent = tr.setFundsSub;
+            document.getElementById('ui-fund-box-ef').innerHTML = `<i class="fa-solid fa-shield-halved text-forest-700"></i> ${tr.fundBoxEf}`;
+            document.getElementById('ui-fund-box-debt').innerHTML = `<i class="fa-solid fa-hand-holding-dollar text-amber-600"></i> ${tr.fundBoxDebt}`;
+            document.getElementById('ui-fund-box-lts').innerHTML = `<i class="fa-solid fa-vault text-indigo-600"></i> ${tr.fundBoxLts}`;
+            document.getElementById('ui-set-efm-lbl').textContent = tr.setEfmLbl;
+            document.getElementById('ui-set-eftarget-lbl').textContent = tr.setEfTargetLbl;
+            document.getElementById('ui-set-efo-lbl').textContent = tr.setEfoLbl;
+            document.getElementById('ui-set-debto-lbl').textContent = tr.setDebtoLbl;
+            document.getElementById('ui-set-ltso-lbl').textContent = tr.setLtsoLbl;
+            document.getElementById('ui-btn-save-set2').textContent = tr.btnSaveSet2;
+            document.getElementById('ui-set-backup-title').textContent = tr.setBackupTitle;
+            document.getElementById('ui-btn-export-json').textContent = tr.btnExportJson;
+            document.getElementById('ui-btn-import-json').textContent = tr.btnImportJson;
+            document.getElementById('ui-btn-factory-reset').textContent = tr.btnFactoryReset;
+            document.getElementById('ui-set-pct-title').textContent = tr.setPctTitle;
+            document.getElementById('ui-set-pct-sub').textContent = tr.setPctSub;
+            document.getElementById('th-s-cat').textContent = tr.thCat;
+            document.getElementById('th-s-type').textContent = tr.thType;
+            document.getElementById('th-s-plan').textContent = tr.thSPlan;
+            document.getElementById('ui-btn-reset-pct').textContent = tr.btnResetPct;
+            document.getElementById('ui-btn-save-pct').textContent = tr.btnSavePct;
+
+            // Quick Action Modal Labels
+            document.getElementById('qa-lbl-date').textContent = tr.qaLblDate;
+            document.getElementById('qa-lbl-amount').textContent = tr.qaLblAmount;
+            document.getElementById('qa-lbl-reason').textContent = tr.qaLblReason;
+            document.getElementById('qa-btn-cancel').textContent = tr.qaCancel;
+            document.getElementById('qa-btn-submit-txt').textContent = tr.qaConfirm;
+
+            // Reset Modal & Footer
+            document.getElementById('ui-modal-title').textContent = tr.modalTitle;
+            document.getElementById('ui-modal-body').textContent = tr.modalBody;
+            document.getElementById('ui-modal-cancel').textContent = tr.modalCancel;
+            document.getElementById('ui-modal-confirm').textContent = tr.modalConfirm;
+            document.getElementById('ui-footer-text').textContent = tr.footerText;
+        }
+
+        // --- 4. QUICK ACTION MODAL FOR THE 3 FUNDS ---
+        function openQuickActionModal(mode) {
+            const tr = t();
+            activeQuickActionMode = mode;
+
+            const modal = document.getElementById('quick-action-modal');
+            const titleEl = document.getElementById('qa-modal-title');
+            const iconBox = document.getElementById('qa-icon-box');
+            const submitBtn = document.getElementById('qa-btn-submit');
+            const reasonInp = document.getElementById('qa-reason');
+            const amtInp = document.getElementById('qa-amount');
+            const dateInp = document.getElementById('qa-date');
+            const errEl = document.getElementById('qa-error');
+
+            errEl.classList.add('hidden');
+            amtInp.value = '';
+
+            // Default date to selected year/month or today
+            const year = document.getElementById('global-year').value;
+            const month = String(document.getElementById('global-month').value).padStart(2, '0');
+            const now = new Date();
+            const activeYM = `${year}-${month}`;
+            const todayYM = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+            if (activeYM === todayYM) {
+                dateInp.value = `${now.getFullYear()}-${todayYM.slice(5, 7)}-${String(now.getDate()).padStart(2, '0')}`;
+            } else {
+                dateInp.value = `${activeYM}-01`;
+            }
+
+            titleEl.textContent = tr.qaTitle[mode] || tr.formTitle;
+            reasonInp.placeholder = tr.qaReasonPlaceholder[mode] || '';
+            reasonInp.value = mode === 'ef_withdraw' ? '' : (tr.qaDefaultReason[mode] || '');
+
+            if (mode === 'ef_deposit') {
+                iconBox.className = 'w-9 h-9 rounded-xl bg-emerald-100 text-forest-800 flex items-center justify-center text-base';
+                iconBox.innerHTML = '<i class="fa-solid fa-shield-halved"></i>';
+                submitBtn.className = 'px-5 py-2 rounded-xl text-xs sm:text-sm font-extrabold text-white bg-forest-800 hover:bg-forest-900 shadow-sm transition';
+            } else if (mode === 'ef_withdraw') {
+                iconBox.className = 'w-9 h-9 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center text-base';
+                iconBox.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i>';
+                submitBtn.className = 'px-5 py-2 rounded-xl text-xs sm:text-sm font-extrabold text-white bg-rose-600 hover:bg-rose-700 shadow-sm transition';
+            } else if (mode === 'debt_pay') {
+                iconBox.className = 'w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center text-base';
+                iconBox.innerHTML = '<i class="fa-solid fa-hand-holding-dollar"></i>';
+                submitBtn.className = 'px-5 py-2 rounded-xl text-xs sm:text-sm font-extrabold text-white bg-amber-600 hover:bg-amber-700 shadow-sm transition';
+            } else if (mode === 'lts_save') {
+                iconBox.className = 'w-9 h-9 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center text-base';
+                iconBox.innerHTML = '<i class="fa-solid fa-vault"></i>';
+                submitBtn.className = 'px-5 py-2 rounded-xl text-xs sm:text-sm font-extrabold text-white bg-indigo-600 hover:bg-indigo-700 shadow-sm transition';
+            }
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            setTimeout(() => amtInp.focus(), 50);
+        }
+
+        function closeQuickActionModal() {
+            const modal = document.getElementById('quick-action-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            activeQuickActionMode = null;
+        }
+
+        function submitQuickAction(e) {
+            e.preventDefault();
+            const tr = t();
+            const mode = activeQuickActionMode;
+            if (!mode) return;
+
+            const date = document.getElementById('qa-date').value;
+            const amount = parseFloat(document.getElementById('qa-amount').value);
+            const reason = document.getElementById('qa-reason').value.trim();
+            const errEl = document.getElementById('qa-error');
+
+            if (!amount || isNaN(amount) || amount <= 0) {
+                errEl.textContent = tr.toasts.invalidAmt;
+                errEl.classList.remove('hidden');
+                return;
+            }
+
+            if (mode === 'ef_withdraw' && !reason) {
+                errEl.textContent = tr.qaReasonRequired;
+                errEl.classList.remove('hidden');
+                return;
+            }
+
+            errEl.classList.add('hidden');
+
+            const categoryMap = {
+                ef_deposit: 'emergency_in',
+                ef_withdraw: 'emergency_out',
+                debt_pay: 'debt_pay',
+                lts_save: 'long_term'
+            };
+
+            const categoryId = categoryMap[mode] || 'emergency_in';
+            const desc = reason || tr.qaDefaultReason[mode] || getCatName(categoryId);
+
+            state.transactions.push({
+                id: 'tx_' + Date.now(),
+                date,
+                categoryId,
+                amount,
+                desc
+            });
+
+            saveState();
+            if (date && date.length >= 7) {
+                document.getElementById('global-year').value = date.slice(0, 4);
+                document.getElementById('global-month').value = String(Number(date.slice(5, 7)));
+            }
+
+            closeQuickActionModal();
+            refreshAll();
+            showToast(tr.toasts.txSaved, 'success');
+        }
+
+        // --- 5. CORE FINANCIAL ENGINE ---
+        function formatMoney(amount) {
+            const num = Number(amount) || 0;
+            return num.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 }) + ' ' + state.settings.currency;
+        }
+
+        function formatNumber(amount) {
+            const num = Number(amount) || 0;
+            return num.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+        }
+
+        function getCategoryObj(id) {
+            return state.categories.find(c => c.id === id) || { id, typeKey: 'NEEDS', pct: 0 };
+        }
+
+        function getEmergencyFundTarget() {
+            const needsPct = state.categories
+                .filter(c => c.typeKey === 'NEEDS')
+                .reduce((sum, c) => sum + (Number(c.pct) || 0), 0);
+            const monthlyNeedsBudget = (Number(state.settings.expectedSalary) || 0) * (needsPct / 100);
+            return Math.round(monthlyNeedsBudget * (Number(state.settings.efMonths) || 6));
+        }
+
+        function computeLongitudinalLedger() {
+            const efTarget = getEmergencyFundTarget();
+            let runningEF = Number(state.settings.efOpening) || 0;
+            let runningDebt = Number(state.settings.debtOpening) || 0;
+            let runningLTS = Number(state.settings.ltsOpening) || 0;
+
+            const selectedYear = Number(document.getElementById('global-year').value);
+            const ymSet = new Set();
+            for (let m = 1; m <= 12; m++) {
+                ymSet.add(`${selectedYear}-${String(m).padStart(2, '0')}`);
+            }
+            state.transactions.forEach(tx => {
+                if (tx.date && tx.date.length >= 7) {
+                    ymSet.add(tx.date.slice(0, 7));
+                }
+            });
+
+            const sortedYMs = Array.from(ymSet).sort();
+            const monthlyMap = {};
+
+            sortedYMs.forEach(ym => {
+                const txs = state.transactions.filter(t => t.date && t.date.startsWith(ym));
+
+                let income = 0, needs = 0, wants = 0, manualEFIn = 0, manualEFOut = 0, debtPaid = 0, manualLTSIn = 0;
+
+                txs.forEach(tx => {
+                    const cat = getCategoryObj(tx.categoryId);
+                    const amt = Number(tx.amount) || 0;
+                    if (cat.typeKey === 'INCOME') income += amt;
+                    else if (cat.typeKey === 'NEEDS') needs += amt;
+                    else if (cat.typeKey === 'WANTS') wants += amt;
+                    else if (cat.typeKey === 'EF_IN') manualEFIn += amt;
+                    else if (cat.typeKey === 'EF_OUT') manualEFOut += amt;
+                    else if (cat.typeKey === 'DEBT') debtPaid += amt;
+                    else if (cat.typeKey === 'LTS') manualLTSIn += amt;
+                });
+
+                const totalExplicitOut = needs + wants + manualEFIn + debtPaid + manualLTSIn;
+                const unallocatedSurplus = Math.max(0, income - totalExplicitOut);
+
+                runningEF = Math.max(0, runningEF + manualEFIn - manualEFOut);
+
+                const efGap = Math.max(0, efTarget - runningEF);
+                const autoEFIn = Math.min(unallocatedSurplus, efGap);
+                runningEF += autoEFIn;
+
+                const autoLTSIn = Math.max(0, unallocatedSurplus - autoEFIn);
+                runningLTS += (manualLTSIn + autoLTSIn);
+
+                runningDebt = Math.max(0, runningDebt - debtPaid);
+
+                monthlyMap[ym] = {
+                    ym, income, needs, wants,
+                    totalExpenses: needs + wants,
+                    unallocatedSurplus,
+                    manualEFIn, manualEFOut, autoEFIn,
+                    totalEFAdded: manualEFIn + autoEFIn,
+                    efClosingBalance: runningEF,
+                    debtPaid,
+                    debtClosingBalance: runningDebt,
+                    manualLTSIn, autoLTSIn,
+                    totalLTSAdded: manualLTSIn + autoLTSIn,
+                    ltsClosingBalance: runningLTS,
+                    txs
+                };
+            });
+
+            return { monthlyMap, efTarget };
+        }
+
+        // --- 6. RENDERING FUNCTIONS ---
+        function refreshAll() {
+            const year = document.getElementById('global-year').value;
+            const month = String(document.getElementById('global-month').value).padStart(2, '0');
+            const activeYM = `${year}-${month}`;
+
+            const { monthlyMap, efTarget } = computeLongitudinalLedger();
+            const currentData = monthlyMap[activeYM] || {
+                income: 0, needs: 0, wants: 0, totalExpenses: 0, unallocatedSurplus: 0,
+                manualEFIn: 0, manualEFOut: 0, autoEFIn: 0, totalEFAdded: 0,
+                efClosingBalance: state.settings.efOpening,
+                debtPaid: 0, debtClosingBalance: state.settings.debtOpening,
+                manualLTSIn: 0, autoLTSIn: 0, totalLTSAdded: 0,
+                ltsClosingBalance: state.settings.ltsOpening,
+                txs: []
+            };
+
+            document.querySelectorAll('.currency-label').forEach(el => el.textContent = state.settings.currency);
+
+            renderDashboard(currentData, efTarget);
+            renderJournal();
+            renderStatement(currentData, efTarget, Number(month), Number(year));
+            renderAnnualTable(monthlyMap, Number(year));
+        }
+
+        function renderDashboard(data, efTarget) {
+            const tr = t();
+
+            // 1. Independent Emergency Fund Card
+            document.getElementById('kpi-ef-balance').textContent = formatMoney(data.efClosingBalance);
+            document.getElementById('kpi-ef-months').textContent = state.settings.efMonths;
+            document.getElementById('kpi-ef-target').textContent = formatMoney(efTarget);
+            document.getElementById('kpi-ef-month-add').textContent = '+' + formatNumber(data.totalEFAdded);
+            document.getElementById('kpi-ef-month-out').textContent = '-' + formatNumber(data.manualEFOut);
+            const efPct = efTarget > 0 ? Math.min(100, Math.round((data.efClosingBalance / efTarget) * 100)) : 0;
+            document.getElementById('kpi-ef-percent').textContent = efPct + '%';
+            document.getElementById('kpi-ef-bar').style.width = efPct + '%';
+
+            const efPill = document.getElementById('ef-status-pill');
+            if (efTarget > 0 && efPct >= 100) {
+                efPill.textContent = tr.efStatusBuilt;
+                efPill.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-400 text-forest-950 shrink-0';
+            } else {
+                efPill.textContent = tr.efStatusBuilding;
+                efPill.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-white/15 text-emerald-100 shrink-0';
+            }
+
+            // 2. Independent Remaining Debt Card
+            document.getElementById('kpi-debt-remaining').textContent = formatMoney(data.debtClosingBalance);
+            document.getElementById('kpi-debt-paid-month').textContent = formatMoney(data.debtPaid);
+            const openingDebt = Number(state.settings.debtOpening) || 0;
+            const totalDebtPaid = Math.max(0, openingDebt - data.debtClosingBalance);
+            document.getElementById('kpi-debt-paid-total').textContent = formatMoney(totalDebtPaid);
+            const debtProgress = openingDebt > 0
+                ? Math.min(100, Math.round((totalDebtPaid / openingDebt) * 100))
+                : (data.debtClosingBalance === 0 ? 100 : 0);
+            document.getElementById('kpi-debt-pct-badge').textContent = debtProgress + '%';
+            document.getElementById('kpi-debt-bar').style.width = debtProgress + '%';
+
+            // 3. Independent Long-Term Savings Card
+            document.getElementById('kpi-lts-balance').textContent = formatMoney(data.ltsClosingBalance);
+            document.getElementById('kpi-lts-month').textContent = '+' + formatMoney(data.totalLTSAdded);
+            document.getElementById('kpi-lts-auto').textContent = '+' + formatNumber(data.autoLTSIn);
+
+            // Monthly Cash-Flow KPIs
+            document.getElementById('kpi-income').textContent = formatMoney(data.income);
+            document.getElementById('kpi-planned-income').textContent = formatMoney(state.settings.expectedSalary);
+            document.getElementById('kpi-expenses').textContent = formatMoney(data.totalExpenses);
+            document.getElementById('kpi-needs').textContent = formatMoney(data.needs);
+            document.getElementById('kpi-wants').textContent = formatMoney(data.wants);
+            document.getElementById('kpi-surplus').textContent = formatMoney(data.unallocatedSurplus);
+
+            // Smart Waterfall Banner
+            const wfDesc = document.getElementById('waterfall-description');
+            if (data.income === 0) {
+                wfDesc.innerHTML = tr.wfEmpty;
+            } else if (data.unallocatedSurplus > 0) {
+                wfDesc.innerHTML = tr.wfSurplus(formatMoney(data.unallocatedSurplus), formatMoney(data.autoEFIn), formatMoney(data.autoLTSIn));
+            } else {
+                wfDesc.innerHTML = tr.wfBalanced(formatMoney(data.income));
+            }
+
+            // 50/30/20 Rules
+            const baseIncome = data.income > 0 ? data.income : (Number(state.settings.expectedSalary) || 0);
+            const actualSavingsAndDebt = data.totalEFAdded + data.debtPaid + data.totalLTSAdded;
+
+            const rules = [
+                { label: tr.ruleNeeds, targetAmt: baseIncome * 0.50, actualAmt: data.needs, isExpense: true, color: '#15803d' },
+                { label: tr.ruleWants, targetAmt: baseIncome * 0.30, actualAmt: data.wants, isExpense: true, color: '#d97706' },
+                { label: tr.ruleSavings, targetAmt: baseIncome * 0.20, actualAmt: actualSavingsAndDebt, isExpense: false, color: '#4338ca' }
+            ];
+
+            document.getElementById('dashboard-rule-list').innerHTML = rules.map(r => {
+                const actualPct = baseIncome > 0 ? Math.round((r.actualAmt / baseIncome) * 100) : 0;
+                const isGood = r.isExpense ? (r.actualAmt <= r.targetAmt) : (r.actualAmt >= r.targetAmt);
+                const statusText = isGood ? tr.ruleGood : (r.isExpense ? tr.ruleOver : tr.ruleLow);
+                const badgeClass = isGood ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-700';
+                const barWidth = r.targetAmt > 0 ? Math.min(100, Math.round((r.actualAmt / r.targetAmt) * 100)) : 0;
+
+                return `
+                    <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/70">
+                        <div class="flex justify-between items-center text-xs font-bold mb-1">
+                            <span class="text-slate-800">${r.label}</span>
+                            <span class="px-2 py-0.5 rounded-full text-[11px] ${badgeClass}">${statusText}</span>
+                        </div>
+                        <div class="flex justify-between text-xs text-slate-500 mb-1.5">
+                            <span>${tr.actualLbl} <strong class="text-slate-800">${formatMoney(r.actualAmt)}</strong> (${actualPct}%)</span>
+                            <span>${tr.targetLbl} <strong>${formatMoney(r.targetAmt)}</strong></span>
+                        </div>
+                        <div class="w-full bg-slate-200 rounded-full h-1.5 overflow-hidden">
+                            <div class="h-1.5 rounded-full transition-all duration-500" style="width: ${barWidth}%; background-color: ${r.color}"></div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            renderRuleChart(rules);
+        }
+
+        function renderRuleChart(rules) {
+            const tr = t();
+            const fontFam = state.settings.lang === 'ar' ? 'Cairo' : 'Inter';
+            const ctx = document.getElementById('ruleChart').getContext('2d');
+            if (ruleChartInstance) ruleChartInstance.destroy();
+
+            ruleChartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: tr.chartLabels,
+                    datasets: [
+                        {
+                            label: tr.chartPlanned,
+                            data: rules.map(r => Math.round(r.targetAmt)),
+                            backgroundColor: '#cbd5e1',
+                            borderRadius: 6
+                        },
+                        {
+                            label: tr.chartActual,
+                            data: rules.map(r => Math.round(r.actualAmt)),
+                            backgroundColor: ['#15803d', '#d97706', '#4338ca'],
+                            borderRadius: 6
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: { font: { family: fontFam, weight: 'bold' } }
+                        }
+                    },
+                    scales: {
+                        y: { beginAtZero: true, ticks: { font: { family: fontFam } } },
+                        x: { ticks: { font: { family: fontFam, weight: 'bold' } } }
+                    }
+                }
+            });
+        }
+
+        // --- 7. JOURNAL TAB ---
+        function populateTransactionCategories() {
+            const tr = t();
+            const select = document.getElementById('tx-category');
+            const prevVal = select.value;
+            const groupKeys = ['income', 'needs', 'wants', 'funds'];
+
+            select.innerHTML = groupKeys.map(gk => {
+                const options = state.categories
+                    .filter(c => c.group === gk)
+                    .map(c => `<option value="${c.id}">${getCatName(c.id)}</option>`)
+                    .join('');
+                return `<optgroup label="${tr.groups[gk]}">${options}</optgroup>`;
+            }).join('');
+
+            if (prevVal && state.categories.some(c => c.id === prevVal)) {
+                select.value = prevVal;
+            }
+            updateCategoryPreview();
+        }
+
+        function updateCategoryPreview() {
+            const catId = document.getElementById('tx-category').value;
+            const cat = getCategoryObj(catId);
+            const badge = document.getElementById('tx-type-preview');
+            badge.textContent = getTypeName(cat.typeKey);
+            badge.className = 'font-bold px-2.5 py-0.5 rounded-full text-xs ' + getTypeBadgeStyle(cat.typeKey);
+        }
+
+        function getTypeBadgeStyle(typeKey) {
+            switch (typeKey) {
+                case 'INCOME': return 'bg-emerald-100 text-emerald-800';
+                case 'NEEDS': return 'bg-slate-200 text-slate-800';
+                case 'WANTS': return 'bg-amber-100 text-amber-800';
+                case 'EF_IN': return 'bg-teal-100 text-teal-800';
+                case 'EF_OUT': return 'bg-rose-100 text-rose-800';
+                case 'DEBT': return 'bg-orange-100 text-orange-800';
+                case 'LTS': return 'bg-indigo-100 text-indigo-800';
+                default: return 'bg-slate-100 text-slate-800';
+            }
+        }
+
+        function handleAddTransaction(e) {
+            e.preventDefault();
+            const tr = t();
+            const date = document.getElementById('tx-date').value;
+            const categoryId = document.getElementById('tx-category').value;
+            const amountVal = parseFloat(document.getElementById('tx-amount').value);
+            const desc = document.getElementById('tx-desc').value.trim();
+            const errEl = document.getElementById('tx-amount-error');
+
+            if (!amountVal || isNaN(amountVal) || amountVal <= 0) {
+                errEl.textContent = tr.toasts.invalidAmt;
+                errEl.classList.remove('hidden');
+                showToast(tr.toasts.invalidAmt, 'error');
+                return;
+            }
+            errEl.classList.add('hidden');
+
+            state.transactions.push({
+                id: 'tx_' + Date.now(),
+                date,
+                categoryId,
+                amount: amountVal,
+                desc
+            });
+            saveState();
+
+            if (date && date.length >= 7) {
+                document.getElementById('global-year').value = date.slice(0, 4);
+                document.getElementById('global-month').value = String(Number(date.slice(5, 7)));
+            }
+
+            document.getElementById('tx-amount').value = '';
+            document.getElementById('tx-desc').value = '';
+            refreshAll();
+            showToast(tr.toasts.txSaved, 'success');
+        }
+
+        function deleteTransaction(id) {
+            state.transactions = state.transactions.filter(tx => tx.id !== id);
+            saveState();
+            refreshAll();
+            showToast(t().toasts.txDeleted, 'info');
+        }
+
+        function renderJournal() {
+            const tr = t();
+            const year = document.getElementById('global-year').value;
+            const month = String(document.getElementById('global-month').value).padStart(2, '0');
+            const activeYM = `${year}-${month}`;
+            const scope = document.getElementById('journal-filter-scope').value;
+            const typeFilter = document.getElementById('journal-filter-type').value;
+
+            let filtered = [...state.transactions].sort((a, b) => b.date.localeCompare(a.date));
+
+            if (scope === 'month') {
+                filtered = filtered.filter(tx => tx.date && tx.date.startsWith(activeYM));
+            }
+            if (typeFilter !== 'ALL') {
+                filtered = filtered.filter(tx => getCategoryObj(tx.categoryId).typeKey === typeFilter);
+            }
+
+            document.getElementById('journal-count-badge').textContent = filtered.length;
+            const tbody = document.getElementById('journal-table-body');
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="6" class="py-10 text-center text-slate-400">
+                            <i class="fa-regular fa-folder-open text-3xl mb-2 block"></i>
+                            ${tr.noTxMsg}
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(tx => {
+                const cat = getCategoryObj(tx.categoryId);
+                const isPositive = cat.typeKey === 'INCOME';
+                const amtColor = isPositive ? 'text-emerald-700' : 'text-slate-800';
+                const sign = isPositive ? '+' : '-';
+
+                return `
+                    <tr class="hover:bg-slate-50/80 transition">
+                        <td class="py-3 px-3 text-xs font-bold text-slate-500 whitespace-nowrap">${tx.date}</td>
+                        <td class="py-3 px-3 font-bold text-slate-800">${tx.desc}</td>
+                        <td class="py-3 px-3 text-xs text-slate-600">${getCatName(cat.id)}</td>
+                        <td class="py-3 px-3">
+                            <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full whitespace-nowrap ${getTypeBadgeStyle(cat.typeKey)}">${getTypeName(cat.typeKey)}</span>
+                        </td>
+                        <td class="py-3 px-3 font-extrabold whitespace-nowrap ${amtColor}" dir="ltr">${sign} ${formatMoney(tx.amount)}</td>
+                        <td class="py-3 px-3 text-center">
+                            <button onclick="deleteTransaction('${tx.id}')" class="text-slate-400 hover:text-rose-600 transition p-1">
+                                <i class="fa-solid fa-xmark"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // --- 8. STATEMENT TAB ---
+        function renderStatement(data, efTarget, monthNum, yearNum) {
+            const tr = t();
+            const locale = state.settings.lang === 'ar' ? 'ar-EG' : (state.settings.lang === 'fr' ? 'fr-FR' : 'en-US');
+
+            document.getElementById('stmt-period-title').textContent = `${tr.monthsShort[monthNum - 1]} ${yearNum}`;
+            document.getElementById('stmt-currency').textContent = state.settings.currency;
+            document.getElementById('stmt-generated-date').textContent = new Date().toLocaleDateString(locale);
+
+            const totalAllocated = data.totalEFAdded + data.debtPaid + data.totalLTSAdded;
+            document.getElementById('stmt-inflow').textContent = formatMoney(data.income);
+            document.getElementById('stmt-outflow').textContent = formatMoney(data.totalExpenses);
+            document.getElementById('stmt-allocated').textContent = formatMoney(totalAllocated);
+            document.getElementById('stmt-net').textContent = formatMoney(data.income - data.totalExpenses - totalAllocated);
+
+            // 50/30/20 Table
+            const baseIncome = data.income > 0 ? data.income : (Number(state.settings.expectedSalary) || 0);
+            const rows = [
+                { name: tr.ruleNeeds, pct: 50, target: baseIncome * 0.5, actual: data.needs, isExp: true },
+                { name: tr.ruleWants, pct: 30, target: baseIncome * 0.3, actual: data.wants, isExp: true },
+                { name: tr.ruleSavings, pct: 20, target: baseIncome * 0.2, actual: totalAllocated, isExp: false }
+            ];
+
+            document.getElementById('stmt-rule-body').innerHTML = rows.map(r => {
+                const actualPct = baseIncome > 0 ? ((r.actual / baseIncome) * 100).toFixed(1) : '0.0';
+                const ok = r.isExp ? r.actual <= r.target : r.actual >= r.target;
+                return `
+                    <tr>
+                        <td class="py-3 px-4 font-bold text-slate-800">${r.name}</td>
+                        <td class="py-3 px-4 font-bold text-slate-600">${r.pct}%</td>
+                        <td class="py-3 px-4 font-bold text-slate-700">${formatMoney(r.target)}</td>
+                        <td class="py-3 px-4 font-extrabold text-slate-900">${formatMoney(r.actual)}</td>
+                        <td class="py-3 px-4 font-bold">${actualPct}%</td>
+                        <td class="py-3 px-4">
+                            <span class="text-xs font-bold px-2.5 py-1 rounded-full ${ok ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-700'}">
+                                ${ok ? tr.ruleGood : (r.isExp ? tr.ruleOver : tr.ruleLow)}
+                            </span>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            // Category Breakdown
+            const budgetCats = state.categories.filter(c => !c.isIncome && !c.isSpecial);
+            document.getElementById('stmt-categories-body').innerHTML = budgetCats.map(cat => {
+                const planned = baseIncome * ((Number(cat.pct) || 0) / 100);
+                let actual = data.txs.filter(tx => tx.categoryId === cat.id).reduce((s, tx) => s + Number(tx.amount), 0);
+                if (cat.id === 'emergency_in') actual += data.autoEFIn;
+                if (cat.id === 'long_term') actual += data.autoLTSIn;
+
+                const diff = planned - actual;
+                const isSavingCat = ['EF_IN', 'DEBT', 'LTS'].includes(cat.typeKey);
+                const diffColor = isSavingCat
+                    ? (actual >= planned ? 'text-emerald-700' : 'text-amber-600')
+                    : (diff >= 0 ? 'text-emerald-700' : 'text-rose-600');
+
+                return `
+                    <tr>
+                        <td class="py-2.5 px-3 font-bold text-slate-800">${getCatName(cat.id)}</td>
+                        <td class="py-2.5 px-3 text-xs"><span class="px-2 py-0.5 rounded-full font-bold ${getTypeBadgeStyle(cat.typeKey)}">${getTypeName(cat.typeKey)}</span></td>
+                        <td class="py-2.5 px-3 font-bold text-slate-600">${cat.pct}%</td>
+                        <td class="py-2.5 px-3 text-slate-700">${formatMoney(planned)}</td>
+                        <td class="py-2.5 px-3 font-extrabold text-slate-900">${formatMoney(actual)}</td>
+                        <td class="py-2.5 px-3 font-bold ${diffColor}" dir="ltr">${diff >= 0 ? '+' : ''}${formatMoney(diff)}</td>
+                    </tr>
+                `;
+            }).join('');
+
+            // Chronological Ledger
+            const sortedTxs = [...data.txs].sort((a, b) => a.date.localeCompare(b.date));
+            let runningBalance = 0;
+            const ledgerRows = sortedTxs.map(tx => {
+                const cat = getCategoryObj(tx.categoryId);
+                const isCredit = cat.typeKey === 'INCOME' || cat.typeKey === 'EF_OUT';
+                const amt = Number(tx.amount) || 0;
+                runningBalance += isCredit ? amt : -amt;
+
+                return `
+                    <tr>
+                        <td class="py-2.5 px-3 text-xs text-slate-500 font-bold">${tx.date}</td>
+                        <td class="py-2.5 px-3 font-bold text-slate-800">${tx.desc}</td>
+                        <td class="py-2.5 px-3 text-xs font-bold text-slate-600">${getTypeName(cat.typeKey)}</td>
+                        <td class="py-2.5 px-3 font-bold text-emerald-700">${isCredit ? formatMoney(amt) : '-'}</td>
+                        <td class="py-2.5 px-3 font-bold text-rose-600">${!isCredit ? formatMoney(amt) : '-'}</td>
+                        <td class="py-2.5 px-3 font-extrabold text-slate-900" dir="ltr">${formatMoney(runningBalance)}</td>
+                    </tr>
+                `;
+            });
+
+            if (data.autoEFIn > 0) {
+                runningBalance -= data.autoEFIn;
+                ledgerRows.push(`
+                    <tr class="bg-emerald-50/60">
+                        <td class="py-2.5 px-3 text-xs text-forest-700 font-bold">${tr.endOfMonth}</td>
+                        <td class="py-2.5 px-3 font-bold text-forest-900">${tr.autoEfDesc}</td>
+                        <td class="py-2.5 px-3 text-xs font-bold text-forest-800">${tr.autoTypeLabel}</td>
+                        <td class="py-2.5 px-3">-</td>
+                        <td class="py-2.5 px-3 font-bold text-forest-800">${formatMoney(data.autoEFIn)}</td>
+                        <td class="py-2.5 px-3 font-extrabold text-slate-900" dir="ltr">${formatMoney(runningBalance)}</td>
+                    </tr>
+                `);
+            }
+            if (data.autoLTSIn > 0) {
+                runningBalance -= data.autoLTSIn;
+                ledgerRows.push(`
+                    <tr class="bg-indigo-50/60">
+                        <td class="py-2.5 px-3 text-xs text-indigo-700 font-bold">${tr.endOfMonth}</td>
+                        <td class="py-2.5 px-3 font-bold text-indigo-900">${tr.autoLtsDesc}</td>
+                        <td class="py-2.5 px-3 text-xs font-bold text-indigo-800">${tr.autoTypeLabel}</td>
+                        <td class="py-2.5 px-3">-</td>
+                        <td class="py-2.5 px-3 font-bold text-indigo-800">${formatMoney(data.autoLTSIn)}</td>
+                        <td class="py-2.5 px-3 font-extrabold text-slate-900" dir="ltr">${formatMoney(runningBalance)}</td>
+                    </tr>
+                `);
+            }
+
+            document.getElementById('stmt-ledger-body').innerHTML = ledgerRows.length > 0
+                ? ledgerRows.join('')
+                : `<tr><td colspan="6" class="py-6 text-center text-slate-400">${tr.noTxMonth}</td></tr>`;
+        }
+
+        function exportStatementCSV() {
+            const tr = t();
+            const year = document.getElementById('global-year').value;
+            const month = String(document.getElementById('global-month').value).padStart(2, '0');
+            const activeYM = `${year}-${month}`;
+            const txs = state.transactions.filter(tx => tx.date && tx.date.startsWith(activeYM));
+
+            let csv = `\uFEFF${tr.thDate},${tr.thDesc},${tr.thCat},${tr.thType},${tr.thAmt},${tr.setCurrLbl}\n`;
+            txs.forEach(tx => {
+                const cat = getCategoryObj(tx.categoryId);
+                csv += `${tx.date},"${tx.desc.replace(/"/g, '""')}","${getCatName(cat.id)}","${getTypeName(cat.typeKey)}",${tx.amount},${state.settings.currency}\n`;
+            });
+
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `statement_${activeYM}.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast(tr.toasts.csvExported, 'success');
+        }
+
+        // --- 9. ANNUAL TRACKING TAB ---
+        function renderAnnualTable(monthlyMap, yearNum) {
+            const tr = t();
+            document.getElementById('annual-year-label').textContent = yearNum;
+            let sumIncome = 0, sumNeeds = 0, sumWants = 0, sumEFAdded = 0, sumDebtPaid = 0, sumLTSAdded = 0;
+            let lastEF = 0, lastDebt = 0, lastLTS = 0;
+
+            const rowsHtml = tr.monthsShort.map((mName, idx) => {
+                const ym = `${yearNum}-${String(idx + 1).padStart(2, '0')}`;
+                const d = monthlyMap[ym];
+
+                sumIncome += d.income;
+                sumNeeds += d.needs;
+                sumWants += d.wants;
+                sumEFAdded += d.totalEFAdded;
+                sumDebtPaid += d.debtPaid;
+                sumLTSAdded += d.totalLTSAdded;
+
+                lastEF = d.efClosingBalance;
+                lastDebt = d.debtClosingBalance;
+                lastLTS = d.ltsClosingBalance;
+
+                const isSelected = (idx + 1) === Number(document.getElementById('global-month').value);
+
+                return `
+                    <tr class="${isSelected ? 'bg-emerald-50/70 font-bold' : 'hover:bg-slate-50'}">
+                        <td class="py-2.5 px-3 font-extrabold text-slate-800">${mName}</td>
+                        <td class="py-2.5 px-3 text-emerald-700 font-bold">${formatNumber(d.income)}</td>
+                        <td class="py-2.5 px-3 text-slate-700">${formatNumber(d.needs)}</td>
+                        <td class="py-2.5 px-3 text-slate-700">${formatNumber(d.wants)}</td>
+                        <td class="py-2.5 px-3 text-teal-700 font-bold">+${formatNumber(d.totalEFAdded)}</td>
+                        <td class="py-2.5 px-3 bg-forest-50/60 font-extrabold text-forest-900">${formatNumber(d.efClosingBalance)}</td>
+                        <td class="py-2.5 px-3 text-amber-700 font-bold">${formatNumber(d.debtPaid)}</td>
+                        <td class="py-2.5 px-3 bg-amber-50/40 font-extrabold text-amber-900">${formatNumber(d.debtClosingBalance)}</td>
+                        <td class="py-2.5 px-3 text-indigo-700 font-bold">+${formatNumber(d.totalLTSAdded)}</td>
+                        <td class="py-2.5 px-3 bg-indigo-50/40 font-extrabold text-indigo-900">${formatNumber(d.ltsClosingBalance)}</td>
+                    </tr>
+                `;
+            }).join('');
+
+            document.getElementById('annual-table-body').innerHTML = rowsHtml;
+            document.getElementById('annual-table-foot').innerHTML = `
+                <tr>
+                    <td class="py-3 px-3">${tr.thTotalRow}</td>
+                    <td class="py-3 px-3 text-emerald-800">${formatNumber(sumIncome)}</td>
+                    <td class="py-3 px-3">${formatNumber(sumNeeds)}</td>
+                    <td class="py-3 px-3">${formatNumber(sumWants)}</td>
+                    <td class="py-3 px-3 text-teal-800">+${formatNumber(sumEFAdded)}</td>
+                    <td class="py-3 px-3 text-forest-900">${formatNumber(lastEF)}</td>
+                    <td class="py-3 px-3 text-amber-800">${formatNumber(sumDebtPaid)}</td>
+                    <td class="py-3 px-3 text-amber-900">${formatNumber(lastDebt)}</td>
+                    <td class="py-3 px-3 text-indigo-800">+${formatNumber(sumLTSAdded)}</td>
+                    <td class="py-3 px-3 text-indigo-900">${formatNumber(lastLTS)}</td>
+                </tr>
+            `;
+        }
+
+        // --- 10. SETTINGS, BACKUP & RESET ---
+        function populateSettingsInputs() {
+            syncCurrencySelectors();
+            document.getElementById('set-salary').value = state.settings.expectedSalary;
+            document.getElementById('set-ef-months').value = state.settings.efMonths;
+            document.getElementById('set-ef-opening').value = state.settings.efOpening;
+            document.getElementById('set-debt-opening').value = state.settings.debtOpening;
+            document.getElementById('set-lts-opening').value = state.settings.ltsOpening;
+
+            updateCalculatorPreviews();
+            renderSettingsCategoriesTable();
+        }
+
+        function updateCalculatorPreviews() {
+            const sal = Number(document.getElementById('set-salary').value) || 0;
+            const efMonths = Math.max(1, Number(document.getElementById('set-ef-months').value) || 6);
+            const needsPct = state.categories
+                .filter(c => c.typeKey === 'NEEDS')
+                .reduce((sum, c) => sum + (Number(c.pct) || 0), 0);
+            const liveEfTarget = Math.round((sal * (needsPct / 100)) * efMonths);
+
+            document.getElementById('calc-50').textContent = formatMoney(sal * 0.50);
+            document.getElementById('calc-30').textContent = formatMoney(sal * 0.30);
+            document.getElementById('calc-20').textContent = formatMoney(sal * 0.20);
+            document.getElementById('set-ef-target-preview').textContent = formatMoney(liveEfTarget);
+        }
+
+        function saveGeneralSettings() {
+            const selectedCurr = document.getElementById('set-currency').value;
+            state.settings.currency = SUPPORTED_CURRENCIES.includes(selectedCurr) ? selectedCurr : 'DJF';
+            state.settings.expectedSalary = Math.max(0, Number(document.getElementById('set-salary').value) || 0);
+            state.settings.efMonths = Math.max(1, Number(document.getElementById('set-ef-months').value) || 6);
+            state.settings.efOpening = Math.max(0, Number(document.getElementById('set-ef-opening').value) || 0);
+            state.settings.debtOpening = Math.max(0, Number(document.getElementById('set-debt-opening').value) || 0);
+            state.settings.ltsOpening = Math.max(0, Number(document.getElementById('set-lts-opening').value) || 0);
+
+            saveState();
+            updateCalculatorPreviews();
+            renderSettingsCategoriesTable();
+            refreshAll();
+            showToast(t().toasts.setSaved, 'success');
+        }
+
+        function renderSettingsCategoriesTable() {
+            const sal = Number(state.settings.expectedSalary) || 0;
+            const allocatableCats = state.categories.filter(c => !c.isIncome && !c.isSpecial);
+
+            document.getElementById('settings-categories-body').innerHTML = allocatableCats.map(cat => {
+                const plannedAmt = sal * ((Number(cat.pct) || 0) / 100);
+                return `
+                    <tr>
+                        <td class="py-2.5 px-3 font-bold text-slate-800">${getCatName(cat.id)}</td>
+                        <td class="py-2.5 px-3"><span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${getTypeBadgeStyle(cat.typeKey)}">${getTypeName(cat.typeKey)}</span></td>
+                        <td class="py-2.5 px-3">
+                            <input type="number" step="0.5" min="0" max="100" data-cat-id="${cat.id}" value="${cat.pct}" oninput="recalcTotalPercentage()" class="cat-pct-input w-20 rounded-lg border border-slate-300 px-2 py-1 text-center font-extrabold text-slate-800">
+                        </td>
+                        <td class="py-2.5 px-3 font-bold text-slate-600" id="planned-preview-${cat.id}">${formatMoney(plannedAmt)}</td>
+                    </tr>
+                `;
+            }).join('');
+
+            recalcTotalPercentage();
+        }
+
+        function recalcTotalPercentage() {
+            const sal = Number(state.settings.expectedSalary) || 0;
+            let total = 0;
+            document.querySelectorAll('.cat-pct-input').forEach(inp => {
+                const val = Number(inp.value) || 0;
+                total += val;
+                const catId = inp.getAttribute('data-cat-id');
+                const previewEl = document.getElementById(`planned-preview-${catId}`);
+                if (previewEl) previewEl.textContent = formatMoney(sal * (val / 100));
+            });
+
+            const badge = document.getElementById('percent-total-badge');
+            badge.textContent = `${total}%`;
+            if (Math.abs(total - 100) < 0.01) {
+                badge.className = 'px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800';
+            } else {
+                badge.className = 'px-3 py-1 rounded-full text-xs font-extrabold bg-rose-100 text-rose-700';
+            }
+            return total;
+        }
+
+        function saveCategoryPercentages() {
+            const tr = t();
+            const total = recalcTotalPercentage();
+            if (Math.abs(total - 100) > 0.01) {
+                showToast(tr.toasts.pctError(total), 'error');
+                return;
+            }
+
+            document.querySelectorAll('.cat-pct-input').forEach(inp => {
+                const catId = inp.getAttribute('data-cat-id');
+                const cat = state.categories.find(c => c.id === catId);
+                if (cat) cat.pct = Number(inp.value) || 0;
+            });
+
+            saveState();
+            updateCalculatorPreviews();
+            refreshAll();
+            showToast(tr.toasts.pctSaved, 'success');
+        }
+
+        function resetDefaultPercentages() {
+            state.categories = JSON.parse(JSON.stringify(DEFAULT_CATEGORIES));
+            saveState();
+            renderSettingsCategoriesTable();
+            updateCalculatorPreviews();
+            refreshAll();
+            showToast(t().toasts.pctReset, 'info');
+        }
+
+        function openResetModal() {
+            const modal = document.getElementById('reset-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeResetModal() {
+            const modal = document.getElementById('reset-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function executeFactoryReset() {
+            const currentLang = state.settings.lang;
+            const currentCurr = state.settings.currency;
+            state.settings = { ...DEFAULT_SETTINGS, lang: currentLang, currency: currentCurr };
+            state.categories = JSON.parse(JSON.stringify(DEFAULT_CATEGORIES));
+            state.transactions = [];
+            saveState();
+            closeResetModal();
+            applyTranslations();
+            populateSettingsInputs();
+            populateTransactionCategories();
+            refreshAll();
+            showToast(t().toasts.resetDone, 'success');
+        }
+
+        function exportBackupJSON() {
+            const dataStr = JSON.stringify(state, null, 2);
+            const blob = new Blob([dataStr], { type: 'application/json;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            const today = new Date().toISOString().slice(0, 10);
+            a.href = url;
+            a.download = `budget_backup_${today}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast(t().toasts.jsonExported, 'success');
+        }
+
+        function importBackupJSON(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const imported = JSON.parse(e.target.result);
+                    if (!imported || typeof imported !== 'object' || !Array.isArray(imported.transactions)) {
+                        throw new Error('Invalid JSON');
+                    }
+                    state.settings = { ...DEFAULT_SETTINGS, ...(imported.settings || {}) };
+                    if (!SUPPORTED_CURRENCIES.includes(state.settings.currency)) {
+                        state.settings.currency = 'DJF';
+                    }
+                    if (Array.isArray(imported.categories) && imported.categories.length) {
+                        state.categories = DEFAULT_CATEGORIES.map(def => {
+                            const found = imported.categories.find(c => c.id === def.id);
+                            return found ? { ...def, pct: Number(found.pct) || 0 } : { ...def };
+                        });
+                    }
+                    state.transactions = imported.transactions;
+                    saveState();
+                    applyTranslations();
+                    populateSettingsInputs();
+                    populateTransactionCategories();
+                    refreshAll();
+                    showToast(t().toasts.jsonImported, 'success');
+                } catch (err) {
+                    showToast(t().toasts.jsonError, 'error');
+                } finally {
+                    event.target.value = '';
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        // --- 11. NAVIGATION & TOASTS ---
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(sec => sec.classList.add('hidden'));
+            document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.className = 'tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition flex items-center gap-2 text-emerald-100 hover:bg-white/10';
+            });
+            const activeBtn = document.getElementById(`tab-btn-${tabName}`);
+            activeBtn.className = 'tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition flex items-center gap-2 bg-white text-forest-900 shadow-sm';
+
+            if (tabName === 'dashboard') refreshAll();
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const colors = {
+                success: 'bg-forest-900 text-white border-emerald-400',
+                error: 'bg-rose-700 text-white border-rose-300',
+                info: 'bg-slate-800 text-white border-slate-400'
+            };
+            const icons = {
+                success: 'fa-circle-check text-emerald-300',
+                error: 'fa-circle-exclamation text-rose-200',
+                info: 'fa-circle-info text-sky-300'
+            };
+
+            toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-lg border-s-4 text-sm font-bold transition-all duration-300 ${colors[type] || colors.info}`;
+            toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.info}"></i><span>${message}</span>`;
+
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(-10px)';
+                setTimeout(() => toast.remove(), 300);
+            }, 3200);
+        }
+
+        // --- 12. INITIALIZE APP ---
+        window.addEventListener('DOMContentLoaded', () => {
+            loadState();
+
+            const now = new Date();
+            const currentYear = String(now.getFullYear());
+            const currentMonth = String(now.getMonth() + 1);
+            const yearSelect = document.getElementById('global-year');
+            if ([...yearSelect.options].some(o => o.value === currentYear)) {
+                yearSelect.value = currentYear;
+            } else {
+                yearSelect.value = '2026';
+            }
+
+            const yyyy = now.getFullYear();
+            const mm = String(now.getMonth() + 1).padStart(2, '0');
+            const dd = String(now.getDate()).padStart(2, '0');
+            document.getElementById('tx-date').value = `${yyyy}-${mm}-${dd}`;
+
+            applyTranslations();
+            syncCurrencySelectors();
+            document.getElementById('global-month').value = currentMonth;
+            populateTransactionCategories();
+            populateSettingsInputs();
+            refreshAll();
+        });
+    </script>
+</body>
+</html>
