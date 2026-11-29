@@ -93,7 +93,20 @@
     </style>
 </head>
 <body class="min-h-screen flex flex-col">
-
+<!-- KANZ Welcome Screen -->
+<div id="kanz-splash" style="position:fixed;inset:0;z-index:99999;background:#06452F;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#F8F2E6;padding:24px;">
+  <img src="./kanz-logo-1024.png" alt="KANZ" style="width:min(75vw,320px);height:auto;object-fit:contain;">
+  <h1 style="font-size:25px;font-weight:700;margin-top:24px;">تحكّم بأموالك، وابنِ ثروتك.</h1>
+  <p style="font-size:17px;margin-top:10px;">Take Control. Build Wealth.</p>
+</div>
+<script>
+window.addEventListener('load', function () {
+  setTimeout(function () {
+    const splash = document.getElementById('kanz-splash');
+    if (splash) splash.remove();
+  }, 2500);
+});
+</script>
     <!-- Toast Notification Container -->
     <div id="toast-container" class="fixed top-4 left-1/2 transform -translate-x-1/2 z-50 flex flex-col gap-2 w-11/12 max-w-md pointer-events-none"></div>
 
