@@ -1669,11 +1669,15 @@
             htmlEl.setAttribute('dir', tr.dir);
 
             document.getElementById('global-lang').value = state.settings.lang;
-            document.title = `${tr.appTitle} | Du salaire à l’épargne`;
-
+document.title = state.settings.lang === 'ar' ? `كنز (Kanz) — ${tr.appTitle}` : `Kanz — ${tr.appTitle}`;
             // Header & Navigation
-            document.getElementById('ui-app-title').textContent = tr.appTitle;
-            document.getElementById('ui-app-subtitle').textContent = tr.appSubtitle;
+const appTitleEl = document.getElementById('ui-app-title');
+const appSubEl = document.getElementById('ui-app-subtitle');
+if (appTitleEl) appTitleEl.textContent = tr.appTitle;
+if (appSubEl) appSubEl.textContent = tr.appSubtitle;
+document.title = state.settings.lang === 'ar'
+    ? `كنز (Kanz) — ${tr.appTitle}`
+    : `Kanz — ${tr.appTitle}`;
             document.getElementById('nav-dashboard').textContent = tr.nav.dashboard;
             document.getElementById('nav-journal').textContent = tr.nav.journal;
             document.getElementById('nav-statement').textContent = tr.nav.statement;
