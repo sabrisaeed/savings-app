@@ -6,8 +6,8 @@
     <meta name="theme-color" content="#06452F">
 <link rel="manifest" href="./manifest.json">
 
-<link rel="icon" type="image/png" sizes="48x48" href="images/img1.webp">
-<link rel="apple-touch-icon" href="images/img1.webp">
+<link rel="icon" type="image/png" sizes="48x48" href="img1.webp">
+<link rel="apple-touch-icon" href="img1.webp">
 <title>KANZ - Salary to Savings</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -760,7 +760,7 @@ header{border-bottom-width:1px!important}
 <body class="min-h-screen flex flex-col">
 <!-- KANZ Welcome Screen -->
 <div id="kanz-splash" style="position:fixed;inset:0;z-index:99999;background:linear-gradient(145deg,#033B29,#07543C 55%,#0A6547);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#F8F2E6;padding:24px;">
-  <img src="images/img2.webp" alt="KANZ" style="width:min(70vw,330px);height:auto;object-fit:contain;filter:drop-shadow(0 12px 22px rgba(0,0,0,.25));">
+  <img src="img2.webp" alt="KANZ" style="width:min(70vw,330px);height:auto;object-fit:contain;filter:drop-shadow(0 12px 22px rgba(0,0,0,.25));">
   <h1 style="font-family:Georgia,serif;font-size:29px;font-weight:800;letter-spacing:.22em;color:#F5D98B;margin-top:18px;">KANZ</h1>
   <p id="kanz-splash-slogan" style="font-size:19px;font-weight:800;margin-top:14px;">أموالك اليوم، مستقبلك غداً</p>
   <p style="font-size:12px;letter-spacing:.12em;color:#F5D98B;margin-top:7px;">YOUR MONEY TODAY · YOUR FUTURE TOMORROW</p>
@@ -789,7 +789,7 @@ window.addEventListener('load', function () {
     <!-- Top Header -->
         <div class="kanz-wallet-topbar">
             <button id="kanz-btn-menu" class="kanz-head-action" type="button" aria-label="القائمة" onclick="document.getElementById('kanz-mobile-drawer').classList.toggle('open')"><i class="fa-solid fa-bars"></i></button>
-            <div class="kanz-wallet-brand"><img src="images/img2.webp" alt="KANZ emblem"><span>KANZ</span></div>
+            <div class="kanz-wallet-brand"><img src="img2.webp" alt="KANZ emblem"><span>KANZ</span></div>
             <button id="kanz-btn-bell" class="kanz-head-action" type="button" aria-label="الإشعارات" onclick="showToast(state.settings.lang==='ar'?'لا توجد إشعارات جديدة':(state.settings.lang==='fr'?'Aucune nouvelle notification':'No new notifications'),'info')"><i class="fa-regular fa-bell"></i></button>
         </div>
         <div id="kanz-mobile-drawer" class="kanz-mobile-drawer">
@@ -810,7 +810,7 @@ window.addEventListener('load', function () {
                   <div class="kanz-header-balance-caption" id="kanz-header-balance-caption">الطوارئ + الادخار − الديون</div>
                 </div>
               </div>
-              <div class="kanz-masthead-emblem"><img src="images/img2.webp" alt="KANZ logo"></div>
+              <div class="kanz-masthead-emblem"><img src="img2.webp" alt="KANZ logo"></div>
               <div class="kanz-masthead-copy">
                 <div class="kanz-masthead-name">KANZ</div>
                 <div class="kanz-masthead-ar" id="kanz-masthead-ar">أموالك اليوم، مستقبلك غداً</div>
@@ -3873,7 +3873,7 @@ appTitle: 'Du salaire à l’épargne',                appSubtitle: 'Gestion bud
     <nav id="kanz-bottom-nav" class="kanz-bottom-nav no-print" aria-label="التنقل الرئيسي">
         <button type="button" onclick="switchTab('settings')" id="kanz-bottom-settings"><i class="fa-solid fa-user-gear"></i><span id="kanz-bn-settings">الإعدادات</span></button>
         <button type="button" onclick="switchTab('annual')" id="kanz-bottom-annual"><i class="fa-solid fa-chart-column"></i><span id="kanz-bn-annual">السنوية</span></button>
-        <button type="button" class="kanz-bottom-home active" onclick="switchTab('dashboard')" id="kanz-bottom-dashboard"><span class="kanz-bottom-logo"><img src="images/img2.webp" alt="KANZ emblem"><b>KANZ</b></span><span id="kanz-bn-dashboard">الرئيسية</span></button>
+        <button type="button" class="kanz-bottom-home active" onclick="switchTab('dashboard')" id="kanz-bottom-dashboard"><span class="kanz-bottom-logo"><img src="img2.webp" alt="KANZ emblem"><b>KANZ</b></span><span id="kanz-bn-dashboard">الرئيسية</span></button>
         <button type="button" onclick="switchTab('journal')" id="kanz-bottom-journal"><i class="fa-solid fa-arrow-right-arrow-left"></i><span id="kanz-bn-journal">العمليات</span></button>
         <button type="button" onclick="switchTab('statement')" id="kanz-bottom-statement"><i class="fa-solid fa-file-invoice"></i><span id="kanz-bn-statement">كشف الحساب</span></button>
     </nav>
