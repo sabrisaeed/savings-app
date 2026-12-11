@@ -3744,7 +3744,7 @@ appTitle: 'Du salaire à l’épargne',                appSubtitle: 'Gestion bud
             const blob = new Blob([dataStr], { type: 'application/json;charset=utf-8;' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
-            const today = new Date().toISOString().slice(0, 10);
+            const today = fmtDate(todayISO()).replace(/\//g, '-');
             a.href = url;
             a.download = `budget_backup_${today}.json`;
             a.click();
