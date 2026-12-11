@@ -5,9 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#06452F">
 <link rel="manifest" href="./manifest.json">
-<link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png">
-<link rel="icon" type="image/png" sizes="48x48" href="./favicon-48.png">
-<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+
+<link rel="icon" type="image/png" sizes="48x48" href="images/img1.webp">
+<link rel="apple-touch-icon" href="images/img1.webp">
 <title>KANZ - Salary to Savings</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -91,15 +91,691 @@
             }
         }
     </style>
+
+    <style id="kanz-wallet-ui-v2">
+        :root { --kanz-green:#06452F; --kanz-green-2:#0B6245; --kanz-gold:#D6A63A; --kanz-gold-soft:#F8EBC8; --kanz-ink:#183329; }
+        body { background:#F1F5F1 !important; color:var(--kanz-ink); }
+        header { background:linear-gradient(112deg,#033B29 0%,#06452F 58%,#0B6245 100%) !important; }
+        .kanz-dashboard-hero {
+            position:relative; overflow:hidden; min-height:154px; border-radius:24px;
+            padding:24px 28px; display:flex; align-items:center; justify-content:space-between; gap:18px;
+            color:#fff; background:linear-gradient(115deg,#033B29,#075638 65%,#0C6B4A);
+            box-shadow:0 12px 28px rgba(3,59,41,.16); border:1px solid rgba(214,166,58,.5);
+        }
+        .kanz-dashboard-hero:after { content:""; position:absolute; width:250px;height:250px;border:1px solid rgba(248,235,200,.16);border-radius:50%; inset-inline-end:-80px;top:-110px; box-shadow:0 0 0 24px rgba(248,235,200,.035),0 0 0 52px rgba(248,235,200,.025); }
+        .kanz-hero-copy,.kanz-hero-emblem { position:relative; z-index:1; }
+        .kanz-hero-kicker { color:#F3D991; font-size:10px; font-weight:800; letter-spacing:.14em; display:flex; align-items:center; gap:7px; }
+        .kanz-hero-copy h1 { font-size:clamp(20px,3vw,29px); font-weight:800; margin-top:10px; line-height:1.35; }
+        .kanz-hero-copy p { color:#DCECE3; font-size:13px; margin-top:5px; }
+        .kanz-hero-emblem { width:78px;height:78px; flex:0 0 78px; border-radius:22px; background:#fff; padding:7px; box-shadow:0 8px 22px rgba(0,0,0,.18); }
+        .kanz-hero-emblem img { width:100%;height:100%;object-fit:contain; }
+        .kanz-services { background:#fff; border:1px solid #E0E9E1; border-radius:22px; padding:18px; box-shadow:0 5px 18px rgba(20,55,37,.045); }
+        .kanz-section-heading { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:15px; }
+        .kanz-section-eyebrow { color:#A47A1C; font-size:9px; font-weight:800; letter-spacing:.14em; }
+        .kanz-section-heading h2 { color:#183329; font-size:17px; font-weight:800; margin-top:2px; }
+        .kanz-live-label { font-size:10px; color:#668074; background:#F2F7F2; border-radius:30px; padding:7px 10px; white-space:nowrap; }
+        .kanz-live-label i { color:#D6A63A; font-size:7px; margin-inline-end:4px; }
+        .kanz-service-grid { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:10px; }
+        .kanz-service-tile { min-height:104px; padding:13px 8px; border:1px solid #E8EEE8; border-radius:17px; background:linear-gradient(180deg,#fff,#FAFCFA); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:9px; color:#274538; font-size:11px; font-weight:800; text-align:center; }
+        .kanz-service-tile:hover { border-color:#D6A63A; background:#FFFCF3; transform:translateY(-2px); box-shadow:0 7px 16px rgba(20,55,37,.08); }
+        .kanz-service-icon { width:42px;height:42px;border-radius:14px;display:grid;place-items:center;font-size:17px; }
+        .kanz-service-icon.deposit { background:#E2F4E9;color:#087344; }
+        .kanz-service-icon.withdraw { background:#FFF0E8;color:#B85D32; }
+        .kanz-service-icon.debt { background:#FBF1D8;color:#9A711A; }
+        .kanz-service-icon.saving { background:#E9F1E9;color:#245D40; }
+        .kanz-service-icon.history { background:#F1F3F1;color:#53695D; }
+        #tab-dashboard > .grid.grid-cols-1 { gap:16px !important; }
+        #tab-dashboard > .grid > div { border-radius:22px !important; box-shadow:0 7px 20px rgba(24,51,41,.07) !important; }
+        #tab-dashboard > .grid > div:nth-child(2), #tab-dashboard > .grid > div:nth-child(3) { border-width:1px !important; }
+        #tab-dashboard > .grid > div:nth-child(2) { border-color:#E7D6A8 !important; }
+        #tab-dashboard > .grid > div:nth-child(3) { border-color:#D7E4D9 !important; }
+        #tab-dashboard .bg-amber-500, #tab-dashboard .bg-indigo-600 { background:#D6A63A !important; color:#183329 !important; }
+        #tab-dashboard .text-indigo-700, #tab-dashboard .text-amber-600 { color:#987019 !important; }
+        #tab-dashboard .bg-indigo-100, #tab-dashboard .bg-amber-100 { background:#FBF1D8 !important; }
+        .tab-btn { border-radius:12px !important; }
+        .tab-btn.bg-white { box-shadow:inset 0 -3px 0 #D6A63A,0 3px 10px rgba(0,0,0,.08) !important; }
+        input:focus,select:focus,textarea:focus { border-color:#D6A63A !important; box-shadow:0 0 0 3px rgba(214,166,58,.18) !important; outline:none !important; }
+        input[type="number"],input[data-kanz-date="1"] { direction:ltr; text-align:left !important; font-variant-numeric: lining-nums tabular-nums; }
+        html[dir="rtl"] input:not([type="number"]):not([data-kanz-date="1"]),html[dir="rtl"] textarea,html[dir="rtl"] select { text-align:right; }
+        html[dir="ltr"] input,html[dir="ltr"] textarea,html[dir="ltr"] select { text-align:left; }
+        @media(max-width:760px) {
+            .kanz-dashboard-hero { min-height:130px; padding:19px; border-radius:19px; }
+            .kanz-hero-emblem { width:60px;height:60px;flex-basis:60px;border-radius:17px; }
+            .kanz-services { padding:14px; border-radius:18px; }
+            .kanz-service-grid { grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
+            .kanz-service-tile { min-height:94px; font-size:10px; padding:10px 5px; }
+            .kanz-service-icon { width:38px;height:38px; }
+        }
+        @media(max-width:390px) { .kanz-service-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+    </style>
+
+
+<style id="kanz-single-funds-layout-v3">
+    /* One presentation of each fund: no duplicate shortcut tiles above the cards */
+    #tab-dashboard > .kanz-dashboard-hero { margin-bottom:4px; }
+    #tab-dashboard > .grid.grid-cols-1.lg\:grid-cols-3 { gap:14px !important; }
+    #tab-dashboard > .grid.grid-cols-1.lg\:grid-cols-3 > div {
+        border-radius:22px !important;
+        padding:20px !important;
+        min-height:218px;
+        box-shadow:0 8px 22px rgba(10,54,36,.075) !important;
+        border:1px solid #DCE7DD !important;
+        background:#fff !important;
+        color:#183329 !important;
+    }
+    /* Emergency fund remains the lead account card */
+    #tab-dashboard > .grid.grid-cols-1.lg\:grid-cols-3 > div:first-child {
+        background:linear-gradient(135deg,#06452F,#0B6245) !important;
+        border:1px solid #D6A63A !important;
+        color:#fff !important;
+    }
+    #tab-dashboard > .grid.grid-cols-1.lg\:grid-cols-3 > div:first-child p,
+    #tab-dashboard > .grid.grid-cols-1.lg\:grid-cols-3 > div:first-child span { color:inherit; }
+    #tab-dashboard > .grid.grid-cols-1.lg\:grid-cols-3 > div:nth-child(2) {
+        border-top:4px solid #D6A63A !important;
+    }
+    #tab-dashboard > .grid.grid-cols-1.lg\:grid-cols-3 > div:nth-child(3) {
+        border-top:4px solid #0B6245 !important;
+    }
+    #tab-dashboard > .grid.grid-cols-1.lg\:grid-cols-3 > div:nth-child(2) h3,
+    #tab-dashboard > .grid.grid-cols-1.lg\:grid-cols-3 > div:nth-child(3) h3 {
+        color:#06452F !important;
+    }
+    #tab-dashboard > .grid.grid-cols-1.lg\:grid-cols-3 > div:nth-child(2) .bg-amber-500,
+    #tab-dashboard > .grid.grid-cols-1.lg\:grid-cols-3 > div:nth-child(3) .bg-indigo-600 {
+        background:#D6A63A !important; color:#183329 !important;
+    }
+    #tab-dashboard > .grid.grid-cols-1.lg\:grid-cols-3 > div:nth-child(2) .bg-amber-100,
+    #tab-dashboard > .grid.grid-cols-1.lg\:grid-cols-3 > div:nth-child(3) .bg-indigo-100 {
+        background:#FBF2D9 !important;
+    }
+    #tab-dashboard > .grid.grid-cols-1.lg\:grid-cols-3 > div:first-child button:first-child {
+        background:#D6A63A !important; color:#183329 !important;
+    }
+    #tab-dashboard > .grid.grid-cols-1.lg\:grid-cols-3 > div:first-child button:last-child {
+        background:rgba(255,255,255,.12) !important; color:#fff !important;
+        border:1px solid rgba(255,255,255,.25) !important;
+    }
+    #tab-dashboard > .grid.grid-cols-1.lg\:grid-cols-3 > div:nth-child(2) button,
+    #tab-dashboard > .grid.grid-cols-1.lg\:grid-cols-3 > div:nth-child(3) button {
+        background:#06452F !important; color:#fff !important;
+    }
+    @media(max-width:1023px) {
+        #tab-dashboard > .grid.grid-cols-1.lg\:grid-cols-3 > div { min-height:unset; }
+    }
+</style>
+
+
+<style id="kanz-dashboard-v4-actions-once">
+    .kanz-services { display:block !important; }
+    .kanz-service-grid { grid-template-columns:repeat(5,minmax(0,1fr)); }
+    #tab-dashboard > .grid.grid-cols-1.lg\:grid-cols-3 > div { min-height:190px; }
+    #tab-dashboard > .grid.grid-cols-1.lg\:grid-cols-3 > div > .pt-2.border-t { display:none !important; }
+    @media(max-width:760px) { .kanz-service-grid { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+    @media(max-width:390px) { .kanz-service-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+</style>
+
+
+<style id="kanz-wallet-inspired-layout-v6">
+:root{--k-green:#075642;--k-green-dark:#06452F;--k-gold:#D6A63A;--k-cream:#F7F3EA;--k-ink:#183329}
+body{background:#F2F5F8!important;color:var(--k-ink);padding-bottom:84px}
+header{background:var(--k-green)!important;box-shadow:0 4px 18px rgba(0,0,0,.12)!important}
+.kanz-wallet-topbar{max-width:1280px;margin:auto;display:grid;grid-template-columns:48px 1fr 48px;align-items:center;padding:10px 16px 7px}
+.kanz-head-action{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:white;background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.22);font-size:18px}
+.kanz-wallet-brand{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;color:#F2D17A;font-weight:900;font-family:Georgia,serif;letter-spacing:.18em;font-size:17px}
+.kanz-wallet-brand img{width:48px;height:48px;object-fit:contain}
+.kanz-mobile-drawer{display:none;position:absolute;z-index:100;top:65px;inset-inline-start:12px;background:white;color:#183329;border-radius:14px;padding:8px;box-shadow:0 8px 25px #0002;min-width:170px}
+.kanz-mobile-drawer.open{display:grid;gap:5px}
+.kanz-mobile-drawer button{text-align:start;padding:11px;border-radius:9px}
+.kanz-mobile-drawer button:hover{background:#F6F0E2}
+header>div.flex.flex-wrap{max-width:1280px;margin:auto;padding:8px 14px 12px;justify-content:center}
+header nav{display:none!important}
+.kanz-greeting{display:flex;flex-direction:column;align-items:center;text-align:center;padding:16px 8px 8px;color:#075642}
+.kanz-greeting span{font-size:20px;font-weight:800}
+.kanz-greeting small{font-size:12px;color:#6C7E75;margin-top:4px}
+.kanz-dashboard-hero{display:none!important}
+.kanz-services{background:transparent!important;border:0!important;box-shadow:none!important;padding:8px 0 14px!important}
+.kanz-section-heading{padding:0 4px 10px}
+.kanz-section-heading h2{font-size:18px}
+.kanz-service-grid{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:12px!important}
+.kanz-service-tile{min-height:112px!important;background:#fff!important;border:1px solid #E4EAF0!important;border-radius:20px!important;box-shadow:0 4px 10px rgba(23,58,78,.12)!important;color:#183329!important;font-size:12px!important}
+.kanz-service-icon{width:48px!important;height:48px!important;border-radius:14px!important;background:#F5F8F5!important;color:#075642!important;font-size:21px!important}
+.kanz-service-icon.debt{color:#B48A2E!important;background:#FBF5E7!important}
+.kanz-service-icon.withdraw{color:#0B806B!important;background:#EAF6F2!important}
+.kanz-service-icon.saving{color:#075642!important;background:#EAF3EE!important}
+.kanz-service-icon.history{color:#B48A2E!important;background:#FBF5E7!important}
+#tab-dashboard> .grid.grid-cols-1.lg\\:grid-cols-3{margin-top:12px}
+.kanz-bottom-nav{position:fixed;z-index:80;bottom:0;left:0;right:0;height:76px;background:rgba(255,255,255,.97);backdrop-filter:blur(14px);border-top:1px solid #E3E9E7;display:grid;grid-template-columns:repeat(5,1fr);align-items:end;padding:7px max(10px,env(safe-area-inset-right)) calc(7px + env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));box-shadow:0 -5px 18px rgba(23,58,78,.08)}
+.kanz-bottom-nav button{height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#718078;font-size:10px;font-weight:700}
+.kanz-bottom-nav button>i{font-size:20px;color:#075642}
+.kanz-bottom-nav button.active{color:#075642}
+.kanz-bottom-nav button.active>i{color:#D6A63A}
+.kanz-bottom-home{position:relative!important;overflow:visible!important}
+.kanz-bottom-logo{width:66px;height:66px;border-radius:50%;background:#075642;border:5px solid white;display:grid;place-items:center;position:absolute;top:-29px;box-shadow:0 4px 14px #0002}
+.kanz-bottom-logo img{width:48px;height:48px;object-fit:contain}
+.kanz-bottom-home>span:last-child{margin-top:35px}
+main{padding-top:14px!important;padding-bottom:22px!important}
+#tab-dashboard>.grid.grid-cols-1.lg\\:grid-cols-3>div{border-radius:20px!important}
+@media(max-width:600px){
+ body{padding-bottom:88px}
+ .kanz-wallet-topbar{padding:8px 12px 4px}
+ .kanz-wallet-brand img{width:42px;height:42px}
+ header>div.flex.flex-wrap{gap:6px;padding:7px 8px 10px}
+ header>div.flex.flex-wrap>div{padding:5px 7px!important}
+ .kanz-greeting{padding-top:13px}
+ .kanz-service-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:8px!important}
+ .kanz-service-tile{min-height:100px!important;padding:9px 4px!important;font-size:10px!important;gap:7px!important}
+ .kanz-service-icon{width:40px!important;height:40px!important;font-size:18px!important}
+ .kanz-bottom-nav{height:74px}
+}
+@media(max-width:380px){.kanz-service-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+@media(min-width:900px){.kanz-bottom-nav{max-width:760px;left:50%;right:auto;transform:translateX(-50%);border-radius:22px 22px 0 0}}
+</style>
+
+
+<style id="kanz-square-home-v7">
+    .kanz-home-menu{padding:8px 0 18px}
+    .kanz-home-heading{text-align:center;margin:6px 0 18px}
+    .kanz-home-eyebrow{font-family:Georgia,serif;letter-spacing:.24em;color:#B48725;font-weight:900;font-size:12px}
+    .kanz-home-heading h1{font-size:23px;font-weight:900;color:#06452F;margin-top:5px}
+    .kanz-home-heading p{font-size:12px;color:#718078;margin-top:5px}
+    .kanz-home-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;max-width:920px;margin:0 auto}
+    .kanz-home-card{aspect-ratio:1/1;min-width:0;border:1px solid #E5EADF;border-radius:20px;background:linear-gradient(155deg,#fff,#F9FBF8);box-shadow:0 5px 15px rgba(6,69,47,.09);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:12px;gap:9px;color:#164A37;transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease}
+    .kanz-home-card:active{transform:scale(.97)}
+    .kanz-home-card:hover{border-color:#D6A63A;box-shadow:0 8px 20px rgba(6,69,47,.14)}
+    .kanz-home-icon{width:56px;height:56px;border-radius:17px;background:#EAF3ED;color:#075642;display:grid;place-items:center;font-size:25px}
+    .kanz-home-card.card-debt .kanz-home-icon{background:#FBF2DE;color:#A67A1E}
+    .kanz-home-card.card-saving .kanz-home-icon{background:#EAF0E7;color:#285D40}
+    .kanz-home-card strong{font-size:14px;font-weight:900;line-height:1.35}
+    .kanz-home-card small{font-size:10px;color:#7B8981;line-height:1.5}
+    .kanz-fund-detail{padding:6px 0 18px}
+    .kanz-detail-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px}
+    .kanz-detail-toolbar h2{font-size:17px;font-weight:900;color:#06452F}
+    .kanz-back-home{padding:9px 14px;border-radius:12px;background:#06452F;color:white;font-size:12px;font-weight:800}
+    #kanz-all-fund-cards{display:grid!important}
+    #kanz-fund-detail[hidden]{display:none!important}
+    #kanz-home-menu[hidden]{display:none!important}
+    @media(max-width:640px){
+      .kanz-home-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+      .kanz-home-card{border-radius:17px;padding:9px;gap:7px}
+      .kanz-home-icon{width:49px;height:49px;font-size:22px;border-radius:15px}
+      .kanz-home-card strong{font-size:12px}
+      .kanz-home-card small{font-size:9px}
+      .kanz-home-heading h1{font-size:20px}
+    }
+    @media(min-width:641px){.kanz-home-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+</style>
+
+
+<style id="kanz-logo-wordmark-v7">
+.kanz-bottom-logo{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:0;padding:4px!important}
+.kanz-bottom-logo img{width:38px!important;height:38px!important}
+.kanz-bottom-logo b{font-family:Georgia,serif;color:#F2D17A;font-size:8px;letter-spacing:.15em;line-height:1}
+.kanz-wallet-brand img{width:44px;height:44px}
+.kanz-wallet-brand{font-size:16px}
+</style>
+
+
+<style id="kanz-home-only-cleanup">
+#tab-dashboard>.kanz-greeting{display:none!important}
+#tab-dashboard>:not(#kanz-home-menu):not(#kanz-fund-detail){display:none!important}
+#kanz-fund-detail>:not(.kanz-detail-toolbar):not(#kanz-all-fund-cards){display:none!important}
+</style>
+
+
+<style id="kanz-luxury-ornament-v8">
+:root{
+ --kanz-emerald:#06452F;--kanz-emerald-2:#0B6547;--kanz-gold:#D6A63A;
+ --kanz-gold-light:#F5D98B;--kanz-paper:#F7F4EC;--kanz-ink:#183329;
+}
+body{background:
+ radial-gradient(ellipse at 12% 10%,rgba(214,166,58,.075),transparent 30%),
+ radial-gradient(ellipse at 90% 34%,rgba(6,69,47,.055),transparent 32%),
+ linear-gradient(180deg,#F8F6F0 0%,#F0F4EF 100%)!important;}
+/* Header: richer emerald finish with restrained gold detailing */
+header{
+ background:linear-gradient(112deg,#033B29 0%,#07543C 48%,#0B6547 100%)!important;
+ border-bottom:3px solid transparent!important;
+ border-image:linear-gradient(90deg,transparent,#D6A63A,#F5D98B,#D6A63A,transparent) 1!important;
+}
+.kanz-wallet-topbar{position:relative;padding-top:13px!important;padding-bottom:11px!important}
+.kanz-wallet-topbar:after{
+ content:"";position:absolute;bottom:0;left:18%;right:18%;height:1px;
+ background:linear-gradient(90deg,transparent,rgba(245,217,139,.7),transparent);
+}
+.kanz-wallet-brand{gap:2px!important;letter-spacing:.2em!important;text-shadow:0 1px 5px rgba(0,0,0,.22)}
+.kanz-wallet-brand img{filter:drop-shadow(0 3px 5px rgba(0,0,0,.2))}
+.kanz-head-action{box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 3px 8px rgba(0,0,0,.1)}
+.kanz-head-action:hover{background:rgba(214,166,58,.22);border-color:rgba(245,217,139,.65)}
+/* Home title ornament */
+.kanz-home-menu{position:relative;padding:12px 0 28px!important}
+.kanz-home-heading{position:relative;margin:8px auto 24px!important;padding:12px 12px 17px;max-width:650px}
+.kanz-home-heading:before,.kanz-home-heading:after{
+ content:"";position:absolute;bottom:0;width:30%;height:1px;
+ background:linear-gradient(90deg,transparent,#D6A63A,transparent);
+}
+.kanz-home-heading:before{left:8%}.kanz-home-heading:after{right:8%}
+.kanz-home-eyebrow{
+ display:inline-flex;align-items:center;gap:10px;color:#A77B20!important;
+ font-size:11px!important;letter-spacing:.32em!important;
+}
+.kanz-home-eyebrow:before,.kanz-home-eyebrow:after{
+ content:"✦";font-size:10px;color:#D6A63A;letter-spacing:0;
+}
+.kanz-home-heading h1{
+ color:#06452F!important;font-size:clamp(21px,3vw,27px)!important;
+ letter-spacing:-.02em;text-shadow:0 1px 0 #fff;
+}
+.kanz-home-heading p{font-size:12px!important;color:#738078!important}
+/* Premium square tiles: gold frame, soft layered surface and icon medallion */
+.kanz-home-grid{gap:16px!important;max-width:960px!important}
+.kanz-home-card{
+ position:relative;isolation:isolate;overflow:hidden;
+ border:1px solid rgba(194,161,83,.32)!important;
+ border-radius:23px!important;
+ background:linear-gradient(145deg,#FFFFFF 0%,#FCFCF8 56%,#F2F6F0 100%)!important;
+ box-shadow:0 7px 18px rgba(12,58,40,.075),inset 0 1px 0 #fff!important;
+ padding:14px!important;gap:10px!important;
+}
+.kanz-home-card:before{
+ content:"";position:absolute;z-index:-1;inset:0;
+ background:radial-gradient(circle at 100% 0%,rgba(214,166,58,.13),transparent 38%);
+ pointer-events:none;
+}
+.kanz-home-card:after{
+ content:"";position:absolute;top:10px;inset-inline-end:11px;
+ width:7px;height:7px;border-radius:50%;background:linear-gradient(135deg,#F5D98B,#B98722);
+ box-shadow:0 0 0 3px rgba(214,166,58,.10);
+}
+.kanz-home-card:hover{
+ transform:translateY(-3px);
+ border-color:rgba(184,137,39,.72)!important;
+ box-shadow:0 12px 25px rgba(12,58,40,.13),inset 0 1px 0 #fff!important;
+}
+.kanz-home-icon{
+ width:62px!important;height:62px!important;border-radius:20px!important;
+ background:linear-gradient(145deg,#F0F7F1,#DDECE1)!important;
+ color:#075642!important;font-size:26px!important;
+ border:1px solid rgba(6,69,47,.08);
+ box-shadow:0 4px 10px rgba(6,69,47,.08),inset 0 1px 0 #fff;
+}
+.kanz-home-card.card-debt .kanz-home-icon{
+ background:linear-gradient(145deg,#FFF8E7,#F4E5BB)!important;color:#A77A1D!important;
+}
+.kanz-home-card.card-saving .kanz-home-icon{
+ background:linear-gradient(145deg,#EEF4E8,#DDE8D5)!important;color:#315E3D!important;
+}
+.kanz-home-card strong{font-size:14px!important;color:#164A37;line-height:1.45!important}
+.kanz-home-card small{font-size:10px!important;color:#78857D!important;max-width:95%;line-height:1.55!important}
+/* Detail screen styling keeps the actual existing figures and actions intact */
+.kanz-detail-toolbar{
+ padding:12px 14px;background:linear-gradient(100deg,#06452F,#0B6547);
+ border-radius:17px;color:#fff;box-shadow:0 5px 14px rgba(6,69,47,.13);
+}
+.kanz-detail-toolbar h2{color:#fff!important}
+.kanz-back-home{
+ background:linear-gradient(135deg,#F5D98B,#D6A63A)!important;color:#183329!important;
+ box-shadow:0 3px 8px rgba(0,0,0,.12);border:1px solid rgba(255,255,255,.45);
+}
+.kanz-back-home:hover{filter:brightness(1.04)}
+/* Bottom navigation: subtle gold active state */
+.kanz-bottom-nav{
+ background:rgba(255,255,255,.96)!important;
+ border-top:1px solid rgba(190,157,82,.28)!important;
+ box-shadow:0 -7px 22px rgba(13,54,39,.08)!important;
+}
+.kanz-bottom-nav button.active{color:#06452F!important}
+.kanz-bottom-nav button.active>i{color:#C5962C!important}
+.kanz-bottom-logo{
+ background:linear-gradient(145deg,#0B6547,#033B29)!important;
+ border:4px solid #F8F6F0!important;
+ box-shadow:0 5px 16px rgba(6,69,47,.24),0 0 0 1px rgba(214,166,58,.6)!important;
+}
+.kanz-bottom-logo b{color:#F5D98B!important}
+/* Screen widths */
+@media(max-width:640px){
+ .kanz-home-grid{gap:12px!important}
+ .kanz-home-card{border-radius:19px!important;padding:10px!important;gap:8px!important}
+ .kanz-home-icon{width:54px!important;height:54px!important;border-radius:17px!important;font-size:23px!important}
+ .kanz-home-card strong{font-size:12px!important}
+ .kanz-home-card small{font-size:9px!important}
+ .kanz-home-heading{margin-bottom:18px!important}
+}
+@media(prefers-reduced-motion:reduce){.kanz-home-card{transition:none!important}.kanz-home-card:hover{transform:none}}
+</style>
+
+
+<style id="kanz-mobile-header-and-compact-cards-v9">
+:root{--kanz-green:#06452F;--kanz-green2:#0A6547;--kanz-gold:#D6A63A;--kanz-gold2:#F4D98D}
+header{
+ background:linear-gradient(125deg,#043D2B 0%,#07543D 55%,#0A6547 100%)!important;
+ box-shadow:0 7px 22px rgba(3,48,33,.22)!important;
+ border-bottom:2px solid #C99B32!important;
+}
+.kanz-wallet-topbar{
+ background:transparent!important;
+ min-height:78px;padding:9px 18px 7px!important;
+}
+.kanz-wallet-brand{color:#F4D98D!important;text-shadow:0 2px 8px #001f14!important}
+.kanz-wallet-brand img{width:48px!important;height:48px!important}
+.kanz-head-action{
+ background:rgba(255,255,255,.10)!important;border:1px solid rgba(244,217,141,.42)!important;
+ color:#F9F5E8!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 4px 10px #00271935!important;
+}
+header>div.flex.flex-wrap{
+ background:linear-gradient(90deg,rgba(255,255,255,.035),rgba(244,217,141,.075),rgba(255,255,255,.035))!important;
+ border-top:1px solid rgba(244,217,141,.22)!important;
+ padding:10px 12px 13px!important;gap:9px!important;
+}
+header>div.flex.flex-wrap>div{
+ background:rgba(255,255,255,.105)!important;border:1px solid rgba(244,217,141,.28)!important;
+ border-radius:16px!important;color:#fff!important;box-shadow:0 3px 9px #00271920!important;
+}
+header>div.flex.flex-wrap select,header>div.flex.flex-wrap button{color:#fff!important}
+header>div.flex.flex-wrap i{color:#F4D98D!important}
+.kanz-home-grid{max-width:760px!important;gap:13px!important}
+.kanz-home-card{max-width:100%;aspect-ratio:1/1}
+.kanz-fund-withdraw-action{
+ width:100%;margin-top:15px;display:flex;align-items:center;justify-content:center;gap:9px;
+ padding:12px 14px;border-radius:14px;background:linear-gradient(110deg,#0A6547,#06452F);
+ color:#fff;font-size:13px;font-weight:900;border:1px solid rgba(214,166,58,.65);
+ box-shadow:0 4px 12px rgba(6,69,47,.15)
+}
+.kanz-fund-withdraw-action i{color:#F4D98D}
+.kanz-fund-withdraw-action:active{transform:scale(.985)}
+@media(max-width:640px){
+ .kanz-wallet-topbar{min-height:67px;padding:6px 13px 5px!important}
+ .kanz-wallet-brand img{width:40px!important;height:40px!important}
+ .kanz-wallet-brand{font-size:15px!important}
+ .kanz-head-action{width:35px!important;height:35px!important;font-size:15px!important}
+ header>div.flex.flex-wrap{padding:8px 8px 10px!important;gap:7px!important}
+ header>div.flex.flex-wrap>div{padding:6px 9px!important;border-radius:13px!important}
+ .kanz-home-grid{
+   width:min(100%,500px)!important;max-width:500px!important;
+   grid-template-columns:repeat(2,minmax(0,1fr))!important;
+   gap:10px!important;margin-inline:auto!important;
+ }
+ .kanz-home-card{
+   width:100%!important;max-width:235px!important;justify-self:center!important;
+   aspect-ratio:1/1!important;min-height:0!important;
+   border-radius:17px!important;padding:8px!important;gap:6px!important;
+ }
+ .kanz-home-icon{width:46px!important;height:46px!important;border-radius:14px!important;font-size:20px!important}
+ .kanz-home-card strong{font-size:11px!important;line-height:1.3!important}
+ .kanz-home-card small{font-size:8.5px!important;line-height:1.35!important}
+ .kanz-home-heading{margin:4px auto 14px!important;padding:8px 8px 12px!important}
+ .kanz-home-heading h1{font-size:19px!important}
+ .kanz-home-heading p{font-size:11px!important}
+}
+@media(max-width:370px){
+ .kanz-home-grid{width:min(100%,340px)!important}
+ .kanz-home-card{max-width:162px!important;padding:6px!important}
+ .kanz-home-icon{width:42px!important;height:42px!important}
+}
+</style>
+
+
+<style id="kanz-luxury-header-v10">
+:root{--kanz-emerald:#06452F;--kanz-emerald2:#0A6547;--kanz-gold:#D6A63A;--kanz-goldlight:#F5D98B}
+header{
+ background:linear-gradient(135deg,#033B29 0%,#07543C 56%,#0A6547 100%)!important;
+ border-bottom:2px solid #D6A63A!important;
+ box-shadow:0 8px 26px rgba(3,48,33,.24)!important;
+}
+.kanz-luxury-masthead{
+ min-height:164px;display:flex;align-items:center;justify-content:center;gap:20px;
+ padding:18px 18px 15px;position:relative;overflow:hidden;
+ background:
+ radial-gradient(circle at 16% 20%,rgba(245,217,139,.12),transparent 28%),
+ radial-gradient(circle at 86% 80%,rgba(245,217,139,.10),transparent 30%);
+}
+.kanz-luxury-masthead:after{
+ content:"";position:absolute;left:12%;right:12%;bottom:0;height:1px;
+ background:linear-gradient(90deg,transparent,rgba(245,217,139,.85),transparent);
+}
+.kanz-masthead-emblem{
+ width:116px;height:116px;flex:0 0 116px;display:grid;place-items:center;
+ border-radius:27px;background:rgba(255,255,255,.06);
+ border:1px solid rgba(245,217,139,.45);
+ box-shadow:0 8px 24px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.12);
+}
+.kanz-masthead-emblem img{width:105px;height:105px;object-fit:contain;filter:drop-shadow(0 5px 8px rgba(0,0,0,.2))}
+.kanz-masthead-copy{text-align:start}
+.kanz-masthead-name{font:900 30px Georgia,serif;letter-spacing:.22em;color:#F5D98B;text-shadow:0 2px 8px #001f14}
+.kanz-masthead-ar{font-size:17px;font-weight:900;color:#fff;margin-top:6px}
+.kanz-masthead-en{font:700 9px Arial,sans-serif;letter-spacing:.13em;color:#E8D39A;margin-top:6px}
+header>div.flex.flex-wrap{
+ display:flex!important;flex-wrap:nowrap!important;align-items:center!important;justify-content:center!important;
+ gap:9px!important;padding:10px 12px 13px!important;
+ background:linear-gradient(90deg,rgba(255,255,255,.035),rgba(245,217,139,.08),rgba(255,255,255,.035))!important;
+ border-top:1px solid rgba(245,217,139,.2)!important;
+}
+header>div.flex.flex-wrap>div{
+ min-width:0!important;white-space:nowrap!important;
+ background:rgba(255,255,255,.105)!important;border:1px solid rgba(245,217,139,.32)!important;
+ border-radius:14px!important;box-shadow:0 3px 10px rgba(0,0,0,.12)!important;
+}
+header>div.flex.flex-wrap select{
+ color:#fff!important;max-width:100%;font-size:12px!important;
+ background-color:transparent!important;cursor:pointer!important;pointer-events:auto!important;
+}
+header>div.flex.flex-wrap select option{background:#fff!important;color:#173D30!important}
+#tx-category{
+ display:block!important;width:100%!important;min-height:46px!important;
+ color:#183329!important;background:#fff!important;opacity:1!important;
+ border:1px solid #C9D8CE!important;border-radius:13px!important;
+ padding:10px 38px 10px 12px!important;appearance:auto!important;
+ -webkit-appearance:menulist!important;pointer-events:auto!important;
+ position:relative!important;z-index:2!important;cursor:pointer!important;
+}
+#tx-category option,#tx-category optgroup{color:#183329!important;background:#fff!important}
+#tab-journal .lg\\:col-span-4{position:relative;z-index:1}
+#ui-footer-text{font-family:Georgia,serif;font-weight:900;letter-spacing:.28em;color:#0A6547;font-size:14px}
+@media(max-width:640px){
+ .kanz-luxury-masthead{min-height:122px;padding:12px 10px;gap:12px}
+ .kanz-masthead-emblem{width:82px;height:82px;flex-basis:82px;border-radius:21px}
+ .kanz-masthead-emblem img{width:75px;height:75px}
+ .kanz-masthead-name{font-size:24px}
+ .kanz-masthead-ar{font-size:14px}
+ .kanz-masthead-en{font-size:7px;letter-spacing:.08em}
+ header>div.flex.flex-wrap{gap:5px!important;padding:8px 6px 10px!important}
+ header>div.flex.flex-wrap>div{padding:5px 6px!important;border-radius:11px!important;gap:4px!important}
+ header>div.flex.flex-wrap select{font-size:10px!important;max-width:100px}
+ header>div.flex.flex-wrap i{font-size:10px!important}
+ .kanz-home-grid{
+   width:100%!important;max-width:600px!important;
+   grid-template-columns:repeat(3,minmax(0,1fr))!important;
+   gap:8px!important;margin-inline:auto!important;
+ }
+ .kanz-home-card{
+   width:100%!important;max-width:none!important;aspect-ratio:1/1!important;
+   min-height:0!important;padding:6px 4px!important;gap:5px!important;
+   border-radius:15px!important;
+ }
+ .kanz-home-icon{width:39px!important;height:39px!important;border-radius:12px!important;font-size:17px!important}
+ .kanz-home-card strong{font-size:10px!important;line-height:1.25!important}
+ .kanz-home-card small{font-size:8px!important;line-height:1.25!important}
+ .kanz-home-heading{margin:5px auto 12px!important}
+ .kanz-home-heading h1{font-size:18px!important}
+ .kanz-home-heading p{font-size:10px!important}
+}
+@media(max-width:360px){
+ .kanz-luxury-masthead{gap:8px}
+ .kanz-masthead-emblem{width:70px;height:70px;flex-basis:70px}
+ .kanz-masthead-emblem img{width:64px;height:64px}
+ .kanz-masthead-name{font-size:21px}
+ .kanz-masthead-ar{font-size:12px}
+ header>div.flex.flex-wrap{gap:3px!important}
+ header>div.flex.flex-wrap>div{padding:4px!important}
+ header>div.flex.flex-wrap select{font-size:9px!important;max-width:82px}
+ .kanz-home-card strong{font-size:9px!important}
+ .kanz-home-card small{font-size:7px!important}
+ .kanz-home-icon{width:34px!important;height:34px!important;font-size:15px!important}
+}
+@media(min-width:641px){
+ .kanz-luxury-masthead{min-height:185px}
+ .kanz-masthead-emblem{width:132px;height:132px;flex-basis:132px}
+ .kanz-masthead-emblem img{width:120px;height:120px}
+}
+</style>
+
+
+<style id="kanz-compact-header-v11">
+/* Remove the obsolete white strip and its duplicate small logo/menu row. */
+.kanz-wallet-topbar,
+#kanz-mobile-drawer{display:none!important}
+
+/* Keep the branded green/gold masthead, but make it compact. */
+.kanz-luxury-masthead{
+  min-height:96px!important;
+  height:auto!important;
+  padding:8px 14px!important;
+  gap:13px!important;
+}
+.kanz-masthead-emblem{
+  width:76px!important;height:76px!important;flex:0 0 76px!important;
+  border-radius:19px!important;
+}
+.kanz-masthead-emblem img{width:69px!important;height:69px!important}
+.kanz-masthead-name{font-size:24px!important;letter-spacing:.18em!important}
+.kanz-masthead-ar{font-size:14px!important;margin-top:3px!important}
+.kanz-masthead-en{font-size:7px!important;margin-top:3px!important;letter-spacing:.09em!important}
+
+/* Thin controls strip directly beneath the masthead. */
+header>div.flex.flex-nowrap{
+  min-height:42px!important;
+  padding:5px 10px 7px!important;
+  gap:7px!important;
+  border-top:1px solid rgba(245,217,139,.18)!important;
+}
+header>div.flex.flex-nowrap>div{
+  padding:4px 8px!important;
+  min-height:30px!important;
+  border-radius:10px!important;
+}
+header>div.flex.flex-nowrap select{font-size:11px!important;line-height:1.2!important}
+header{border-bottom-width:1px!important}
+@media(max-width:640px){
+  .kanz-luxury-masthead{min-height:78px!important;padding:6px 9px!important;gap:9px!important}
+  .kanz-masthead-emblem{width:62px!important;height:62px!important;flex-basis:62px!important;border-radius:15px!important}
+  .kanz-masthead-emblem img{width:56px!important;height:56px!important}
+  .kanz-masthead-name{font-size:20px!important}
+  .kanz-masthead-ar{font-size:12px!important}
+  .kanz-masthead-en{font-size:6px!important;letter-spacing:.05em!important}
+  header>div.flex.flex-nowrap{min-height:36px!important;padding:4px 5px 6px!important;gap:4px!important}
+  header>div.flex.flex-nowrap>div{padding:3px 5px!important;min-height:27px!important;gap:3px!important}
+  header>div.flex.flex-nowrap select{font-size:9px!important;max-width:100px!important}
+  header>div.flex.flex-nowrap i{font-size:9px!important}
+}
+@media(max-width:360px){
+  .kanz-luxury-masthead{min-height:70px!important}
+  .kanz-masthead-emblem{width:54px!important;height:54px!important;flex-basis:54px!important}
+  .kanz-masthead-emblem img{width:49px!important;height:49px!important}
+  .kanz-masthead-name{font-size:18px!important}
+  header>div.flex.flex-nowrap select{font-size:8px!important;max-width:82px!important}
+}
+</style>
+
+
+<style id="kanz-wide-masthead-v12">
+/* Use the full header width instead of keeping the brand in a narrow centered cluster. */
+.kanz-luxury-masthead{
+  width:100%!important;
+  box-sizing:border-box!important;
+  justify-content:space-between!important;
+  padding-inline:clamp(18px,5vw,76px)!important;
+  gap:clamp(16px,3vw,42px)!important;
+}
+.kanz-masthead-copy{
+  flex:1 1 auto!important;
+  text-align:center!important;
+  min-width:0!important;
+}
+.kanz-masthead-emblem{
+  flex:0 0 auto!important;
+}
+.kanz-masthead-name{font-size:clamp(23px,2.5vw,31px)!important}
+.kanz-masthead-ar{font-size:clamp(13px,1.4vw,17px)!important}
+.kanz-masthead-en{font-size:clamp(7px,.8vw,10px)!important}
+@media(max-width:640px){
+  .kanz-luxury-masthead{
+    padding-inline:16px!important;
+    gap:12px!important;
+  }
+  .kanz-masthead-copy{text-align:center!important}
+  .kanz-masthead-emblem{width:64px!important;height:64px!important;flex-basis:64px!important}
+  .kanz-masthead-emblem img{width:58px!important;height:58px!important}
+}
+@media(min-width:641px){
+  .kanz-luxury-masthead{min-height:104px!important}
+  .kanz-masthead-emblem{width:86px!important;height:86px!important;flex-basis:86px!important}
+  .kanz-masthead-emblem img{width:78px!important;height:78px!important}
+}
+</style>
+
+
+<style id="kanz-centered-brand-balance-v13">
+/* Center the logo and wordmark as one compact brand group, with equal side margins. */
+.kanz-luxury-masthead{
+  justify-content:center!important;
+  gap:clamp(14px,2.4vw,30px)!important;
+  padding-inline:18px!important;
+}
+.kanz-masthead-copy{
+  flex:0 1 auto!important;
+  min-width:0!important;
+  text-align:start!important;
+}
+.kanz-masthead-emblem{flex:0 0 auto!important}
+@media(max-width:640px){
+  .kanz-luxury-masthead{justify-content:center!important;gap:10px!important;padding-inline:10px!important}
+  .kanz-masthead-copy{text-align:start!important}
+}
+</style>
+
+
+<style id="kanz-header-balance-card-v20">
+.kanz-masthead-reserved{display:flex!important;align-items:center!important;justify-content:flex-start!important;min-height:82px!important;padding-inline-start:clamp(8px,1.5vw,22px)!important;}
+.kanz-header-balance{width:min(100%,245px);min-width:185px;box-sizing:border-box;padding:11px 14px 10px;border-radius:15px;border:1px solid rgba(245,217,139,.72);background:linear-gradient(135deg,#f8e8b5 0%,#e8c66e 48%,#c99a3d 100%);color:#173b2d;box-shadow:0 7px 18px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.65);position:relative;overflow:hidden;}
+.kanz-header-balance:after{content:"";position:absolute;inset:auto -25px -36px auto;width:100px;height:100px;border-radius:50%;background:rgba(255,255,255,.18);pointer-events:none}
+.kanz-header-balance-top{display:flex;align-items:center;gap:7px;font-size:11px;font-weight:900;white-space:nowrap}
+.kanz-header-balance-icon{width:25px;height:25px;border-radius:8px;display:grid;place-items:center;background:#164a36;color:#f7df9b;font-size:12px;box-shadow:0 2px 5px #77551d44}
+.kanz-balance-eye{margin-inline-start:auto;border:0;background:rgba(255,255,255,.38);color:#173b2d;width:25px;height:25px;border-radius:8px;cursor:pointer;position:relative;z-index:1}
+.kanz-header-balance-value{font-size:clamp(16px,1.55vw,22px);font-weight:1000;line-height:1.25;margin-top:5px;letter-spacing:.01em;white-space:nowrap;text-shadow:0 1px 0 rgba(255,255,255,.35)}
+.kanz-header-balance-caption{font-size:9px;font-weight:700;opacity:.78;margin-top:3px;white-space:nowrap}
+.kanz-header-balance.is-hidden .kanz-header-balance-value{letter-spacing:.16em}
+@media(max-width:640px){
+ .kanz-masthead-reserved{min-height:54px!important;padding-inline-start:0!important;justify-content:flex-start!important}
+ .kanz-header-balance{width:100%;min-width:0;max-width:122px;padding:6px 7px;border-radius:10px}
+ .kanz-header-balance-top{gap:4px;font-size:8px}
+ .kanz-header-balance-icon{width:19px;height:19px;border-radius:6px;font-size:9px}
+ .kanz-balance-eye{width:19px;height:19px;border-radius:6px;font-size:9px;padding:0}
+ .kanz-header-balance-value{font-size:12px;margin-top:3px}
+ .kanz-header-balance-caption{font-size:6px;margin-top:2px}
+}
+@media(max-width:370px){.kanz-header-balance{max-width:105px;padding:5px 5px}.kanz-header-balance-value{font-size:10px}.kanz-header-balance-caption{font-size:5px}}
+</style>
+
 </head>
 <body class="min-h-screen flex flex-col">
 <!-- KANZ Welcome Screen -->
-<div id="kanz-splash" style="position:fixed;inset:0;z-index:99999;background:#06452F;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#F8F2E6;padding:24px;">
-  <img src="./kanz-logo-1024.png" alt="KANZ" style="width:min(75vw,320px);height:auto;object-fit:contain;">
-  <h1 style="font-size:25px;font-weight:700;margin-top:24px;">تحكّم بأموالك، وابنِ ثروتك.</h1>
-  <p style="font-size:17px;margin-top:10px;">Your Money Today. Your Future Tomorrow.</p>
+<div id="kanz-splash" style="position:fixed;inset:0;z-index:99999;background:linear-gradient(145deg,#033B29,#07543C 55%,#0A6547);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#F8F2E6;padding:24px;">
+  <img src="images/img2.webp" alt="KANZ" style="width:min(70vw,330px);height:auto;object-fit:contain;filter:drop-shadow(0 12px 22px rgba(0,0,0,.25));">
+  <h1 style="font-family:Georgia,serif;font-size:29px;font-weight:800;letter-spacing:.22em;color:#F5D98B;margin-top:18px;">KANZ</h1>
+  <p id="kanz-splash-slogan" style="font-size:19px;font-weight:800;margin-top:14px;">أموالك اليوم، مستقبلك غداً</p>
+  <p style="font-size:12px;letter-spacing:.12em;color:#F5D98B;margin-top:7px;">YOUR MONEY TODAY · YOUR FUTURE TOMORROW</p>
 </div>
 <script>
+(function () {
+  try {
+    var saved = JSON.parse(localStorage.getItem('sabri_budget_djibouti_clean_v2') || '{}');
+    var lang = (saved.settings && saved.settings.lang) || 'ar';
+    var slogans = { ar: 'أموالك اليوم، مستقبلك غداً', fr: 'Votre argent aujourd’hui, votre avenir demain', en: 'Your money today, your future tomorrow' };
+    var el = document.getElementById('kanz-splash-slogan');
+    if (el && slogans[lang]) el.textContent = slogans[lang];
+    if (lang !== 'ar') { document.documentElement.setAttribute('lang', lang); document.documentElement.setAttribute('dir', 'ltr'); }
+  } catch (e) {}
+})();
 window.addEventListener('load', function () {
   setTimeout(function () {
     const splash = document.getElementById('kanz-splash');
@@ -111,39 +787,46 @@ window.addEventListener('load', function () {
     <div id="toast-container" class="fixed top-4 left-1/2 transform -translate-x-1/2 z-50 flex flex-col gap-2 w-11/12 max-w-md pointer-events-none"></div>
 
     <!-- Top Header -->
+        <div class="kanz-wallet-topbar">
+            <button id="kanz-btn-menu" class="kanz-head-action" type="button" aria-label="القائمة" onclick="document.getElementById('kanz-mobile-drawer').classList.toggle('open')"><i class="fa-solid fa-bars"></i></button>
+            <div class="kanz-wallet-brand"><img src="images/img2.webp" alt="KANZ emblem"><span>KANZ</span></div>
+            <button id="kanz-btn-bell" class="kanz-head-action" type="button" aria-label="الإشعارات" onclick="showToast(state.settings.lang==='ar'?'لا توجد إشعارات جديدة':(state.settings.lang==='fr'?'Aucune nouvelle notification':'No new notifications'),'info')"><i class="fa-regular fa-bell"></i></button>
+        </div>
+        <div id="kanz-mobile-drawer" class="kanz-mobile-drawer">
+            <button id="kanz-drawer-settings" type="button" onclick="switchTab('settings');document.getElementById('kanz-mobile-drawer').classList.remove('open')">الإعدادات</button>
+            <button id="kanz-drawer-annual" type="button" onclick="switchTab('annual');document.getElementById('kanz-mobile-drawer').classList.remove('open')">المتابعة السنوية</button>
+        </div>
+
     <header class="bg-gradient-to-r from-forest-900 via-forest-800 to-forest-700 text-white shadow-lg sticky top-0 z-40 no-print">
+            <div class="kanz-luxury-masthead">
+              <div class="kanz-masthead-reserved">
+                <div class="kanz-header-balance" role="group" aria-label="صافي الرصيد">
+                  <div class="kanz-header-balance-top">
+                    <span class="kanz-header-balance-icon"><i class="fa-solid fa-wallet"></i></span>
+                    <span id="kanz-header-balance-label">صافي الرصيد</span>
+                    <button type="button" class="kanz-balance-eye" id="kanz-balance-eye" aria-label="إخفاء الرصيد" onclick="toggleKanzHeaderBalance()"><i class="fa-regular fa-eye"></i></button>
+                  </div>
+                  <div class="kanz-header-balance-value" id="kanz-header-balance-value" dir="ltr">0 DJF</div>
+                  <div class="kanz-header-balance-caption" id="kanz-header-balance-caption">الطوارئ + الادخار − الديون</div>
+                </div>
+              </div>
+              <div class="kanz-masthead-emblem"><img src="images/img2.webp" alt="KANZ logo"></div>
+              <div class="kanz-masthead-copy">
+                <div class="kanz-masthead-name">KANZ</div>
+                <div class="kanz-masthead-ar" id="kanz-masthead-ar">أموالك اليوم، مستقبلك غداً</div>
+                <div class="kanz-masthead-en">YOUR MONEY TODAY · YOUR FUTURE TOMORROW</div>
+              </div>
+            </div>
+
             <!-- Controls: Language Dropdown + Currency Dropdown + Month/Year Selector -->
-            <div class="flex flex-wrap items-center gap-2">
-                <!-- Language Switcher Dropdown -->
-                <div class="flex items-center gap-1.5 bg-white/15 hover:bg-white/20 transition px-2.5 py-1.5 rounded-xl border border-white/20">
-                    <i class="fa-solid fa-globe text-emerald-200 text-sm"></i>
-                    <select id="global-lang" onchange="changeLanguage(this.value)" aria-label="Language" class="bg-transparent text-white text-xs sm:text-sm font-bold focus:outline-none cursor-pointer">
-                        <option value="ar" class="text-slate-800">🇸🇦 العربية</option>
-                        <option value="fr" class="text-slate-800">🇫🇷 Français</option>
-                        <option value="en" class="text-slate-800">🇬🇧 English</option>
-                    </select>
-                </div>
-
-                <!-- Quick Currency Switcher Dropdown (No Exchange Rate Conversion) -->
-                <div class="flex items-center gap-1.5 bg-white/15 hover:bg-white/20 transition px-2.5 py-1.5 rounded-xl border border-white/20">
-                    <i class="fa-solid fa-coins text-emerald-200 text-sm"></i>
-                    <select id="global-currency" onchange="handleCurrencySelectChange(this.value)" aria-label="Currency" class="bg-transparent text-white text-xs sm:text-sm font-bold focus:outline-none cursor-pointer">
-                        <option value="DJF" class="text-slate-800">DJF</option>
-                        <option value="USD" class="text-slate-800">USD</option>
-                        <option value="EUR" class="text-slate-800">EUR</option>
-                        <option value="SAR" class="text-slate-800">SAR</option>
-                        <option value="YER" class="text-slate-800">YER</option>
-                    </select>
-                </div>
-
-                <!-- Month & Year Selector -->
+            <div class="flex flex-nowrap items-center justify-center gap-2">
                 <div class="flex items-center gap-1.5 bg-forest-950/40 px-2.5 py-1.5 rounded-xl border border-white/15">
                     <i class="fa-regular fa-calendar text-emerald-300 text-xs sm:text-sm"></i>
-                    <select id="global-month" onchange="refreshAll()" class="bg-transparent text-white text-xs sm:text-sm font-bold focus:outline-none cursor-pointer">
+                    <select id="global-month" onchange="refreshAll()" aria-label="Month" class="bg-transparent text-white text-xs sm:text-sm font-bold focus:outline-none cursor-pointer">
                         <!-- Populated dynamically in selected language -->
                     </select>
                     <span class="text-white/30">|</span>
-                    <select id="global-year" onchange="refreshAll()" class="bg-transparent text-white text-xs sm:text-sm font-bold focus:outline-none cursor-pointer">
+                    <select id="global-year" onchange="refreshAll()" aria-label="Year" class="bg-transparent text-white text-xs sm:text-sm font-bold focus:outline-none cursor-pointer">
                         <option value="2025" class="text-slate-800">2025</option>
                         <option value="2026" class="text-slate-800">2026</option>
                         <option value="2027" class="text-slate-800">2027</option>
@@ -172,8 +855,25 @@ window.addEventListener('load', function () {
                         <option value="2050" class="text-slate-800">2050</option>
                     </select>
                 </div>
+                <div class="flex items-center gap-1.5 bg-white/15 hover:bg-white/20 transition px-2.5 py-1.5 rounded-xl border border-white/20">
+                    <i class="fa-solid fa-coins text-emerald-200 text-sm"></i>
+                    <select id="global-currency" onchange="handleCurrencySelectChange(this.value)" aria-label="Currency" class="bg-transparent text-white text-xs sm:text-sm font-bold focus:outline-none cursor-pointer">
+                        <option value="DJF" class="text-slate-800">DJF</option>
+                        <option value="USD" class="text-slate-800">USD</option>
+                        <option value="EUR" class="text-slate-800">EUR</option>
+                        <option value="SAR" class="text-slate-800">SAR</option>
+                        <option value="YER" class="text-slate-800">YER</option>
+                    </select>
+                </div>
+                <div class="flex items-center gap-1.5 bg-white/15 hover:bg-white/20 transition px-2.5 py-1.5 rounded-xl border border-white/20">
+                    <i class="fa-solid fa-globe text-emerald-200 text-sm"></i>
+                    <select id="global-lang" onchange="changeLanguage(this.value)" aria-label="Language" class="bg-transparent text-white text-xs sm:text-sm font-bold focus:outline-none cursor-pointer">
+                        <option value="ar" class="text-slate-800">🇸🇦 العربية</option>
+                        <option value="fr" class="text-slate-800">🇫🇷 Français</option>
+                        <option value="en" class="text-slate-800">🇬🇧 English</option>
+                    </select>
+                </div>
             </div>
-        </div>
 
         <!-- Navigation Tabs -->
         <nav class="bg-forest-950/35 border-t border-white/10 overflow-x-auto">
@@ -210,8 +910,65 @@ window.addEventListener('load', function () {
         <!-- ========================================================= -->
         <section id="tab-dashboard" class="tab-content space-y-6">
 
+            <div class="kanz-greeting"><span id="kanz-greeting">مرحباً بك في KANZ</span><small id="kanz-greeting-sub">إدارة ميزانيتك وصناديقك بسهولة</small></div>
+
+            <section id="kanz-home-menu" class="kanz-home-menu">
+                <div class="kanz-home-heading">
+                    <span class="kanz-home-eyebrow">KANZ</span>
+                    <h1 id="kanz-home-title">مرحباً بك في KANZ</h1>
+                    <p id="kanz-home-subtitle">اختر بطاقة لعرض التفاصيل</p>
+                </div>
+                <div class="kanz-home-grid">
+                    <button class="kanz-home-card kanz-operations-first" onclick="switchTab('journal')">
+                        <span class="kanz-home-icon"><i class="fa-solid fa-arrow-right-arrow-left"></i></span>
+                        <strong id="kanz-card-operations">العمليات</strong><small id="kanz-card-operations-desc">إضافة ومراجعة العمليات المالية</small>
+                    </button>
+
+                    <button class="kanz-home-card card-emergency" onclick="showKanzFundDetail('emergency')">
+                        <span class="kanz-home-icon"><i class="fa-solid fa-shield-halved"></i></span>
+                        <strong id="kanz-card-emergency">صندوق الطوارئ</strong><small id="kanz-card-emergency-desc">الرصيد والهدف والإيداع والسحب</small>
+                    </button>
+                    <button class="kanz-home-card card-debt" onclick="showKanzFundDetail('debt')">
+                        <span class="kanz-home-icon"><i class="fa-solid fa-hand-holding-dollar"></i></span>
+                        <strong id="kanz-card-debt">صندوق الديون</strong><small id="kanz-card-debt-desc">الرصيد المتبقي وسداد الأقساط</small>
+                    </button>
+                    <button class="kanz-home-card card-saving" onclick="showKanzFundDetail('saving')">
+                        <span class="kanz-home-icon"><i class="fa-solid fa-piggy-bank"></i></span>
+                        <strong id="kanz-card-saving">الادخار طويل الأجل</strong><small id="kanz-card-saving-desc">الرصيد والإضافات</small>
+                    </button>
+                    <button class="kanz-home-card" onclick="openQuickActionModal('ef_deposit')">
+                        <span class="kanz-home-icon"><i class="fa-solid fa-circle-plus"></i></span>
+                        <strong id="kanz-card-deposit">إيداع للطوارئ</strong><small id="kanz-card-deposit-desc">تسجيل إيداع يدوي</small>
+                    </button>
+                    <button class="kanz-home-card" onclick="openQuickActionModal('debt_pay')">
+                        <span class="kanz-home-icon"><i class="fa-solid fa-file-invoice-dollar"></i></span>
+                        <strong id="kanz-card-debtpay">سداد الديون</strong><small id="kanz-card-debtpay-desc">تسجيل دفعة</small>
+                    </button>
+                    <button class="kanz-home-card" onclick="switchTab('journal')">
+                        <span class="kanz-home-icon"><i class="fa-solid fa-receipt"></i></span>
+                        <strong id="kanz-card-history">كشف العمليات</strong><small id="kanz-card-history-desc">مراجعة السجل والتفاصيل</small>
+                    </button>
+                    <button class="kanz-home-card" onclick="switchTab('statement')">
+                        <span class="kanz-home-icon"><i class="fa-solid fa-file-lines"></i></span>
+                        <strong id="kanz-card-statement">كشف الحساب</strong><small id="kanz-card-statement-desc">الملخص والتقارير الشهرية</small>
+                    </button>
+                    <button class="kanz-home-card" onclick="switchTab('annual')">
+                        <span class="kanz-home-icon"><i class="fa-solid fa-chart-column"></i></span>
+                        <strong id="kanz-card-annual">المتابعة السنوية</strong><small id="kanz-card-annual-desc">تطور الصناديق خلال العام</small>
+                    </button>
+                    <button class="kanz-home-card" onclick="switchTab('settings')">
+                        <span class="kanz-home-icon"><i class="fa-solid fa-sliders"></i></span>
+                        <strong id="kanz-card-settings">الإعدادات</strong><small id="kanz-card-settings-desc">اللغة والعملة والبيانات</small>
+                    </button>
+                </div>
+            </section>
+            <section id="kanz-fund-detail" class="kanz-fund-detail" hidden>
+                <div class="kanz-detail-toolbar">
+                    <button id="kanz-back-home" type="button" class="kanz-back-home" onclick="hideKanzFundDetail()"><i class="fa-solid fa-arrow-right"></i> <span id="kanz-back-home-txt">الرئيسية</span></button>
+                    <h2 id="kanz-detail-title">تفاصيل الصندوق</h2>
+                </div>
             <!-- 3 Visually Separated Independent Fund Cards -->
-            <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+            <div id="kanz-all-fund-cards" class="grid grid-cols-1 lg:grid-cols-3 gap-5">
 
                 <!-- Independent Fund Card 1: Emergency Fund -->
                 <div class="bg-gradient-to-br from-forest-950 via-forest-900 to-forest-800 text-white rounded-2xl p-5 shadow-md border border-forest-700/60 flex flex-col justify-between gap-4">
@@ -241,24 +998,14 @@ window.addEventListener('load', function () {
                             <div class="w-full bg-black/35 rounded-full h-2.5 overflow-hidden">
                                 <div id="kpi-ef-bar" class="bg-emerald-400 h-2.5 rounded-full transition-all duration-500" style="width: 0%"></div>
                             </div>
+                            <div class="flex justify-between text-[11px] text-emerald-100 pt-0.5"><span id="ui-ef-open-lbl">الرصيد الافتتاحي للشهر:</span> <strong id="kpi-ef-open">0 DJF</strong></div>
                             <div class="flex justify-between text-[11px] text-emerald-200/90 pt-0.5">
-                                <span><span id="ui-ef-month-add-lbl">إضافة الشهر:</span> <strong id="kpi-ef-month-add">+0</strong></span>
-                                <span><span id="ui-ef-month-out-lbl">سحب الشهر:</span> <strong id="kpi-ef-month-out">-0</strong></span>
+                                <span><span id="ui-ef-month-add-lbl">إضافة الشهر:</span> <strong id="kpi-ef-month-add">0</strong></span>
+                                <span><span id="ui-ef-month-out-lbl">سحب الشهر:</span> <strong id="kpi-ef-month-out">0</strong></span>
                             </div>
                         </div>
                     </div>
 
-                    <!-- Quick Actions for Emergency Fund -->
-                    <div class="grid grid-cols-2 gap-2 pt-2 border-t border-white/15">
-                        <button type="button" onclick="openQuickActionModal('ef_deposit')" class="py-2 px-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-forest-950 font-extrabold text-xs transition flex items-center justify-center gap-1.5 shadow-sm">
-                            <i class="fa-solid fa-plus"></i>
-                            <span id="ui-btn-ef-deposit">+ إيداع</span>
-                        </button>
-                        <button type="button" onclick="openQuickActionModal('ef_withdraw')" class="py-2 px-3 rounded-xl bg-white/10 hover:bg-rose-500/30 text-rose-200 border border-white/15 font-bold text-xs transition flex items-center justify-center gap-1.5">
-                            <i class="fa-solid fa-minus"></i>
-                            <span id="ui-btn-ef-withdraw">- سحب طارئ</span>
-                        </button>
-                    </div>
                 </div>
 
                 <!-- Independent Fund Card 2: Remaining Debt -->
@@ -285,19 +1032,13 @@ window.addEventListener('load', function () {
                             <div class="w-full bg-amber-100 rounded-full h-2.5 overflow-hidden">
                                 <div id="kpi-debt-bar" class="bg-amber-500 h-2.5 rounded-full transition-all duration-500" style="width: 0%"></div>
                             </div>
+                            <div class="flex justify-between text-[11px] text-slate-600 pt-0.5"><span id="ui-debt-open-lbl">الرصيد الافتتاحي للشهر:</span> <strong id="kpi-debt-open" class="text-amber-800">0 DJF</strong></div>
                             <div class="flex justify-between text-[11px] text-slate-500 pt-0.5">
                                 <span id="ui-debt-opening-hint">الرصيد الافتتاحي للدين مستقل بالكامل</span>
                             </div>
                         </div>
                     </div>
 
-                    <!-- Quick Action for Debt Payoff -->
-                    <div class="pt-2 border-t border-slate-100">
-                        <button type="button" onclick="openQuickActionModal('debt_pay')" class="w-full py-2 px-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-extrabold text-xs transition flex items-center justify-center gap-1.5 shadow-sm">
-                            <i class="fa-solid fa-money-bill-transfer"></i>
-                            <span id="ui-btn-debt-pay">سداد قسط</span>
-                        </button>
-                    </div>
                 </div>
 
                 <!-- Independent Fund Card 3: Long-Term Savings -->
@@ -319,24 +1060,19 @@ window.addEventListener('load', function () {
                         <div class="mt-4 space-y-1.5">
                             <div class="flex justify-between text-xs text-slate-600">
                                 <span id="ui-lts-month-lbl">إضافة هذا الشهر (يدوي + تلقائي):</span>
-                                <strong id="kpi-lts-month" class="text-indigo-700 font-extrabold">+0 DJF</strong>
+                                <strong id="kpi-lts-month" class="text-indigo-700 font-extrabold">0 DJF</strong>
                             </div>
                             <div class="w-full bg-indigo-100 rounded-full h-2.5 overflow-hidden">
                                 <div id="kpi-lts-bar" class="bg-indigo-600 h-2.5 rounded-full transition-all duration-500" style="width: 100%"></div>
                             </div>
+                            <div class="flex justify-between text-[11px] text-slate-600 pt-0.5"><span id="ui-lts-open-lbl">الرصيد الافتتاحي للشهر:</span> <strong id="kpi-lts-open" class="text-indigo-700">0 DJF</strong></div>
                             <div class="flex justify-between text-[11px] text-slate-500 pt-0.5">
-                                <span><span id="ui-lts-auto-lbl">تحويل فائض تلقائي:</span> <strong id="kpi-lts-auto" class="text-indigo-700">+0</strong></span>
+                                <span><span id="ui-lts-auto-lbl">تحويل فائض تلقائي:</span> <strong id="kpi-lts-auto" class="text-indigo-700">0</strong></span>
                             </div>
                         </div>
                     </div>
 
-                    <!-- Quick Action for Long-Term Savings -->
-                    <div class="pt-2 border-t border-slate-100">
-                        <button type="button" onclick="openQuickActionModal('lts_save')" class="w-full py-2 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs transition flex items-center justify-center gap-1.5 shadow-sm">
-                            <i class="fa-solid fa-piggy-bank"></i>
-                            <span id="ui-btn-lts-save">+ ادخار</span>
-                        </button>
-                    </div>
+                </div>
                 </div>
 
             </div>
@@ -348,7 +1084,8 @@ window.addEventListener('load', function () {
                         <i class="fa-solid fa-wand-magic-sparkles"></i>
                     </div>
                     <div>
-                        <div class="flex items-center gap-2 flex-wrap">
+                        </section>
+<div class="flex items-center gap-2 flex-wrap">
                             <h2 id="ui-wf-title" class="text-base font-extrabold text-slate-800">التوزيع التلقائي الذكي للفائض الشهري</h2>
                             <span id="ui-wf-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">نشط تلقائياً</span>
                         </div>
@@ -469,7 +1206,7 @@ window.addEventListener('load', function () {
                     <form id="transaction-form" onsubmit="handleAddTransaction(event)" class="space-y-4">
                         <div>
                             <label id="ui-lbl-date" class="block text-xs font-bold text-slate-600 mb-1">التاريخ</label>
-                            <input type="date" id="tx-date" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-semibold focus:outline-none focus:border-forest-700 focus:ring-2 focus:ring-forest-700/20">
+                            <input type="text" id="tx-date" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-semibold focus:outline-none focus:border-forest-700 focus:ring-2 focus:ring-forest-700/20">
                         </div>
 
                         <div>
@@ -562,6 +1299,21 @@ window.addEventListener('load', function () {
                 </div>
             </div>
 
+            <!-- Custom statement date range -->
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 flex flex-wrap items-end gap-3 no-print" id="statement-range-controls">
+                <div class="flex flex-col gap-1">
+                    <label for="statement-date-from" id="statement-from-label" class="text-xs font-bold text-slate-600">من تاريخ</label>
+                    <input type="text" id="statement-date-from" class="border border-slate-300 rounded-xl px-3 py-2 text-sm font-semibold text-slate-700" dir="ltr">
+                </div>
+                <div class="flex flex-col gap-1">
+                    <label for="statement-date-to" id="statement-to-label" class="text-xs font-bold text-slate-600">إلى تاريخ</label>
+                    <input type="text" id="statement-date-to" class="border border-slate-300 rounded-xl px-3 py-2 text-sm font-semibold text-slate-700" dir="ltr">
+                </div>
+                <button type="button" onclick="applyStatementDateRange()" class="bg-forest-800 hover:bg-forest-900 text-white font-bold text-sm px-5 py-2.5 rounded-xl shadow-sm"> <span id="statement-apply-label">عرض الكشف</span> </button>
+                <button type="button" onclick="resetStatementDateRange()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm px-4 py-2.5 rounded-xl"><span id="statement-reset-label">الشهر الحالي</span></button>
+                <p id="statement-range-error" class="hidden w-full text-xs font-bold text-rose-600"></p>
+            </div>
+
             <!-- Printable Container -->
             <div id="printable-statement" class="space-y-6">
 
@@ -632,8 +1384,8 @@ window.addEventListener('load', function () {
                                     <th id="th-l-date" class="py-2.5 px-3 text-start">التاريخ</th>
                                     <th id="th-l-desc" class="py-2.5 px-3 text-start">البيان / الوصف</th>
                                     <th id="th-l-type" class="py-2.5 px-3 text-start">النوع</th>
-                                    <th id="th-l-cred" class="py-2.5 px-3 text-start">دائن (+)</th>
-                                    <th id="th-l-deb" class="py-2.5 px-3 text-start">مدين (-)</th>
+                                    <th id="th-l-cred" class="py-2.5 px-3 text-start">دائن</th>
+                                    <th id="th-l-deb" class="py-2.5 px-3 text-start">مدين</th>
                                     <th id="th-l-bal" class="py-2.5 px-3 text-start">الرصيد التراكمي</th>
                                 </tr>
                             </thead>
@@ -655,9 +1407,14 @@ window.addEventListener('load', function () {
                         <h2 class="text-base font-extrabold text-slate-800"><span id="ui-ann-title">جدول المتابعة السنوية التراكمي لعام</span> <span id="annual-year-label">2026</span></h2>
                         <p id="ui-ann-sub" class="text-xs text-slate-500">يعرض تطور صندوق الطوارئ، تناقص الديون، ونمو الادخار طويل الأجل شهراً بشهر</p>
                     </div>
-                    <div class="flex items-center gap-2 text-xs font-bold bg-emerald-50 text-forest-800 px-3 py-1.5 rounded-xl border border-emerald-200">
-                        <i class="fa-solid fa-circle-info"></i>
-                        <span id="ui-ann-note">تتراكم الأرصدة تلقائياً عبر الأشهر</span>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <div class="flex items-center gap-2 text-xs font-bold bg-emerald-50 text-forest-800 px-3 py-1.5 rounded-xl border border-emerald-200">
+                            <i class="fa-solid fa-circle-info"></i>
+                            <span id="ui-ann-note">تتراكم الأرصدة تلقائياً عبر الأشهر</span>
+                        </div>
+                        <button id="annual-withdrawals-toggle" type="button" onclick="toggleAnnualWithdrawalColumns()" class="inline-flex items-center gap-2 text-xs font-extrabold bg-indigo-50 text-indigo-800 hover:bg-indigo-100 px-3 py-2 rounded-xl border border-indigo-200 transition">
+                            <i class="fa-solid fa-eye"></i><span id="annual-withdrawals-toggle-label">إظهار تفاصيل السحب</span>
+                        </button>
                     </div>
                 </div>
 
@@ -669,11 +1426,16 @@ window.addEventListener('load', function () {
                                 <th id="th-a-inc" class="py-3 px-3 text-start">الدخل</th>
                                 <th id="th-a-needs" class="py-3 px-3 text-start">الاحتياجات</th>
                                 <th id="th-a-wants" class="py-3 px-3 text-start">الرغبات</th>
+                                <th id="th-a-efopen" class="py-3 px-3 text-start">افتتاحي الطوارئ</th>
                                 <th id="th-a-efadd" class="py-3 px-3 text-start">إضافة الطوارئ</th>
+                                <th id="th-a-efout" class="annual-withdrawal-col hidden py-3 px-3 text-start bg-rose-900/50">سحب الطوارئ</th>
                                 <th id="th-a-efbal" class="py-3 px-3 text-start bg-forest-800">رصيد الطوارئ</th>
+                                <th id="th-a-debtopen" class="py-3 px-3 text-start">افتتاحي الدين</th>
                                 <th id="th-a-debtpay" class="py-3 px-3 text-start">سداد الديون</th>
                                 <th id="th-a-debtbal" class="py-3 px-3 text-start bg-amber-900/40">المتبقي من الدين</th>
+                                <th id="th-a-ltsopen" class="py-3 px-3 text-start">افتتاحي الادخار</th>
                                 <th id="th-a-ltsadd" class="py-3 px-3 text-start">إضافة الادخار</th>
+                                <th id="th-a-ltsout" class="annual-withdrawal-col hidden py-3 px-3 text-start bg-rose-900/50">سحب الادخار</th>
                                 <th id="th-a-ltsbal" class="py-3 px-3 text-start bg-indigo-950/60">الادخار طويل الأجل</th>
                             </tr>
                         </thead>
@@ -703,7 +1465,7 @@ window.addEventListener('load', function () {
                         <div class="space-y-3">
                             <div>
                                 <label id="ui-set-curr-lbl" class="block text-xs font-bold text-slate-600 mb-1">العملة</label>
-                                <select id="set-currency" onchange="handleCurrencySelectChange(this.value)" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-bold bg-white">
+                                <select id="set-currency" onchange="handleCurrencySelectChange(this.value)" aria-label="Currency" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-bold bg-white">
                                     <option value="DJF">DJF - Franc Djibouti</option>
                                     <option value="USD">USD - US Dollar ($)</option>
                                     <option value="EUR">EUR - Euro (€)</option>
@@ -842,7 +1604,7 @@ window.addEventListener('load', function () {
             <form id="quick-action-form" onsubmit="submitQuickAction(event)" class="space-y-3.5">
                 <div>
                     <label id="qa-lbl-date" class="block text-xs font-bold text-slate-600 mb-1">التاريخ</label>
-                    <input type="date" id="qa-date" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm font-semibold">
+                    <input type="text" id="qa-date" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm font-semibold">
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-slate-600 mb-1"><span id="qa-lbl-amount">المبلغ</span> (<span class="currency-label">DJF</span>)</label>
@@ -890,13 +1652,85 @@ window.addEventListener('load', function () {
 
     <!-- Footer -->
     <footer class="bg-white border-t border-slate-200 py-4 mt-8 text-center text-xs text-slate-500 no-print">
-        <p id="ui-footer-text">تطبيق من الراتب إلى الادخار — تُحفظ جميع بياناتك بأمان وخصوصية تامة على جهازك المحلي</p>
+        <p id="ui-footer-text">KANZ</p>
     </footer>
 
     <!-- ========================================================= -->
     <!-- APPLICATION LOGIC & MULTILINGUAL DICTIONARY               -->
     <!-- ========================================================= -->
     <script>
+        // Safe element lookup: returns a detached dummy node when an id is absent, so a missing element can never abort language switching
+        const __dummyEl = document.createElement('span');
+        function __safeEl(id){ return document.getElementById(id) || __dummyEl; }
+
+        // British date format DD/MM/YYYY (Gregorian calendar, Latin digits) for everything shown to the user.
+        // Internally dates stay ISO (YYYY-MM-DD) so sorting and filtering keep working.
+        function fmtDate(iso) {
+            const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso || ''));
+            return m ? `${m[3]}/${m[2]}/${m[1]}` : String(iso || '');
+        }
+        function parseBritishDate(txt) {
+            const m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(String(txt || '').trim());
+            if (!m) return '';
+            const d = Number(m[1]), mo = Number(m[2]), y = Number(m[3]);
+            const dt = new Date(Date.UTC(y, mo - 1, d));
+            if (y < 1900 || y > 2100 || dt.getUTCFullYear() !== y || dt.getUTCMonth() !== mo - 1 || dt.getUTCDate() !== d) return '';
+            return `${y}-${String(mo).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        }
+        function getDateField(id) { const el = document.getElementById(id); return el ? parseBritishDate(el.value) : ''; }
+        function setDateField(id, iso) { const el = document.getElementById(id); if (el) el.value = fmtDate(iso); }
+        function todayISO() {
+            const n = new Date();
+            return `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, '0')}-${String(n.getDate()).padStart(2, '0')}`;
+        }
+        // All date fields are manual British-format text fields. No calendar controls are created.
+        function normalizeLatinDigits(value) {
+            return String(value == null ? '' : value)
+                .replace(/[٠-٩]/g, ch => String(ch.charCodeAt(0) - 0x0660))
+                .replace(/[۰-۹]/g, ch => String(ch.charCodeAt(0) - 0x06F0));
+        }
+        function initBritishDateInput(id) {
+            const el = document.getElementById(id);
+            if (!el || el.dataset.british) return;
+            el.dataset.british = '1';
+            el.dataset.kanzDate = '1';
+            el.setAttribute('inputmode', 'numeric');
+            el.setAttribute('autocomplete', 'off');
+            el.setAttribute('maxlength', '10');
+            el.setAttribute('placeholder', 'DD/MM/YYYY');
+            el.setAttribute('dir', 'ltr');
+            el.style.direction = 'ltr'; el.style.textAlign = 'left';
+            el.addEventListener('input', () => {
+                const d = normalizeLatinDigits(el.value).replace(/\D/g, '').slice(0, 8);
+                let out = d;
+                if (d.length > 4) out = d.slice(0, 2) + '/' + d.slice(2, 4) + '/' + d.slice(4);
+                else if (d.length > 2) out = d.slice(0, 2) + '/' + d.slice(2);
+                el.value = out;
+            });
+            el.addEventListener('blur', () => {
+                if (!el.value.trim()) return;
+                const iso = parseBritishDate(normalizeLatinDigits(el.value));
+                el.setCustomValidity(iso ? '' : 'Enter a valid date as DD/MM/YYYY');
+            });
+        }
+        // Convert Arabic-Indic and Eastern Arabic-Indic numerals to Latin digits in every input,
+        // including numeric fields and fields created later by the application.
+        document.addEventListener('input', event => {
+            const el = event.target;
+            if (!el || !/^(INPUT|TEXTAREA)$/.test(el.tagName)) return;
+            const normalized = normalizeLatinDigits(el.value);
+            if (normalized !== el.value) {
+                const start = el.selectionStart, end = el.selectionEnd;
+                el.value = normalized;
+                try { el.setSelectionRange(start, end); } catch (_) {}
+            }
+        }, true);
+
+        // Escape user-provided text before inserting it into HTML
+        function escapeHtml(v){
+            return String(v == null ? '' : v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+        }
+
         // --- 1. MULTILINGUAL TRANSLATIONS (AR, FR, EN) ---
         const I18N = {
             ar: {
@@ -966,10 +1800,10 @@ window.addEventListener('load', function () {
                 stmtOutflowLbl: 'إجمالي المصروفات التشغيلية',
                 stmtAllocLbl: 'الموجّه للصناديق وسداد الديون',
                 stmtNetLbl: 'صافي الرصيد / الفائض غير الموزع',
-                stmtCatTitle: 'التحليل التفصيلي حسب الفئات (المخطط مقابل الفعلي)',
+                stmtCatTitle: 'التحليل التفصيلي حسب الفئات (المبالغ الفعلية)',
                 thPlan: 'المخطط', thAct: 'الفعلي', thDiff: 'الفرق',
                 stmtLedgerTitle: 'كشف الحركات التفصيلي المتسلسل',
-                thCred: 'دائن (+)', thDeb: 'مدين (-)', thBal: 'الرصيد التراكمي',
+                thCred: 'دائن', thDeb: 'مدين', thBal: 'الرصيد التراكمي',
                 autoEfDesc: 'تحويل تلقائي من الفائض إلى صندوق الطوارئ',
                 autoLtsDesc: 'تحويل تلقائي للفائض المتبقي إلى الادخار طويل الأجل',
                 autoTypeLabel: 'توزيع تلقائي',
@@ -978,6 +1812,7 @@ window.addEventListener('load', function () {
                 annTitle: 'جدول المتابعة السنوية التراكمي لعام',
                 annSub: 'يعرض تطور صندوق الطوارئ، تناقص الديون، ونمو الادخار طويل الأجل شهراً بشهر',
                 annNote: 'تتراكم الأرصدة تلقائياً عبر الأشهر',
+                thEfOut: 'سحب الطوارئ', thLtsOut: 'سحب الادخار', withdrawalShow: 'إظهار تفاصيل السحب', withdrawalHide: 'إخفاء تفاصيل السحب',
                 thMonth: 'الشهر', thInc: 'الدخل', thNeeds: 'الاحتياجات', thWants: 'الرغبات',
                 thEfAdd: 'إضافة الطوارئ', thEfBal: 'رصيد الطوارئ', thDebtPay: 'سداد الديون', thDebtBal: 'المتبقي من الدين',
                 thLtsAdd: 'إضافة الادخار', thLtsBal: 'الادخار طويل الأجل', thTotalRow: 'الإجمالي / الرصيد النهائي',
@@ -1005,19 +1840,22 @@ window.addEventListener('load', function () {
                     ef_deposit: 'إيداع في صندوق الطوارئ',
                     ef_withdraw: 'سحب طارئ من صندوق الطوارئ',
                     debt_pay: 'سداد قسط دين',
-                    lts_save: 'إضافة للادخار طويل الأجل'
+                    lts_save: 'إضافة للادخار طويل الأجل',
+                    lts_withdraw: 'سحب من الادخار طويل الأجل'
                 },
                 qaDefaultReason: {
                     ef_deposit: 'إيداع إضافي في صندوق الطوارئ',
                     ef_withdraw: 'سحب طارئ',
                     debt_pay: 'سداد قسط من الدين',
-                    lts_save: 'ادخار طويل الأجل'
+                    lts_save: 'ادخار طويل الأجل',
+                    lts_withdraw: 'سحب من الادخار طويل الأجل'
                 },
                 qaReasonPlaceholder: {
                     ef_deposit: 'مثال: تعزيز صندوق الطوارئ',
                     ef_withdraw: 'اذكر سبب السحب الطارئ (مثال: علاج طبي عاجل)',
                     debt_pay: 'مثال: قسط شهري للبنك أو جهة التمويل',
-                    lts_save: 'مثال: ادخار لمشروع أو هدف بعيد'
+                    lts_save: 'مثال: ادخار لمشروع أو هدف بعيد',
+                    lts_withdraw: 'اذكر سبب السحب (مثال: تمويل مشروع)'
                 },
                 qaLblDate: 'التاريخ',
                 qaLblAmount: 'المبلغ',
@@ -1040,10 +1878,11 @@ window.addEventListener('load', function () {
                     INCOME: 'دخل',
                     NEEDS: 'احتياجات',
                     WANTS: 'رغبات',
-                    EF_IN: 'صندوق الطوارئ',
+                    EF_IN: 'إيداع طوارئ',
                     EF_OUT: 'سحب طوارئ',
                     DEBT: 'سداد الديون',
-                    LTS: 'ادخار طويل الأجل'
+                    LTS: 'ادخار طويل الأجل',
+                    LTS_OUT: 'سحب من الادخار'
                 },
                 cats: {
                     income: 'دخل (راتب / أرباح / مكافأة)',
@@ -1061,6 +1900,7 @@ window.addEventListener('load', function () {
                     emergency_in: 'صندوق الطوارئ (إيداع)',
                     debt_pay: 'سداد الديون',
                     long_term: 'ادخار طويل الأجل / استثمار',
+                    long_term_out: 'سحب من الادخار طويل الأجل',
                     emergency_out: 'سحب من صندوق الطوارئ (طارئ)'
                 },
                 toasts: {
@@ -1078,7 +1918,7 @@ window.addEventListener('load', function () {
             },
             fr: {
                 dir: 'ltr',
-appTitle: 'Votre argent aujourd’hui façonne votre avenir de demain',                appSubtitle: 'Gestion budgétaire intelligente et fonds d’urgence',
+appTitle: 'Du salaire à l’épargne',                appSubtitle: 'Gestion budgétaire intelligente et fonds d’urgence',
                 months: ['Janvier (01)', 'Février (02)', 'Mars (03)', 'Avril (04)', 'Mai (05)', 'Juin (06)', 'Juillet (07)', 'Août (08)', 'Septembre (09)', 'Octobre (10)', 'Novembre (11)', 'Décembre (12)'],
                 monthsShort: ['Jan', 'Fév', 'Mar', 'Avr', 'Mai', 'Juin', 'Juil', 'Août', 'Sep', 'Oct', 'Nov', 'Déc'],
                 nav: { dashboard: 'Vue d’ensemble', journal: 'Opérations', statement: 'Relevé de compte', annual: 'Suivi annuel', settings: 'Paramètres' },
@@ -1103,14 +1943,14 @@ appTitle: 'Votre argent aujourd’hui façonne votre avenir de demain',         
                 kpiNeedsLbl: 'Besoins :',
                 kpiWantsLbl: 'Envies :',
                 kpiSurplusLbl: 'Surplus disponible à répartir ce mois',
-                kpiSurplusSub: 'Alloué au fonds d’urgence puis à l’épargne long terme',
+                kpiSurplusSub: 'Réparti automatiquement entre le fonds d’urgence puis l’épargne à long terme',
                 efStatusBuilt: 'Atteint 100% ✓',
                 efStatusBuilding: 'En cours',
                 kpiEfTargetLbl: 'Objectif',
                 kpiMonthsUnit: 'mois',
                 debtMonthLbl: 'Payé ce mois :',
                 debtTotalLbl: 'Total remboursé :',
-                ltsMonthLbl: 'Ajout ce mois (manuel + auto) :',
+                ltsMonthLbl: 'Ajouté ce mois-ci (manuel + auto) :',
                 btnBackupQuick: 'Sauvegarde JSON',
                 btnResetQuick: 'Réinitialiser',
                 wfEmpty: 'Aucun revenu enregistré ce mois-ci. Dès que vous saisissez vos revenus et dépenses, le surplus alimente automatiquement le <strong>fonds d’urgence</strong> puis l’<strong>épargne à long terme</strong>.',
@@ -1128,7 +1968,7 @@ appTitle: 'Votre argent aujourd’hui façonne votre avenir de demain',         
                 scopeMonth: 'Mois sélectionné uniquement',
                 scopeAll: 'Tous les mois',
                 filterAllTypes: 'Tous les types',
-                thDate: 'Date', thDesc: 'Description', thCat: 'Catégorie', thType: 'Type', thAmt: 'Montant', thDel: 'Suppr.',
+                thDate: 'Date', thDesc: 'Description', thCat: 'Catégorie', thType: 'Type', thAmt: 'Montant', thDel: 'Supprimer',
                 noTxMsg: 'Aucune opération enregistrée pour ce filtre',
                 stmtBarTitle: 'Synthèse mensuelle et relevé de compte',
                 stmtBarSub: 'Analyse par catégorie et relevé prêt pour impression ou export',
@@ -1142,21 +1982,22 @@ appTitle: 'Votre argent aujourd’hui façonne votre avenir de demain',         
                 stmtOutflowLbl: 'Total des dépenses courantes',
                 stmtAllocLbl: 'Affecté aux fonds et dettes',
                 stmtNetLbl: 'Solde net / Surplus non réparti',
-                stmtCatTitle: 'Analyse détaillée par catégorie (Prévu vs Réel)',
+                stmtCatTitle: 'Analyse détaillée par catégorie (montants réels)',
                 thPlan: 'Prévu', thAct: 'Réel', thDiff: 'Écart',
                 stmtLedgerTitle: 'Relevé chronologique des mouvements',
-                thCred: 'Crédit (+)', thDeb: 'Débit (-)', thBal: 'Solde cumulé',
+                thCred: 'Crédit', thDeb: 'Débit', thBal: 'Solde cumulé',
                 autoEfDesc: 'Virement automatique du surplus vers le fonds d’urgence',
-                autoLtsDesc: 'Virement automatique du surplus vers l’épargne long terme',
+                autoLtsDesc: 'Virement automatique du surplus vers l’épargne à long terme',
                 autoTypeLabel: 'Allocation auto',
                 endOfMonth: 'Fin de mois',
                 noTxMonth: 'Aucun mouvement enregistré pour ce mois',
-                annTitle: 'Tableau de suivi annuel cumulé - Année',
+                annTitle: 'Suivi annuel cumulé pour l’année',
                 annSub: 'Évolution du fonds d’urgence, baisse des dettes et croissance de l’épargne mois par mois',
                 annNote: 'Les soldes se cumulent automatiquement',
+                thEfOut: 'Retrait urgence', thLtsOut: 'Retrait épargne', withdrawalShow: 'Afficher les retraits', withdrawalHide: 'Masquer les retraits',
                 thMonth: 'Mois', thInc: 'Revenus', thNeeds: 'Besoins', thWants: 'Envies',
-                thEfAdd: 'Ajout Urgence', thEfBal: 'Solde Urgence', thDebtPay: 'Remb. Dettes', thDebtBal: 'Dette Restante',
-                thLtsAdd: 'Ajout Épargne', thLtsBal: 'Épargne Long Terme', thTotalRow: 'Total / Solde final',
+                thEfAdd: 'Ajout urgence', thEfBal: 'Solde urgence', thDebtPay: 'Dettes payées', thDebtBal: 'Dette restante',
+                thLtsAdd: 'Ajout épargne', thLtsBal: 'Épargne à long terme', thTotalRow: 'Total / Solde final',
                 setCalcTitle: 'Paramètres généraux et besoins essentiels',
                 setCurrLbl: 'Devise',
                 setSalLbl: 'Revenu mensuel attendu (Salaire net)',
@@ -1181,19 +2022,22 @@ appTitle: 'Votre argent aujourd’hui façonne votre avenir de demain',         
                     ef_deposit: 'Dépôt sur le fonds d’urgence',
                     ef_withdraw: 'Retrait d’urgence du fonds',
                     debt_pay: 'Payer une échéance de dette',
-                    lts_save: 'Ajouter à l’épargne à long terme'
+                    lts_save: 'Ajouter à l’épargne à long terme',
+                    lts_withdraw: 'Retrait de l’épargne à long terme'
                 },
                 qaDefaultReason: {
                     ef_deposit: 'Dépôt sur le fonds d’urgence',
                     ef_withdraw: 'Retrait d’urgence',
                     debt_pay: 'Paiement d’échéance de dette',
-                    lts_save: 'Épargne à long terme'
+                    lts_save: 'Épargne à long terme',
+                    lts_withdraw: 'Retrait de l’épargne à long terme'
                 },
                 qaReasonPlaceholder: {
                     ef_deposit: 'Ex : Renforcement du fonds d’urgence',
                     ef_withdraw: 'Précisez le motif (ex : urgence médicale)',
                     debt_pay: 'Ex : Échéance mensuelle banque / crédit',
-                    lts_save: 'Ex : Projet ou objectif à long terme'
+                    lts_save: 'Ex : Projet ou objectif à long terme',
+                    lts_withdraw: 'Précisez le motif du retrait (ex : financement d’un projet)'
                 },
                 qaLblDate: 'Date',
                 qaLblAmount: 'Montant',
@@ -1210,16 +2054,17 @@ appTitle: 'Votre argent aujourd’hui façonne votre avenir de demain',         
                     income: 'Revenus',
                     needs: 'Besoins essentiels',
                     wants: 'Envies et loisirs',
-                    funds: 'Fonds, Épargne & Dettes (20%)'
+                    funds: 'Fonds, épargne et remboursement des dettes'
                 },
                 types: {
                     INCOME: 'Revenu',
                     NEEDS: 'Besoins',
                     WANTS: 'Envies',
                     EF_IN: 'Fonds d’urgence',
-                    EF_OUT: 'Retrait urgence',
-                    DEBT: 'Remb. dette',
-                    LTS: 'Épargne long terme'
+                    EF_OUT: 'Retrait d’urgence',
+                    DEBT: 'Remboursement de dette',
+                    LTS: 'Épargne à long terme',
+                    LTS_OUT: 'Retrait d’épargne'
                 },
                 cats: {
                     income: 'Revenu (Salaire / Prime / Activité)',
@@ -1237,6 +2082,7 @@ appTitle: 'Votre argent aujourd’hui façonne votre avenir de demain',         
                     emergency_in: 'Fonds d’urgence (Dépôt)',
                     debt_pay: 'Remboursement de dette',
                     long_term: 'Épargne à long terme / Investissement',
+                    long_term_out: 'Retrait de l’épargne à long terme',
                     emergency_out: 'Retrait du fonds d’urgence'
                 },
                 toasts: {
@@ -1305,10 +2151,10 @@ appTitle: 'Votre argent aujourd’hui façonne votre avenir de demain',         
                 scopeMonth: 'Selected Month Only',
                 scopeAll: 'All Months',
                 filterAllTypes: 'All Types',
-                thDate: 'Date', thDesc: 'Description', thCat: 'Category', thType: 'Type', thAmt: 'Amount', thDel: 'Del',
+                thDate: 'Date', thDesc: 'Description', thCat: 'Category', thType: 'Type', thAmt: 'Amount', thDel: 'Delete',
                 noTxMsg: 'No transactions match the current filter',
                 stmtBarTitle: 'Monthly Summary & Account Statement',
-                stmtBarSub: 'Category variance & chronological ledger ready for print or export',
+                stmtBarSub: 'Category breakdown & chronological ledger ready for print or export',
                 btnCsv: 'Export CSV (Excel)',
                 btnPrint: 'Print / Save PDF',
                 stmtBadge: 'Personal Financial Statement',
@@ -1319,10 +2165,10 @@ appTitle: 'Votre argent aujourd’hui façonne votre avenir de demain',         
                 stmtOutflowLbl: 'Total Operating Expenses',
                 stmtAllocLbl: 'Allocated to Funds & Debt',
                 stmtNetLbl: 'Net Balance / Unallocated Surplus',
-                stmtCatTitle: 'Detailed Category Breakdown (Planned vs Actual)',
+                stmtCatTitle: 'Detailed Category Breakdown (Actual Amounts)',
                 thPlan: 'Planned', thAct: 'Actual', thDiff: 'Variance',
                 stmtLedgerTitle: 'Chronological Account Ledger',
-                thCred: 'Credit (+)', thDeb: 'Debit (-)', thBal: 'Running Balance',
+                thCred: 'Credit', thDeb: 'Debit', thBal: 'Running Balance',
                 autoEfDesc: 'Auto-transfer from monthly surplus to Emergency Fund',
                 autoLtsDesc: 'Auto-transfer of remaining surplus to Long-Term Savings',
                 autoTypeLabel: 'Auto Allocation',
@@ -1331,6 +2177,7 @@ appTitle: 'Votre argent aujourd’hui façonne votre avenir de demain',         
                 annTitle: 'Cumulative Annual Tracking Table - Year',
                 annSub: 'Tracks Emergency Fund growth, Debt reduction, and Long-Term Savings month by month',
                 annNote: 'Balances carry forward automatically across months',
+                thEfOut: 'Emergency withdrawals', thLtsOut: 'Savings withdrawals', withdrawalShow: 'Show withdrawal details', withdrawalHide: 'Hide withdrawal details',
                 thMonth: 'Month', thInc: 'Income', thNeeds: 'Needs', thWants: 'Wants',
                 thEfAdd: 'EF Added', thEfBal: 'EF Balance', thDebtPay: 'Debt Paid', thDebtBal: 'Remaining Debt',
                 thLtsAdd: 'Savings Added', thLtsBal: 'Long-Term Savings', thTotalRow: 'Total / Ending Balance',
@@ -1358,19 +2205,22 @@ appTitle: 'Votre argent aujourd’hui façonne votre avenir de demain',         
                     ef_deposit: 'Deposit to Emergency Fund',
                     ef_withdraw: 'Emergency Fund Withdrawal',
                     debt_pay: 'Pay Debt Installment',
-                    lts_save: 'Add to Long-Term Savings'
+                    lts_save: 'Add to Long-Term Savings',
+                    lts_withdraw: 'Withdraw from Long-Term Savings'
                 },
                 qaDefaultReason: {
                     ef_deposit: 'Deposit to Emergency Fund',
                     ef_withdraw: 'Emergency withdrawal',
                     debt_pay: 'Debt installment payment',
-                    lts_save: 'Long-term savings contribution'
+                    lts_save: 'Long-term savings contribution',
+                    lts_withdraw: 'Long-term savings withdrawal'
                 },
                 qaReasonPlaceholder: {
                     ef_deposit: 'e.g., Boosting emergency reserve',
                     ef_withdraw: 'Enter withdrawal reason (e.g., urgent medical bill)',
                     debt_pay: 'e.g., Monthly loan or creditor installment',
-                    lts_save: 'e.g., Long-term goal or investment'
+                    lts_save: 'e.g., Long-term goal or investment',
+                    lts_withdraw: 'Enter the withdrawal reason (e.g., funding a project)'
                 },
                 qaLblDate: 'Date',
                 qaLblAmount: 'Amount',
@@ -1394,9 +2244,10 @@ appTitle: 'Votre argent aujourd’hui façonne votre avenir de demain',         
                     NEEDS: 'Needs',
                     WANTS: 'Wants',
                     EF_IN: 'Emergency Fund',
-                    EF_OUT: 'EF Withdrawal',
-                    DEBT: 'Debt Payoff',
-                    LTS: 'Long-Term Savings'
+                    EF_OUT: 'Emergency Withdrawal',
+                    DEBT: 'Debt Repayment',
+                    LTS: 'Long-Term Savings',
+                    LTS_OUT: 'Savings Withdrawal'
                 },
                 cats: {
                     income: 'Income (Salary / Bonus / Business)',
@@ -1414,6 +2265,7 @@ appTitle: 'Votre argent aujourd’hui façonne votre avenir de demain',         
                     emergency_in: 'Emergency Fund (Deposit)',
                     debt_pay: 'Debt Repayment',
                     long_term: 'Long-Term Savings / Investment',
+                    long_term_out: 'Long-Term Savings Withdrawal',
                     emergency_out: 'Emergency Fund Withdrawal'
                 },
                 toasts: {
@@ -1448,6 +2300,7 @@ appTitle: 'Votre argent aujourd’hui façonne votre avenir de demain',         
             { id: 'emergency_in', typeKey: 'EF_IN', group: 'funds', pct: 8 },
             { id: 'debt_pay', typeKey: 'DEBT', group: 'funds', pct: 7 },
             { id: 'long_term', typeKey: 'LTS', group: 'funds', pct: 5 },
+            { id: 'long_term_out', typeKey: 'LTS_OUT', group: 'funds', pct: 0, isSpecial: true },
             { id: 'emergency_out', typeKey: 'EF_OUT', group: 'funds', pct: 0, isSpecial: true }
         ];
 
@@ -1502,7 +2355,7 @@ appTitle: 'Votre argent aujourd’hui façonne votre avenir de demain',         
                             return found ? { ...def, pct: Number(found.pct) || 0 } : { ...def };
                         });
                     }
-                    state.transactions = Array.isArray(parsed.transactions) ? parsed.transactions : [];
+                    state.transactions = sanitizeTransactions(parsed.transactions);
                 } else {
                     saveState();
                 }
@@ -1547,8 +2400,38 @@ appTitle: 'Votre argent aujourd’hui façonne votre avenir de demain',         
             if (setCurr) setCurr.value = curr;
         }
 
-        function applyTranslations() {
+        function __applyTranslationsCore() {
             const tr = t();
+            const lang = state.settings.lang || 'ar';
+            const uiText = {
+              ar: {
+                'qa-lbl-date':'التاريخ','qa-lbl-amount':'المبلغ','qa-lbl-reason':'السبب / البيان','qa-btn-cancel':'إلغاء','qa-btn-submit-txt':'تأكيد',
+                'ui-fund1-title':'صندوق الطوارئ','ui-kpi-months-unit':'أشهر','ui-ef-month-add-lbl':'إضافة الشهر:','ui-ef-month-out-lbl':'سحب الشهر:',
+                'ui-fund2-title':'الديون المتبقية','ui-debt-month-lbl':'قسط الشهر:','ui-debt-total-lbl':'إجمالي المسدد:','ui-debt-opening-hint':'الرصيد الافتتاحي للدين مستقل بالكامل',
+                'ui-fund3-title':'الادخار طويل الأجل','ui-lts-badge':'تراكمي','ui-lts-month-lbl':'إضافة هذا الشهر (يدوي + تلقائي):',
+                'ui-ann-title':'جدول المتابعة السنوية التراكمي لعام','ui-ann-sub':'يعرض تطور صندوق الطوارئ، تناقص الديون، ونمو الادخار طويل الأجل شهراً بشهر','ui-ann-note':'تتراكم الأرصدة تلقائياً عبر الأشهر',
+                'th-a-month':'الشهر','th-a-inc':'الدخل','th-a-needs':'الاحتياجات','th-a-wants':'الرغبات','th-a-efadd':'إضافة الطوارئ','th-a-efbal':'رصيد الطوارئ','th-a-debtpay':'سداد الديون','th-a-debtbal':'المتبقي من الدين','th-a-ltsadd':'إضافة الادخار','th-a-ltsbal':'الادخار طويل الأجل'
+              },
+              en: {
+                'qa-lbl-date':'Date','qa-lbl-amount':'Amount','qa-lbl-reason':'Reason / Description','qa-btn-cancel':'Cancel','qa-btn-submit-txt':'Confirm',
+                'ui-fund1-title':'Emergency Fund','ui-kpi-months-unit':'months','ui-ef-month-add-lbl':'Added this month:','ui-ef-month-out-lbl':'Withdrawn this month:',
+                'ui-fund2-title':'Remaining Debt','ui-debt-month-lbl':'Paid this month:','ui-debt-total-lbl':'Total repaid:','ui-debt-opening-hint':'Opening debt balance is tracked independently',
+                'ui-fund3-title':'Long-term Savings','ui-lts-badge':'Cumulative','ui-lts-month-lbl':'Added this month (manual + automatic):',
+                'ui-ann-title':'Cumulative Annual Tracking for','ui-ann-sub':'Tracks emergency fund growth, debt reduction, and long-term savings month by month','ui-ann-note':'Balances accumulate automatically across months',
+                'th-a-month':'Month','th-a-inc':'Income','th-a-needs':'Needs','th-a-wants':'Wants','th-a-efadd':'Emergency Added','th-a-efbal':'Emergency Balance','th-a-debtpay':'Debt Paid','th-a-debtbal':'Debt Remaining','th-a-ltsadd':'Savings Added','th-a-ltsbal':'Long-term Savings'
+              },
+              fr: {
+                'qa-lbl-date':'Date','qa-lbl-amount':'Montant','qa-lbl-reason':'Motif / Description','qa-btn-cancel':'Annuler','qa-btn-submit-txt':'Confirmer',
+                'ui-fund1-title':'Fonds d’urgence','ui-kpi-months-unit':'mois','ui-ef-month-add-lbl':'Ajout du mois :','ui-ef-month-out-lbl':'Retrait du mois :',
+                'ui-fund2-title':'Dettes restantes','ui-debt-month-lbl':'Payé ce mois :','ui-debt-total-lbl':'Total remboursé :','ui-debt-opening-hint':'Le solde initial de la dette est suivi séparément',
+                'ui-fund3-title':'Épargne à long terme','ui-lts-badge':'Cumulé','ui-lts-month-lbl':'Ajout de ce mois (manuel + automatique) :',
+                'ui-ann-title':'Suivi annuel cumulé pour l’année','ui-ann-sub':'Suit l’évolution du fonds d’urgence, la réduction des dettes et l’épargne à long terme mois par mois','ui-ann-note':'Les soldes se cumulent automatiquement au fil des mois',
+                'th-a-month':'Mois','th-a-inc':'Revenus','th-a-needs':'Besoins','th-a-wants':'Envies','th-a-efadd':'Ajout urgence','th-a-efbal':'Solde urgence','th-a-debtpay':'Dettes payées','th-a-debtbal':'Dette restante','th-a-ltsadd':'Ajout épargne','th-a-ltsbal':'Épargne à long terme'
+              }
+            };
+            const setUiText = (id, value) => { const el=document.getElementById(id); if(el) el.textContent=value; };
+            const labels = uiText[lang] || uiText.ar;
+            Object.entries(labels).forEach(([id,value]) => setUiText(id,value));
             const htmlEl = document.documentElement;
             htmlEl.setAttribute('lang', state.settings.lang);
             htmlEl.setAttribute('dir', tr.dir);
@@ -1556,12 +2439,95 @@ appTitle: 'Votre argent aujourd’hui façonne votre avenir de demain',         
             document.getElementById('global-lang').value = state.settings.lang;
             document.title = `${tr.appTitle} | Du salaire à l’épargne`;
 
+            // KANZ wallet-style dashboard shortcuts (labels follow the selected language)
+            const kanzLabels = {
+                ar: { hero: 'أموالك منظمة، وقراراتك أوضح', subtitle: 'تابع صناديقك وعملياتك المالية من مكان واحد', services: 'الخدمات السريعة', note: 'عمليات الميزانية', deposit: 'إيداع الطوارئ', withdraw: 'سحب من الطوارئ', debt: 'سداد الديون', saving: 'إضافة للادخار', history: 'سجل العمليات' },
+                fr: { hero: 'Votre argent, mieux organisé', subtitle: 'Suivez vos fonds et vos opérations au même endroit', services: 'Services rapides', note: 'Opérations budgétaires', deposit: 'Dépôt urgence', withdraw: 'Retrait urgence', debt: 'Rembourser une dette', saving: 'Ajouter à l’épargne', history: 'Historique' },
+                en: { hero: 'Your money, clearly organized', subtitle: 'Track your funds and transactions in one place', services: 'Quick services', note: 'Budget actions', deposit: 'Emergency deposit', withdraw: 'Emergency withdrawal', debt: 'Debt payment', saving: 'Add to savings', history: 'Transactions' }
+            };
+            const kl = kanzLabels[state.settings.lang] || kanzLabels.ar;
+            const setKanzText = (id, value) => { const el = document.getElementById(id); if (el) el.textContent = value; };
+            setKanzText('kanz-hero-title', kl.hero);
+            setKanzText('kanz-hero-subtitle', kl.subtitle);
+            setKanzText('kanz-services-title', kl.services);
+            setKanzText('kanz-services-note', kl.note);
+            setKanzText('kanz-shortcut-deposit', kl.deposit);
+            setKanzText('kanz-shortcut-withdraw', kl.withdraw);
+            setKanzText('kanz-shortcut-debt', kl.debt);
+            setKanzText('kanz-shortcut-saving', kl.saving);
+            setKanzText('kanz-shortcut-history', kl.history);
+
+            const brandSlogans = {
+                ar: 'أموالك اليوم، مستقبلك غداً',
+                fr: 'Votre argent aujourd’hui, votre avenir demain',
+                en: 'Your money today, your future tomorrow'
+            };
+            setKanzText('kanz-masthead-ar', brandSlogans[state.settings.lang] || brandSlogans.ar);
+
+            const homeText = {
+                ar: {
+                    title:'مرحباً بك في KANZ', subtitle:'اختر بطاقة لعرض التفاصيل',
+                    operations:'العمليات', operationsDesc:'إضافة ومراجعة العمليات المالية',
+                    emergency:'صندوق الطوارئ', emergencyDesc:'الرصيد والهدف والإيداع والسحب',
+                    debt:'صندوق الديون', debtDesc:'الرصيد المتبقي وسداد الأقساط',
+                    saving:'الادخار طويل الأجل', savingDesc:'الرصيد والإضافات',
+                    deposit:'إيداع للطوارئ', depositDesc:'تسجيل إيداع يدوي',
+                    debtpay:'سداد الديون', debtpayDesc:'تسجيل دفعة',
+                    history:'كشف العمليات', historyDesc:'مراجعة السجل والتفاصيل',
+                    statement:'كشف الحساب', statementDesc:'الملخص والتقارير الشهرية',
+                    annual:'المتابعة السنوية', annualDesc:'تطور الصناديق خلال العام',
+                    settings:'الإعدادات', settingsDesc:'اللغة والعملة والبيانات'
+                },
+                fr: {
+                    title:'Bienvenue sur KANZ', subtitle:'Choisissez une carte pour voir les détails',
+                    operations:'Opérations', operationsDesc:'Ajouter et consulter les opérations financières',
+                    emergency:'Fonds d’urgence', emergencyDesc:'Solde, objectif, dépôts et retraits',
+                    debt:'Fonds des dettes', debtDesc:'Solde restant et remboursements',
+                    saving:'Épargne à long terme', savingDesc:'Solde et versements',
+                    deposit:'Dépôt d’urgence', depositDesc:'Enregistrer un dépôt manuel',
+                    debtpay:'Remboursement des dettes', debtpayDesc:'Enregistrer un paiement',
+                    history:'Historique des opérations', historyDesc:'Consulter le registre et les détails',
+                    statement:'Relevé de compte', statementDesc:'Résumé et rapports mensuels',
+                    annual:'Suivi annuel', annualDesc:'Évolution des fonds durant l’année',
+                    settings:'Paramètres', settingsDesc:'Langue, devise et données'
+                },
+                en: {
+                    title:'Welcome to KANZ', subtitle:'Choose a card to view details',
+                    operations:'Transactions', operationsDesc:'Add and review financial transactions',
+                    emergency:'Emergency fund', emergencyDesc:'Balance, target, deposits and withdrawals',
+                    debt:'Debt fund', debtDesc:'Remaining balance and repayments',
+                    saving:'Long-term savings', savingDesc:'Balance and contributions',
+                    deposit:'Emergency deposit', depositDesc:'Record a manual deposit',
+                    debtpay:'Debt repayment', debtpayDesc:'Record a payment',
+                    history:'Transaction history', historyDesc:'Review records and details',
+                    statement:'Account statement', statementDesc:'Summary and monthly reports',
+                    annual:'Annual tracking', annualDesc:'Fund progress throughout the year',
+                    settings:'Settings', settingsDesc:'Language, currency and data'
+                }
+            };
+            const ht = homeText[state.settings.lang] || homeText.ar;
+            const homeIds = {
+                'kanz-home-title':'title','kanz-home-subtitle':'subtitle',
+                'kanz-card-operations':'operations','kanz-card-operations-desc':'operationsDesc',
+                'kanz-card-emergency':'emergency','kanz-card-emergency-desc':'emergencyDesc',
+                'kanz-card-debt':'debt','kanz-card-debt-desc':'debtDesc',
+                'kanz-card-saving':'saving','kanz-card-saving-desc':'savingDesc',
+                'kanz-card-deposit':'deposit','kanz-card-deposit-desc':'depositDesc',
+                'kanz-card-debtpay':'debtpay','kanz-card-debtpay-desc':'debtpayDesc',
+                'kanz-card-history':'history','kanz-card-history-desc':'historyDesc',
+                'kanz-card-statement':'statement','kanz-card-statement-desc':'statementDesc',
+                'kanz-card-annual':'annual','kanz-card-annual-desc':'annualDesc',
+                'kanz-card-settings':'settings','kanz-card-settings-desc':'settingsDesc'
+            };
+            Object.entries(homeIds).forEach(([id,key]) => setKanzText(id, ht[key]));
+
+
             // Header & Navigation
-            document.getElementById('nav-dashboard').textContent = tr.nav.dashboard;
-            document.getElementById('nav-journal').textContent = tr.nav.journal;
-            document.getElementById('nav-statement').textContent = tr.nav.statement;
-            document.getElementById('nav-annual').textContent = tr.nav.annual;
-            document.getElementById('nav-settings').textContent = tr.nav.settings;
+            __safeEl('nav-dashboard').textContent = tr.nav.dashboard;
+            __safeEl('nav-journal').textContent = tr.nav.journal;
+            __safeEl('nav-statement').textContent = tr.nav.statement;
+            __safeEl('nav-annual').textContent = tr.nav.annual;
+            __safeEl('nav-settings').textContent = tr.nav.settings;
 
             // Populate Months Dropdown preserving selected month
             const monthSel = document.getElementById('global-month');
@@ -1570,58 +2536,58 @@ appTitle: 'Votre argent aujourd’hui façonne votre avenir de demain',         
             monthSel.value = currentMonthVal;
 
             // 3 Independent Fund Cards Labels
-            document.getElementById('ui-fund1-title').textContent = tr.fund1Title;
-            document.getElementById('ui-btn-ef-deposit').textContent = tr.efBtnDeposit;
-            document.getElementById('ui-btn-ef-withdraw').textContent = tr.efBtnWithdraw;
-            document.getElementById('ui-ef-month-add-lbl').textContent = tr.efMonthAddLbl;
-            document.getElementById('ui-ef-month-out-lbl').textContent = tr.efMonthOutLbl;
-            document.getElementById('ui-kpi-ef-target-lbl').textContent = tr.kpiEfTargetLbl;
-            document.getElementById('ui-kpi-months-unit').textContent = tr.kpiMonthsUnit;
+            __safeEl('ui-fund1-title').textContent = tr.fund1Title;
+            __safeEl('ui-btn-ef-deposit').textContent = tr.efBtnDeposit;
+            __safeEl('ui-btn-ef-withdraw').textContent = tr.efBtnWithdraw;
+            __safeEl('ui-ef-month-add-lbl').textContent = tr.efMonthAddLbl;
+            __safeEl('ui-ef-month-out-lbl').textContent = tr.efMonthOutLbl;
+            __safeEl('ui-kpi-ef-target-lbl').textContent = tr.kpiEfTargetLbl;
+            __safeEl('ui-kpi-months-unit').textContent = tr.kpiMonthsUnit;
 
-            document.getElementById('ui-fund2-title').textContent = tr.fund2Title;
-            document.getElementById('ui-debt-month-lbl').textContent = tr.debtMonthLbl;
-            document.getElementById('ui-debt-total-lbl').textContent = tr.debtTotalLbl;
-            document.getElementById('ui-debt-opening-hint').textContent = tr.debtOpeningHint;
-            document.getElementById('ui-btn-debt-pay').textContent = tr.debtBtnPay;
+            __safeEl('ui-fund2-title').textContent = tr.fund2Title;
+            __safeEl('ui-debt-month-lbl').textContent = tr.debtMonthLbl;
+            __safeEl('ui-debt-total-lbl').textContent = tr.debtTotalLbl;
+            __safeEl('ui-debt-opening-hint').textContent = tr.debtOpeningHint;
+            __safeEl('ui-btn-debt-pay').textContent = tr.debtBtnPay;
 
-            document.getElementById('ui-fund3-title').textContent = tr.fund3Title;
-            document.getElementById('ui-lts-badge').textContent = tr.ltsBadge;
-            document.getElementById('ui-lts-month-lbl').textContent = tr.ltsMonthLbl;
-            document.getElementById('ui-lts-auto-lbl').textContent = tr.ltsAutoLbl;
-            document.getElementById('ui-btn-lts-save').textContent = tr.ltsBtnSave;
+            __safeEl('ui-fund3-title').textContent = tr.fund3Title;
+            __safeEl('ui-lts-badge').textContent = tr.ltsBadge;
+            __safeEl('ui-lts-month-lbl').textContent = tr.ltsMonthLbl;
+            __safeEl('ui-lts-auto-lbl').textContent = tr.ltsAutoLbl;
+            __safeEl('ui-btn-lts-save').textContent = tr.ltsBtnSave;
 
             // Dashboard Static Labels
-            document.getElementById('ui-wf-title').textContent = tr.wfTitle;
-            document.getElementById('ui-wf-badge').textContent = tr.wfBadge;
-            document.getElementById('ui-btn-new-tx').textContent = tr.btnNewTx;
-            document.getElementById('ui-kpi-income-lbl').textContent = tr.kpiIncomeLbl;
-            document.getElementById('ui-kpi-planned-lbl').textContent = tr.kpiPlannedLbl;
-            document.getElementById('ui-kpi-exp-lbl').textContent = tr.kpiExpLbl;
-            document.getElementById('ui-kpi-needs-lbl').textContent = tr.kpiNeedsLbl;
-            document.getElementById('ui-kpi-wants-lbl').textContent = tr.kpiWantsLbl;
-            document.getElementById('ui-kpi-surplus-lbl').textContent = tr.kpiSurplusLbl;
-            document.getElementById('ui-kpi-surplus-sub').textContent = tr.kpiSurplusSub;
-            document.getElementById('ui-btn-backup-quick').textContent = tr.btnBackupQuick;
-            document.getElementById('ui-btn-reset-quick').textContent = tr.btnResetQuick;
+            __safeEl('ui-wf-title').textContent = tr.wfTitle;
+            __safeEl('ui-wf-badge').textContent = tr.wfBadge;
+            __safeEl('ui-btn-new-tx').textContent = tr.btnNewTx;
+            __safeEl('ui-kpi-income-lbl').textContent = tr.kpiIncomeLbl;
+            __safeEl('ui-kpi-planned-lbl').textContent = tr.kpiPlannedLbl;
+            __safeEl('ui-kpi-exp-lbl').textContent = tr.kpiExpLbl;
+            __safeEl('ui-kpi-needs-lbl').textContent = tr.kpiNeedsLbl;
+            __safeEl('ui-kpi-wants-lbl').textContent = tr.kpiWantsLbl;
+            __safeEl('ui-kpi-surplus-lbl').textContent = tr.kpiSurplusLbl;
+            __safeEl('ui-kpi-surplus-sub').textContent = tr.kpiSurplusSub;
+            __safeEl('ui-btn-backup-quick').textContent = tr.btnBackupQuick;
+            __safeEl('ui-btn-reset-quick').textContent = tr.btnResetQuick;
 
             // Journal Tab
-            document.getElementById('ui-form-title').textContent = tr.formTitle;
-            document.getElementById('ui-lbl-date').textContent = tr.lblDate;
-            document.getElementById('ui-lbl-cat').textContent = tr.lblCat;
-            document.getElementById('ui-lbl-auto-type').textContent = tr.lblAutoType;
-            document.getElementById('ui-lbl-amount').textContent = tr.lblAmount;
-            document.getElementById('ui-lbl-desc').textContent = tr.lblDesc;
-            document.getElementById('tx-desc').placeholder = tr.descPlaceholder;
-            document.getElementById('ui-btn-save-tx').textContent = tr.btnSaveTx;
-            document.getElementById('ui-log-title').textContent = tr.logTitle;
-            document.getElementById('opt-scope-month').textContent = tr.scopeMonth;
-            document.getElementById('opt-scope-all').textContent = tr.scopeAll;
-            document.getElementById('th-j-date').textContent = tr.thDate;
-            document.getElementById('th-j-desc').textContent = tr.thDesc;
-            document.getElementById('th-j-cat').textContent = tr.thCat;
-            document.getElementById('th-j-type').textContent = tr.thType;
-            document.getElementById('th-j-amt').textContent = tr.thAmt;
-            document.getElementById('th-j-del').textContent = tr.thDel;
+            __safeEl('ui-form-title').textContent = tr.formTitle;
+            __safeEl('ui-lbl-date').textContent = tr.lblDate;
+            __safeEl('ui-lbl-cat').textContent = tr.lblCat;
+            __safeEl('ui-lbl-auto-type').textContent = tr.lblAutoType;
+            __safeEl('ui-lbl-amount').textContent = tr.lblAmount;
+            __safeEl('ui-lbl-desc').textContent = tr.lblDesc;
+            __safeEl('tx-desc').placeholder = tr.descPlaceholder;
+            __safeEl('ui-btn-save-tx').textContent = tr.btnSaveTx;
+            __safeEl('ui-log-title').textContent = tr.logTitle;
+            __safeEl('opt-scope-month').textContent = tr.scopeMonth;
+            __safeEl('opt-scope-all').textContent = tr.scopeAll;
+            __safeEl('th-j-date').textContent = tr.thDate;
+            __safeEl('th-j-desc').textContent = tr.thDesc;
+            __safeEl('th-j-cat').textContent = tr.thCat;
+            __safeEl('th-j-type').textContent = tr.thType;
+            __safeEl('th-j-amt').textContent = tr.thAmt;
+            __safeEl('th-j-del').textContent = tr.thDel;
 
             // Populate Type Filter Dropdown
             const typeFilterSel = document.getElementById('journal-filter-type');
@@ -1633,87 +2599,234 @@ appTitle: 'Votre argent aujourd’hui façonne votre avenir de demain',         
             typeFilterSel.value = prevTypeVal;
 
             // Statement Tab
-            document.getElementById('ui-stmt-bar-title').textContent = tr.stmtBarTitle;
-            document.getElementById('ui-stmt-bar-sub').textContent = tr.stmtBarSub;
-            document.getElementById('ui-btn-csv').textContent = tr.btnCsv;
-            document.getElementById('ui-btn-print').textContent = tr.btnPrint;
-            document.getElementById('ui-stmt-badge').textContent = tr.stmtBadge;
-            document.getElementById('ui-stmt-doc-title').textContent = tr.stmtDocTitle;
-            document.getElementById('ui-stmt-curr-lbl').textContent = tr.stmtCurrLbl;
-            document.getElementById('ui-stmt-gen-lbl').textContent = tr.stmtGenLbl;
-            document.getElementById('ui-stmt-inflow-lbl').textContent = tr.stmtInflowLbl;
-            document.getElementById('ui-stmt-outflow-lbl').textContent = tr.stmtOutflowLbl;
-            document.getElementById('ui-stmt-alloc-lbl').textContent = tr.stmtAllocLbl;
-            document.getElementById('ui-stmt-net-lbl').textContent = tr.stmtNetLbl;
-            document.getElementById('ui-stmt-cat-title').textContent = tr.stmtCatTitle;
-            document.getElementById('th-c-cat').textContent = tr.thCat;
-            document.getElementById('th-c-type').textContent = tr.thType;
-            document.getElementById('th-c-act').textContent = tr.thAct;
-            document.getElementById('ui-stmt-ledger-title').textContent = tr.stmtLedgerTitle;
-            document.getElementById('th-l-date').textContent = tr.thDate;
-            document.getElementById('th-l-desc').textContent = tr.thDesc;
-            document.getElementById('th-l-type').textContent = tr.thType;
-            document.getElementById('th-l-cred').textContent = tr.thCred;
-            document.getElementById('th-l-deb').textContent = tr.thDeb;
-            document.getElementById('th-l-bal').textContent = tr.thBal;
+            const stmtRangeLabels = { ar: ['من تاريخ','إلى تاريخ','عرض الكشف','الشهر الحالي'], fr: ['Du','Au','Afficher le relevé','Mois actuel'], en: ['From date','To date','Show statement','Current month'] }[state.settings.lang || 'ar'];
+            __safeEl('statement-from-label').textContent = stmtRangeLabels[0];
+            __safeEl('statement-to-label').textContent = stmtRangeLabels[1];
+            __safeEl('statement-apply-label').textContent = stmtRangeLabels[2];
+            __safeEl('statement-reset-label').textContent = stmtRangeLabels[3];
+            __safeEl('ui-stmt-bar-title').textContent = tr.stmtBarTitle;
+            __safeEl('ui-stmt-bar-sub').textContent = tr.stmtBarSub;
+            __safeEl('ui-btn-csv').textContent = tr.btnCsv;
+            __safeEl('ui-btn-print').textContent = tr.btnPrint;
+            __safeEl('ui-stmt-badge').textContent = tr.stmtBadge;
+            __safeEl('ui-stmt-doc-title').textContent = tr.stmtDocTitle;
+            __safeEl('ui-stmt-curr-lbl').textContent = tr.stmtCurrLbl;
+            __safeEl('ui-stmt-gen-lbl').textContent = tr.stmtGenLbl;
+            __safeEl('ui-stmt-inflow-lbl').textContent = tr.stmtInflowLbl;
+            __safeEl('ui-stmt-outflow-lbl').textContent = tr.stmtOutflowLbl;
+            __safeEl('ui-stmt-alloc-lbl').textContent = tr.stmtAllocLbl;
+            __safeEl('ui-stmt-net-lbl').textContent = tr.stmtNetLbl;
+            __safeEl('ui-stmt-cat-title').textContent = tr.stmtCatTitle;
+            __safeEl('th-c-cat').textContent = tr.thCat;
+            __safeEl('th-c-type').textContent = tr.thType;
+            __safeEl('th-c-act').textContent = tr.thAct;
+            __safeEl('ui-stmt-ledger-title').textContent = tr.stmtLedgerTitle;
+            __safeEl('th-l-date').textContent = tr.thDate;
+            __safeEl('th-l-desc').textContent = tr.thDesc;
+            __safeEl('th-l-type').textContent = tr.thType;
+            __safeEl('th-l-cred').textContent = tr.thCred;
+            __safeEl('th-l-deb').textContent = tr.thDeb;
+            __safeEl('th-l-bal').textContent = tr.thBal;
 
             // Annual Tab
-            document.getElementById('ui-ann-title').textContent = tr.annTitle;
-            document.getElementById('ui-ann-sub').textContent = tr.annSub;
-            document.getElementById('ui-ann-note').textContent = tr.annNote;
-            document.getElementById('th-a-month').textContent = tr.thMonth;
-            document.getElementById('th-a-inc').textContent = tr.thInc;
-            document.getElementById('th-a-needs').textContent = tr.thNeeds;
-            document.getElementById('th-a-wants').textContent = tr.thWants;
-            document.getElementById('th-a-efadd').textContent = tr.thEfAdd;
-            document.getElementById('th-a-efbal').textContent = tr.thEfBal;
-            document.getElementById('th-a-debtpay').textContent = tr.thDebtPay;
-            document.getElementById('th-a-debtbal').textContent = tr.thDebtBal;
-            document.getElementById('th-a-ltsadd').textContent = tr.thLtsAdd;
-            document.getElementById('th-a-ltsbal').textContent = tr.thLtsBal;
+            __safeEl('ui-ann-title').textContent = tr.annTitle;
+            __safeEl('ui-ann-sub').textContent = tr.annSub;
+            __safeEl('ui-ann-note').textContent = tr.annNote;
+            __safeEl('th-a-month').textContent = tr.thMonth;
+            __safeEl('th-a-inc').textContent = tr.thInc;
+            __safeEl('th-a-needs').textContent = tr.thNeeds;
+            __safeEl('th-a-wants').textContent = tr.thWants;
+            __safeEl('th-a-efadd').textContent = tr.thEfAdd;
+            __safeEl('th-a-efout').textContent = tr.thEfOut;
+            __safeEl('th-a-efbal').textContent = tr.thEfBal;
+            __safeEl('th-a-debtpay').textContent = tr.thDebtPay;
+            __safeEl('th-a-debtbal').textContent = tr.thDebtBal;
+            __safeEl('th-a-ltsadd').textContent = tr.thLtsAdd;
+            __safeEl('th-a-ltsout').textContent = tr.thLtsOut;
+            __safeEl('th-a-ltsbal').textContent = tr.thLtsBal;
+            const withdrawalLabel = document.getElementById('annual-withdrawals-toggle-label');
+            if (withdrawalLabel) withdrawalLabel.textContent = annualWithdrawalColumnsVisible ? tr.withdrawalHide : tr.withdrawalShow;
 
             // Settings Tab
-            document.getElementById('ui-set-calc-title').textContent = tr.setCalcTitle;
-            document.getElementById('ui-set-curr-lbl').textContent = tr.setCurrLbl;
-            document.getElementById('ui-set-sal-lbl').textContent = tr.setSalLbl;
-            document.getElementById('ui-set-essential-lbl').textContent =
+            __safeEl('ui-set-calc-title').textContent = tr.setCalcTitle;
+            __safeEl('ui-set-curr-lbl').textContent = tr.setCurrLbl;
+            __safeEl('ui-set-sal-lbl').textContent = tr.setSalLbl;
+            __safeEl('ui-set-essential-lbl').textContent =
                 state.settings.lang === 'ar' ? 'متوسط الاحتياجات الأساسية الشهري' :
                 (state.settings.lang === 'fr' ? 'Moyenne mensuelle des besoins essentiels' : 'Average monthly essential needs');
-            document.getElementById('ui-set-essential-help').textContent =
+            __safeEl('ui-set-essential-help').textContent =
                 state.settings.lang === 'ar' ? 'أدخل متوسط ما تحتاجه شهرياً لتغطية الاحتياجات الأساسية.' :
                 (state.settings.lang === 'fr' ? 'Saisissez le montant moyen nécessaire chaque mois pour couvrir vos besoins essentiels.' : 'Enter the average amount needed each month to cover essential needs.');
 
-            document.getElementById('ui-btn-save-set1').textContent = tr.btnSaveSet1;
-            document.getElementById('ui-set-funds-title').textContent = tr.setFundsTitle;
-            document.getElementById('ui-set-funds-badge').textContent = tr.setFundsBadge;
-            document.getElementById('ui-set-funds-sub').textContent = tr.setFundsSub;
-            document.getElementById('ui-fund-box-ef').innerHTML = `<i class="fa-solid fa-shield-halved text-forest-700"></i> ${tr.fundBoxEf}`;
-            document.getElementById('ui-fund-box-debt').innerHTML = `<i class="fa-solid fa-hand-holding-dollar text-amber-600"></i> ${tr.fundBoxDebt}`;
-            document.getElementById('ui-fund-box-lts').innerHTML = `<i class="fa-solid fa-vault text-indigo-600"></i> ${tr.fundBoxLts}`;
-            document.getElementById('ui-set-efm-lbl').textContent = tr.setEfmLbl;
-            document.getElementById('ui-set-eftarget-lbl').textContent = tr.setEfTargetLbl;
-            document.getElementById('ui-set-efo-lbl').textContent = tr.setEfoLbl;
-            document.getElementById('ui-set-debto-lbl').textContent = tr.setDebtoLbl;
-            document.getElementById('ui-set-ltso-lbl').textContent = tr.setLtsoLbl;
-            document.getElementById('ui-btn-save-set2').textContent = tr.btnSaveSet2;
-            document.getElementById('ui-set-backup-title').textContent = tr.setBackupTitle;
-            document.getElementById('ui-btn-export-json').textContent = tr.btnExportJson;
-            document.getElementById('ui-btn-import-json').textContent = tr.btnImportJson;
-            document.getElementById('ui-btn-factory-reset').textContent = tr.btnFactoryReset;
+            __safeEl('ui-btn-save-set1').textContent = tr.btnSaveSet1;
+            __safeEl('ui-set-funds-title').textContent = tr.setFundsTitle;
+            __safeEl('ui-set-funds-badge').textContent = tr.setFundsBadge;
+            __safeEl('ui-set-funds-sub').textContent = tr.setFundsSub;
+            __safeEl('ui-fund-box-ef').innerHTML = `<i class="fa-solid fa-shield-halved text-forest-700"></i> ${tr.fundBoxEf}`;
+            __safeEl('ui-fund-box-debt').innerHTML = `<i class="fa-solid fa-hand-holding-dollar text-amber-600"></i> ${tr.fundBoxDebt}`;
+            __safeEl('ui-fund-box-lts').innerHTML = `<i class="fa-solid fa-vault text-indigo-600"></i> ${tr.fundBoxLts}`;
+            __safeEl('ui-set-efm-lbl').textContent = tr.setEfmLbl;
+            __safeEl('ui-set-eftarget-lbl').textContent = tr.setEfTargetLbl;
+            __safeEl('ui-set-efo-lbl').textContent = tr.setEfoLbl;
+            __safeEl('ui-set-debto-lbl').textContent = tr.setDebtoLbl;
+            __safeEl('ui-set-ltso-lbl').textContent = tr.setLtsoLbl;
+            __safeEl('ui-btn-save-set2').textContent = tr.btnSaveSet2;
+            __safeEl('ui-set-backup-title').textContent = tr.setBackupTitle;
+            __safeEl('ui-btn-export-json').textContent = tr.btnExportJson;
+            __safeEl('ui-btn-import-json').textContent = tr.btnImportJson;
+            __safeEl('ui-btn-factory-reset').textContent = tr.btnFactoryReset;
 
             // Quick Action Modal Labels
-            document.getElementById('qa-lbl-date').textContent = tr.qaLblDate;
-            document.getElementById('qa-lbl-amount').textContent = tr.qaLblAmount;
-            document.getElementById('qa-lbl-reason').textContent = tr.qaLblReason;
-            document.getElementById('qa-btn-cancel').textContent = tr.qaCancel;
-            document.getElementById('qa-btn-submit-txt').textContent = tr.qaConfirm;
+            __safeEl('qa-lbl-date').textContent = tr.qaLblDate;
+            __safeEl('qa-lbl-amount').textContent = tr.qaLblAmount;
+            __safeEl('qa-lbl-reason').textContent = tr.qaLblReason;
+            __safeEl('qa-btn-cancel').textContent = tr.qaCancel;
+            __safeEl('qa-btn-submit-txt').textContent = tr.qaConfirm;
+            ['qa-lbl-date','qa-lbl-amount','qa-lbl-reason','qa-btn-cancel','qa-btn-submit-txt'].forEach(id => {
+                const el=document.getElementById(id); if(el && labels[id]) el.textContent=labels[id];
+            });
 
             // Reset Modal & Footer
-            document.getElementById('ui-modal-title').textContent = tr.modalTitle;
-            document.getElementById('ui-modal-body').textContent = tr.modalBody;
-            document.getElementById('ui-modal-cancel').textContent = tr.modalCancel;
-            document.getElementById('ui-modal-confirm').textContent = tr.modalConfirm;
-            document.getElementById('ui-footer-text').textContent = tr.footerText;
+            __safeEl('ui-modal-title').textContent = tr.modalTitle;
+            __safeEl('ui-modal-body').textContent = tr.modalBody;
+            __safeEl('ui-modal-cancel').textContent = tr.modalCancel;
+            __safeEl('ui-modal-confirm').textContent = tr.modalConfirm;
+            __safeEl('ui-footer-text').textContent = tr.footerText;
+            ['ui-fund1-title','ui-kpi-months-unit','ui-ef-month-add-lbl','ui-ef-month-out-lbl','ui-fund2-title','ui-debt-month-lbl','ui-debt-total-lbl','ui-debt-opening-hint','ui-fund3-title','ui-lts-badge','ui-lts-month-lbl','ui-ann-sub','ui-ann-note','th-a-month','th-a-inc','th-a-needs','th-a-wants','th-a-efadd','th-a-efbal','th-a-debtpay','th-a-debtbal','th-a-ltsadd','th-a-ltsbal'].forEach(id => {
+                const el=document.getElementById(id); if(el && labels[id]) el.textContent=labels[id];
+            });
+            const annualHeading=document.getElementById('ui-ann-title');
+            if(annualHeading && labels['ui-ann-title']) {
+                const yearLabel=document.getElementById('annual-year-label');
+                annualHeading.textContent=labels['ui-ann-title']+' '+(yearLabel ? yearLabel.textContent : '');
+            }
+
+            // Refresh dynamically generated KANZ overlays when language changes.
+            const activeDetail = window.kanzActiveFundDetailKind;
+            if (activeDetail) {
+                const detailLabels = {
+                    ar:{emergency:'صندوق الطوارئ',debt:'صندوق الديون',saving:'الادخار طويل الأجل'},
+                    fr:{emergency:'Fonds d’urgence',debt:'Fonds des dettes',saving:'Épargne à long terme'},
+                    en:{emergency:'Emergency Fund',debt:'Debt Fund',saving:'Long-term Savings'}
+                };
+                const detailTitle = document.getElementById('kanz-detail-title');
+                if (detailTitle) detailTitle.textContent = (detailLabels[state.settings.lang] || detailLabels.ar)[activeDetail];
+                if (activeDetail === 'emergency' || activeDetail === 'saving') addKanzFundWithdrawButtons(activeDetail);
+            }
+            const quickModal = document.getElementById('quick-action-modal');
+            if (quickModal && !quickModal.classList.contains('hidden') && activeQuickActionMode) {
+                const title = document.getElementById('qa-modal-title');
+                const reason = document.getElementById('qa-reason');
+                if (title) title.textContent = tr.qaTitle[activeQuickActionMode] || tr.formTitle;
+                if (reason) reason.placeholder = tr.qaReasonPlaceholder[activeQuickActionMode] || '';
+            }
+        }
+
+
+        // --- Extra translations: static texts, popups, buttons, dropdowns and accessibility labels ---
+        const EXTRA_I18N = {
+            ar: {
+                title: 'KANZ | من الراتب إلى الادخار',
+                greeting: 'مرحباً بك في KANZ', greetingSub: 'إدارة ميزانيتك وصناديقك بسهولة',
+                back: 'الرئيسية', detailDefault: 'تفاصيل الصندوق', qaDefault: 'إجراء سريع',
+                bnSettings: 'الإعدادات', bnAnnual: 'السنوية', bnDashboard: 'الرئيسية', bnJournal: 'العمليات', bnStatement: 'كشف الحساب',
+                navLabel: 'التنقل الرئيسي', menu: 'القائمة', bell: 'الإشعارات', close: 'إغلاق',
+                drawerSettings: 'الإعدادات', drawerAnnual: 'المتابعة السنوية',
+                langLabel: 'اللغة', currLabel: 'العملة', monthLabel: 'الشهر', yearLabel: 'السنة', del: 'حذف',
+                openMonth: 'الرصيد الافتتاحي للشهر:', thEfOpen: 'افتتاحي الطوارئ', thDebtOpen: 'افتتاحي الدين', thLtsOpen: 'افتتاحي الادخار',
+                invalidDate: 'الرجاء إدخال تاريخ صحيح بصيغة DD/MM/YYYY', pickDate: 'اختيار التاريخ',
+                currencies: { DJF: 'DJF - فرنك جيبوتي', USD: 'USD - دولار أمريكي ($)', EUR: 'EUR - يورو (€)', SAR: 'SAR - ريال سعودي', YER: 'YER - ريال يمني' },
+                numLocale: 'ar-EG-u-nu-latn'
+            },
+            fr: {
+                title: 'KANZ | Du salaire à l’épargne',
+                greeting: 'Bienvenue sur KANZ', greetingSub: 'Gérez votre budget et vos fonds en toute simplicité',
+                back: 'Accueil', detailDefault: 'Détails du fonds', qaDefault: 'Action rapide',
+                bnSettings: 'Paramètres', bnAnnual: 'Annuel', bnDashboard: 'Accueil', bnJournal: 'Opérations', bnStatement: 'Relevé',
+                navLabel: 'Navigation principale', menu: 'Menu', bell: 'Notifications', close: 'Fermer',
+                drawerSettings: 'Paramètres', drawerAnnual: 'Suivi annuel',
+                langLabel: 'Langue', currLabel: 'Devise', monthLabel: 'Mois', yearLabel: 'Année', del: 'Supprimer',
+                openMonth: 'Solde initial du mois :', thEfOpen: 'Urgence initial', thDebtOpen: 'Dette initiale', thLtsOpen: 'Épargne initiale',
+                invalidDate: 'Veuillez saisir une date valide (JJ/MM/AAAA)', pickDate: 'Choisir la date',
+                currencies: { DJF: 'DJF - Franc djiboutien', USD: 'USD - Dollar américain ($)', EUR: 'EUR - Euro (€)', SAR: 'SAR - Riyal saoudien', YER: 'YER - Riyal yéménite' },
+                numLocale: 'fr-FR'
+            },
+            en: {
+                title: 'KANZ | From Salary to Savings',
+                greeting: 'Welcome to KANZ', greetingSub: 'Manage your budget and funds with ease',
+                back: 'Home', detailDefault: 'Fund details', qaDefault: 'Quick action',
+                bnSettings: 'Settings', bnAnnual: 'Annual', bnDashboard: 'Home', bnJournal: 'Transactions', bnStatement: 'Statement',
+                navLabel: 'Main navigation', menu: 'Menu', bell: 'Notifications', close: 'Close',
+                drawerSettings: 'Settings', drawerAnnual: 'Annual tracking',
+                langLabel: 'Language', currLabel: 'Currency', monthLabel: 'Month', yearLabel: 'Year', del: 'Delete',
+                openMonth: 'Opening balance this month:', thEfOpen: 'Emergency Opening', thDebtOpen: 'Debt Opening', thLtsOpen: 'Savings Opening',
+                invalidDate: 'Please enter a valid date (DD/MM/YYYY)', pickDate: 'Pick a date',
+                currencies: { DJF: 'DJF - Djiboutian Franc', USD: 'USD - US Dollar ($)', EUR: 'EUR - Euro (€)', SAR: 'SAR - Saudi Riyal', YER: 'YER - Yemeni Rial' },
+                numLocale: 'en-US'
+            }
+        };
+
+        function getExtra() {
+            return EXTRA_I18N[state.settings.lang] || EXTRA_I18N.ar;
+        }
+
+        function applyKanzExtraTranslations() {
+            const x = getExtra();
+            const lang = state.settings.lang || 'ar';
+            const setT = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+            const setA = (id, attr, v) => { const el = document.getElementById(id); if (el) el.setAttribute(attr, v); };
+
+            document.title = x.title;
+            setT('kanz-greeting', x.greeting);
+            setT('kanz-greeting-sub', x.greetingSub);
+            setT('kanz-back-home-txt', x.back);
+            const backIcon = document.querySelector('#kanz-back-home i');
+            if (backIcon) backIcon.className = 'fa-solid ' + (t().dir === 'rtl' ? 'fa-arrow-right' : 'fa-arrow-left');
+            if (!window.kanzActiveFundDetailKind) setT('kanz-detail-title', x.detailDefault);
+
+            setT('kanz-bn-settings', x.bnSettings); setT('kanz-bn-annual', x.bnAnnual);
+            setT('kanz-bn-dashboard', x.bnDashboard); setT('kanz-bn-journal', x.bnJournal); setT('kanz-bn-statement', x.bnStatement);
+            setA('kanz-bottom-nav', 'aria-label', x.navLabel);
+            setA('kanz-btn-menu', 'aria-label', x.menu); setA('kanz-btn-bell', 'aria-label', x.bell);
+            setT('kanz-drawer-settings', x.drawerSettings); setT('kanz-drawer-annual', x.drawerAnnual);
+            setA('global-lang', 'aria-label', x.langLabel);
+            setA('global-currency', 'aria-label', x.currLabel); setA('set-currency', 'aria-label', x.currLabel);
+            setA('global-month', 'aria-label', x.monthLabel); setA('global-year', 'aria-label', x.yearLabel);
+            setT('kanz-splash-slogan', ({ ar: 'أموالك اليوم، مستقبلك غداً', fr: 'Votre argent aujourd’hui, votre avenir demain', en: 'Your money today, your future tomorrow' })[lang]);
+
+            ['ui-ef-open-lbl', 'ui-debt-open-lbl', 'ui-lts-open-lbl'].forEach(id => setT(id, x.openMonth));
+            setT('th-a-efopen', x.thEfOpen); setT('th-a-debtopen', x.thDebtOpen); setT('th-a-ltsopen', x.thLtsOpen);
+            document.querySelectorAll('.kanz-date-pick-btn').forEach(b => { b.setAttribute('aria-label', x.pickDate); b.setAttribute('title', x.pickDate); });
+            // Currency names inside the settings dropdown follow the language
+            const setCurr = document.getElementById('set-currency');
+            if (setCurr) [...setCurr.options].forEach(o => { if (x.currencies[o.value]) o.textContent = x.currencies[o.value]; });
+
+            // Close (X) buttons of the popups
+            document.querySelectorAll('#quick-action-modal button[onclick*="closeQuickActionModal"], #reset-modal button[onclick*="closeResetModal"]').forEach(b => {
+                if (b.querySelector('.fa-xmark')) { b.setAttribute('aria-label', x.close); b.setAttribute('title', x.close); }
+            });
+            // The bilingual brand tagline is shown in Arabic mode only; FR/EN already show the slogan in their own language
+            const mastEn = document.querySelector('.kanz-masthead-en');
+            if (mastEn) mastEn.style.display = (lang === 'ar') ? '' : 'none';
+            // Default popup title when no action is open
+            if (!activeQuickActionMode) setT('qa-modal-title', x.qaDefault);
+        }
+
+        function applyTranslations() {
+            __applyTranslationsCore();
+            applyKanzExtraTranslations();
+        }
+
+        // Validate transactions coming from storage or an imported file
+        function sanitizeTransactions(list) {
+            if (!Array.isArray(list)) return [];
+            return list.filter(tx => tx && typeof tx === 'object').map((tx, i) => ({
+                id: String(tx.id || ('tx_' + Date.now() + '_' + i)),
+                date: /^\d{4}-\d{2}-\d{2}$/.test(String(tx.date || '')) ? String(tx.date) : '',
+                categoryId: String(tx.categoryId || ''),
+                amount: Number(tx.amount),
+                desc: String(tx.desc == null ? '' : tx.desc)
+            })).filter(tx => tx.date && isFinite(tx.amount) && tx.amount > 0);
         }
 
         // --- 4. QUICK ACTION MODAL FOR THE 3 FUNDS ---
@@ -1740,9 +2853,9 @@ appTitle: 'Votre argent aujourd’hui façonne votre avenir de demain',         
             const activeYM = `${year}-${month}`;
             const todayYM = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
             if (activeYM === todayYM) {
-                dateInp.value = `${now.getFullYear()}-${todayYM.slice(5, 7)}-${String(now.getDate()).padStart(2, '0')}`;
+                setDateField('qa-date', `${now.getFullYear()}-${todayYM.slice(5, 7)}-${String(now.getDate()).padStart(2, '0')}`);
             } else {
-                dateInp.value = `${activeYM}-01`;
+                setDateField('qa-date', `${activeYM}-01`);
             }
 
             titleEl.textContent = tr.qaTitle[mode] || tr.formTitle;
@@ -1757,6 +2870,10 @@ appTitle: 'Votre argent aujourd’hui façonne votre avenir de demain',         
                 iconBox.className = 'w-9 h-9 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center text-base';
                 iconBox.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i>';
                 submitBtn.className = 'px-5 py-2 rounded-xl text-xs sm:text-sm font-extrabold text-white bg-rose-600 hover:bg-rose-700 shadow-sm transition';
+            } else if (mode === 'lts_withdraw') {
+                iconBox.className = 'w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center text-base';
+                iconBox.innerHTML = '<i class="fa-solid fa-arrow-up-from-bracket"></i>';
+                submitBtn.className = 'px-5 py-2 rounded-xl text-xs sm:text-sm font-extrabold text-white bg-amber-600 hover:bg-amber-700 shadow-sm transition';
             } else if (mode === 'debt_pay') {
                 iconBox.className = 'w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center text-base';
                 iconBox.innerHTML = '<i class="fa-solid fa-hand-holding-dollar"></i>';
@@ -1785,11 +2902,16 @@ appTitle: 'Votre argent aujourd’hui façonne votre avenir de demain',         
             const mode = activeQuickActionMode;
             if (!mode) return;
 
-            const date = document.getElementById('qa-date').value;
+            const date = getDateField('qa-date');
             const amount = parseFloat(document.getElementById('qa-amount').value);
             const reason = document.getElementById('qa-reason').value.trim();
             const errEl = document.getElementById('qa-error');
 
+            if (!date) {
+                errEl.textContent = getExtra().invalidDate;
+                errEl.classList.remove('hidden');
+                return;
+            }
             if (!amount || isNaN(amount) || amount <= 0) {
                 errEl.textContent = tr.toasts.invalidAmt;
                 errEl.classList.remove('hidden');
@@ -1808,7 +2930,8 @@ appTitle: 'Votre argent aujourd’hui façonne votre avenir de demain',         
                 ef_deposit: 'emergency_in',
                 ef_withdraw: 'emergency_out',
                 debt_pay: 'debt_pay',
-                lts_save: 'long_term'
+                lts_save: 'long_term',
+                lts_withdraw: 'long_term_out'
             };
 
             const categoryId = categoryMap[mode] || 'emergency_in';
@@ -1865,6 +2988,9 @@ appTitle: 'Votre argent aujourd’hui façonne votre avenir de demain',         
             for (let m = 1; m <= 12; m++) {
                 ymSet.add(`${selectedYear}-${String(m).padStart(2, '0')}`);
             }
+            // Always calculate the previous December so the selected year's
+            // annual opening balances come from the prior year-end closing balances.
+            ymSet.add(`${selectedYear - 1}-12`);
             state.transactions.forEach(tx => {
                 if (tx.date && tx.date.length >= 7) {
                     ymSet.add(tx.date.slice(0, 7));
@@ -1876,8 +3002,10 @@ appTitle: 'Votre argent aujourd’hui façonne votre avenir de demain',         
 
             sortedYMs.forEach(ym => {
                 const txs = state.transactions.filter(t => t.date && t.date.startsWith(ym));
+                // Opening balances of this month = closing balances carried over from the previous month (or previous year)
+                const efOpen = runningEF, debtOpen = runningDebt, ltsOpen = runningLTS;
 
-                let income = 0, needs = 0, wants = 0, manualEFIn = 0, manualEFOut = 0, debtPaid = 0, manualLTSIn = 0;
+                let income = 0, needs = 0, wants = 0, manualEFIn = 0, manualEFOut = 0, debtPaid = 0, manualLTSIn = 0, manualLTSOut = 0;
 
                 txs.forEach(tx => {
                     const cat = getCategoryObj(tx.categoryId);
@@ -1889,6 +3017,7 @@ appTitle: 'Votre argent aujourd’hui façonne votre avenir de demain',         
                     else if (cat.typeKey === 'EF_OUT') manualEFOut += amt;
                     else if (cat.typeKey === 'DEBT') debtPaid += amt;
                     else if (cat.typeKey === 'LTS') manualLTSIn += amt;
+                    else if (cat.typeKey === 'LTS_OUT') manualLTSOut += amt;
                 });
 
                 const totalExplicitOut = needs + wants + manualEFIn + debtPaid + manualLTSIn;
@@ -1901,15 +3030,16 @@ appTitle: 'Votre argent aujourd’hui façonne votre avenir de demain',         
                 runningEF += autoEFIn;
 
                 const autoLTSIn = Math.max(0, unallocatedSurplus - autoEFIn);
-                runningLTS += (manualLTSIn + autoLTSIn);
+                runningLTS = Math.max(0, runningLTS + manualLTSIn + autoLTSIn - manualLTSOut);
 
                 runningDebt = Math.max(0, runningDebt - debtPaid);
 
                 monthlyMap[ym] = {
                     ym, income, needs, wants,
+                    efOpeningBalance: efOpen, debtOpeningBalance: debtOpen, ltsOpeningBalance: ltsOpen,
                     totalExpenses: needs + wants,
                     unallocatedSurplus,
-                    manualEFIn, manualEFOut, autoEFIn,
+                    manualEFIn, manualEFOut, manualLTSOut, autoEFIn,
                     totalEFAdded: manualEFIn + autoEFIn,
                     efClosingBalance: runningEF,
                     debtPaid,
@@ -1934,6 +3064,7 @@ appTitle: 'Votre argent aujourd’hui façonne votre avenir de demain',         
             const currentData = monthlyMap[activeYM] || {
                 income: 0, needs: 0, wants: 0, totalExpenses: 0, unallocatedSurplus: 0,
                 manualEFIn: 0, manualEFOut: 0, autoEFIn: 0, totalEFAdded: 0,
+                efOpeningBalance: state.settings.efOpening, debtOpeningBalance: state.settings.debtOpening, ltsOpeningBalance: state.settings.ltsOpening,
                 efClosingBalance: state.settings.efOpening,
                 debtPaid: 0, debtClosingBalance: state.settings.debtOpening,
                 manualLTSIn: 0, autoLTSIn: 0, totalLTSAdded: 0,
@@ -1946,6 +3077,16 @@ appTitle: 'Votre argent aujourd’hui façonne votre avenir de demain',         
             renderDashboard(currentData, efTarget);
             renderAnalytics(monthlyMap, Number(year));
             renderJournal();
+            if (!window.statementCustomRange) {
+                const from = document.getElementById('statement-date-from');
+                const to = document.getElementById('statement-date-to');
+                if (from && to) {
+                    const mm = String(month).padStart(2, '0');
+                    const lastDay = new Date(Number(year), Number(month), 0).getDate();
+                    setDateField('statement-date-from', `${year}-${mm}-01`);
+                    setDateField('statement-date-to', `${year}-${mm}-${String(lastDay).padStart(2, '0')}`);
+                }
+            }
             renderStatement(currentData, efTarget, Number(month), Number(year));
             renderAnnualTable(monthlyMap, Number(year));
         }
@@ -1973,11 +3114,11 @@ appTitle: 'Votre argent aujourd’hui façonne votre avenir de demain',         
                 };
             });
 
-            document.getElementById('analytics-title').textContent = labels.title;
-            document.getElementById('analytics-subtitle').textContent = labels.subtitle;
-            document.getElementById('analytics-cashflow-title').textContent = labels.cashflow;
-            document.getElementById('analytics-balances-title').textContent = labels.balances;
-            document.getElementById('analytics-progress-title').textContent = labels.progress;
+            __safeEl('analytics-title').textContent = labels.title;
+            __safeEl('analytics-subtitle').textContent = labels.subtitle;
+            __safeEl('analytics-cashflow-title').textContent = labels.cashflow;
+            __safeEl('analytics-balances-title').textContent = labels.balances;
+            __safeEl('analytics-progress-title').textContent = labels.progress;
 
             Object.values(analyticsCharts).forEach(chart => chart.destroy());
             analyticsCharts = {};
@@ -2017,17 +3158,46 @@ appTitle: 'Votre argent aujourd’hui façonne votre avenir de demain',         
             ]);
         }
 
+        function toggleKanzHeaderBalance() {
+            const card = document.querySelector('.kanz-header-balance');
+            const value = document.getElementById('kanz-header-balance-value');
+            const button = document.getElementById('kanz-balance-eye');
+            if (!card || !value || !button) return;
+            const hidden = card.classList.toggle('is-hidden');
+            if (hidden) {
+                value.dataset.realValue = value.textContent;
+                value.textContent = '••••••';
+                button.innerHTML = '<i class="fa-regular fa-eye-slash"></i>';
+                button.setAttribute('aria-label', state.settings.lang==='ar'?'إظهار الرصيد':(state.settings.lang==='fr'?'Afficher le solde':'Show balance'));
+            } else {
+                value.textContent = value.dataset.realValue || '0';
+                button.innerHTML = '<i class="fa-regular fa-eye"></i>';
+                button.setAttribute('aria-label', state.settings.lang==='ar'?'إخفاء الرصيد':(state.settings.lang==='fr'?'Masquer le solde':'Hide balance'));
+            }
+        }
+
         function renderDashboard(data, efTarget) {
             const tr = t();
+            // Header net balance follows the same closing balances as the dashboard.
+            const headerNet = (Number(data.efClosingBalance) || 0) + (Number(data.ltsClosingBalance) || 0) - (Number(data.debtClosingBalance) || 0);
+            const headerBalance = document.getElementById('kanz-header-balance-value');
+            const headerLabel = document.getElementById('kanz-header-balance-label');
+            const headerCaption = document.getElementById('kanz-header-balance-caption');
+            if (headerBalance) headerBalance.textContent = formatMoney(headerNet);
+            if (headerLabel) headerLabel.textContent = ({ar:'صافي الرصيد',fr:'Solde net',en:'Net balance'}[state.settings.lang] || 'صافي الرصيد');
+            if (headerCaption) headerCaption.textContent = ({ar:'الطوارئ + الادخار − الديون',fr:'Urgence + épargne − dettes',en:'Emergency + savings − debt'}[state.settings.lang] || 'الطوارئ + الادخار − الديون');
 
             // 1. Independent Emergency Fund Card
-            document.getElementById('kpi-ef-balance').textContent = formatMoney(data.efClosingBalance);
-            document.getElementById('kpi-ef-months').textContent = state.settings.efMonths;
-            document.getElementById('kpi-ef-target').textContent = formatMoney(efTarget);
-            document.getElementById('kpi-ef-month-add').textContent = '+' + formatNumber(data.totalEFAdded);
-            document.getElementById('kpi-ef-month-out').textContent = '-' + formatNumber(data.manualEFOut);
+            __safeEl('kpi-ef-balance').textContent = formatMoney(data.efClosingBalance);
+            __safeEl('kpi-ef-months').textContent = state.settings.efMonths;
+            __safeEl('kpi-ef-target').textContent = formatMoney(efTarget);
+            __safeEl('kpi-ef-month-add').textContent = formatNumber(data.totalEFAdded);
+            __safeEl('kpi-ef-month-out').textContent = formatNumber(data.manualEFOut);
+            __safeEl('kpi-ef-open').textContent = formatMoney(data.efOpeningBalance);
+            __safeEl('kpi-debt-open').textContent = formatMoney(data.debtOpeningBalance);
+            __safeEl('kpi-lts-open').textContent = formatMoney(data.ltsOpeningBalance);
             const efPct = efTarget > 0 ? Math.min(100, Math.round((data.efClosingBalance / efTarget) * 100)) : 0;
-            document.getElementById('kpi-ef-percent').textContent = efPct + '%';
+            __safeEl('kpi-ef-percent').textContent = efPct + '%';
             document.getElementById('kpi-ef-bar').style.width = efPct + '%';
 
             const efPill = document.getElementById('ef-status-pill');
@@ -2040,29 +3210,29 @@ appTitle: 'Votre argent aujourd’hui façonne votre avenir de demain',         
             }
 
             // 2. Independent Remaining Debt Card
-            document.getElementById('kpi-debt-remaining').textContent = formatMoney(data.debtClosingBalance);
-            document.getElementById('kpi-debt-paid-month').textContent = formatMoney(data.debtPaid);
+            __safeEl('kpi-debt-remaining').textContent = formatMoney(data.debtClosingBalance);
+            __safeEl('kpi-debt-paid-month').textContent = formatMoney(data.debtPaid);
             const openingDebt = Number(state.settings.debtOpening) || 0;
             const totalDebtPaid = Math.max(0, openingDebt - data.debtClosingBalance);
-            document.getElementById('kpi-debt-paid-total').textContent = formatMoney(totalDebtPaid);
+            __safeEl('kpi-debt-paid-total').textContent = formatMoney(totalDebtPaid);
             const debtProgress = openingDebt > 0
                 ? Math.min(100, Math.round((totalDebtPaid / openingDebt) * 100))
                 : (data.debtClosingBalance === 0 ? 100 : 0);
-            document.getElementById('kpi-debt-pct-badge').textContent = debtProgress + '%';
+            __safeEl('kpi-debt-pct-badge').textContent = debtProgress + '%';
             document.getElementById('kpi-debt-bar').style.width = debtProgress + '%';
 
             // 3. Independent Long-Term Savings Card
-            document.getElementById('kpi-lts-balance').textContent = formatMoney(data.ltsClosingBalance);
-            document.getElementById('kpi-lts-month').textContent = '+' + formatMoney(data.totalLTSAdded);
-            document.getElementById('kpi-lts-auto').textContent = '+' + formatNumber(data.autoLTSIn);
+            __safeEl('kpi-lts-balance').textContent = formatMoney(data.ltsClosingBalance);
+            __safeEl('kpi-lts-month').textContent = formatMoney(data.totalLTSAdded);
+            __safeEl('kpi-lts-auto').textContent = formatNumber(data.autoLTSIn);
 
             // Monthly Cash-Flow KPIs
-            document.getElementById('kpi-income').textContent = formatMoney(data.income);
-            document.getElementById('kpi-planned-income').textContent = formatMoney(state.settings.expectedSalary);
-            document.getElementById('kpi-expenses').textContent = formatMoney(data.totalExpenses);
-            document.getElementById('kpi-needs').textContent = formatMoney(data.needs);
-            document.getElementById('kpi-wants').textContent = formatMoney(data.wants);
-            document.getElementById('kpi-surplus').textContent = formatMoney(data.unallocatedSurplus);
+            __safeEl('kpi-income').textContent = formatMoney(data.income);
+            __safeEl('kpi-planned-income').textContent = formatMoney(state.settings.expectedSalary);
+            __safeEl('kpi-expenses').textContent = formatMoney(data.totalExpenses);
+            __safeEl('kpi-needs').textContent = formatMoney(data.needs);
+            __safeEl('kpi-wants').textContent = formatMoney(data.wants);
+            __safeEl('kpi-surplus').textContent = formatMoney(data.unallocatedSurplus);
 
             // Smart Waterfall Banner
             const wfDesc = document.getElementById('waterfall-description');
@@ -2120,12 +3290,16 @@ appTitle: 'Votre argent aujourd’hui façonne votre avenir de demain',         
         function handleAddTransaction(e) {
             e.preventDefault();
             const tr = t();
-            const date = document.getElementById('tx-date').value;
+            const date = getDateField('tx-date');
             const categoryId = document.getElementById('tx-category').value;
             const amountVal = parseFloat(document.getElementById('tx-amount').value);
             const desc = document.getElementById('tx-desc').value.trim();
             const errEl = document.getElementById('tx-amount-error');
 
+            if (!date) {
+                showToast(getExtra().invalidDate, 'error');
+                return;
+            }
             if (!amountVal || isNaN(amountVal) || amountVal <= 0) {
                 errEl.textContent = tr.toasts.invalidAmt;
                 errEl.classList.remove('hidden');
@@ -2178,7 +3352,7 @@ appTitle: 'Votre argent aujourd’hui façonne votre avenir de demain',         
                 filtered = filtered.filter(tx => getCategoryObj(tx.categoryId).typeKey === typeFilter);
             }
 
-            document.getElementById('journal-count-badge').textContent = filtered.length;
+            __safeEl('journal-count-badge').textContent = filtered.length;
             const tbody = document.getElementById('journal-table-body');
 
             if (filtered.length === 0) {
@@ -2201,15 +3375,15 @@ appTitle: 'Votre argent aujourd’hui façonne votre avenir de demain',         
 
                 return `
                     <tr class="hover:bg-slate-50/80 transition">
-                        <td class="py-3 px-3 text-xs font-bold text-slate-500 whitespace-nowrap">${tx.date}</td>
-                        <td class="py-3 px-3 font-bold text-slate-800">${tx.desc}</td>
+                        <td class="py-3 px-3 text-xs font-bold text-slate-500 whitespace-nowrap" dir="ltr">${fmtDate(tx.date)}</td>
+                        <td class="py-3 px-3 font-bold text-slate-800">${escapeHtml(tx.desc)}</td>
                         <td class="py-3 px-3 text-xs text-slate-600">${getCatName(cat.id)}</td>
                         <td class="py-3 px-3">
                             <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full whitespace-nowrap ${getTypeBadgeStyle(cat.typeKey)}">${getTypeName(cat.typeKey)}</span>
                         </td>
-                        <td class="py-3 px-3 font-extrabold whitespace-nowrap ${amtColor}" dir="ltr">${sign} ${formatMoney(tx.amount)}</td>
+                        <td class="py-3 px-3 font-extrabold whitespace-nowrap ${amtColor}" dir="ltr">${formatMoney(tx.amount)}</td>
                         <td class="py-3 px-3 text-center">
-                            <button onclick="deleteTransaction('${tx.id}')" class="text-slate-400 hover:text-rose-600 transition p-1">
+                            <button type="button" onclick="deleteTransaction('${escapeHtml(tx.id)}')" aria-label="${escapeHtml(getExtra().del)}" title="${escapeHtml(getExtra().del)}" class="text-slate-400 hover:text-rose-600 transition p-1">
                                 <i class="fa-solid fa-xmark"></i>
                             </button>
                         </td>
@@ -2219,28 +3393,28 @@ appTitle: 'Votre argent aujourd’hui façonne votre avenir de demain',         
         }
 
         // --- 8. STATEMENT TAB ---
-        function renderStatement(data, efTarget, monthNum, yearNum) {
+        function renderStatement(data, efTarget, monthNum, yearNum, periodLabel = null) {
             const tr = t();
-            const locale = state.settings.lang === 'ar' ? 'ar-EG' : (state.settings.lang === 'fr' ? 'fr-FR' : 'en-US');
+            const locale = getExtra().numLocale;
 
-            document.getElementById('stmt-period-title').textContent = `${tr.monthsShort[monthNum - 1]} ${yearNum}`;
-            document.getElementById('stmt-currency').textContent = state.settings.currency;
-            document.getElementById('stmt-generated-date').textContent = new Date().toLocaleDateString(locale);
+            __safeEl('stmt-period-title').textContent = periodLabel || `${tr.monthsShort[monthNum - 1]} ${yearNum}`;
+            __safeEl('stmt-currency').textContent = state.settings.currency;
+            __safeEl('stmt-generated-date').textContent = fmtDate(todayISO());
 
-            const totalAllocated = data.totalEFAdded + data.debtPaid + data.totalLTSAdded;
-            document.getElementById('stmt-inflow').textContent = formatMoney(data.income);
-            document.getElementById('stmt-outflow').textContent = formatMoney(data.totalExpenses);
-            document.getElementById('stmt-allocated').textContent = formatMoney(totalAllocated);
-            document.getElementById('stmt-net').textContent = formatMoney(data.income - data.totalExpenses - totalAllocated);
+            const totalAllocated = (Number(data.totalEFAdded)||0) + (Number(data.debtPaid)||0) + (Number(data.totalLTSAdded)||0);
+            __safeEl('stmt-inflow').textContent = formatMoney(Number(data.income)||0);
+            __safeEl('stmt-outflow').textContent = formatMoney(Number(data.totalExpenses)||0);
+            __safeEl('stmt-allocated').textContent = formatMoney(totalAllocated);
+            __safeEl('stmt-net').textContent = formatMoney((Number(data.income)||0) - (Number(data.totalExpenses)||0) - totalAllocated);
 
             // Actual category totals only (no percentage-based planning)
             const budgetCats = state.categories.filter(c => !c.isIncome && !c.isSpecial);
-            document.getElementById('stmt-categories-body').innerHTML = budgetCats.map(cat => {
-                let actual = data.txs
+            __safeEl('stmt-categories-body').innerHTML = budgetCats.map(cat => {
+                let actual = (data.txs || [])
                     .filter(tx => tx.categoryId === cat.id)
                     .reduce((sum, tx) => sum + (Number(tx.amount) || 0), 0);
-                if (cat.id === 'emergency_in') actual += data.autoEFIn;
-                if (cat.id === 'long_term') actual += data.autoLTSIn;
+                if (cat.id === 'emergency_in') actual += Number(data.autoEFIn)||0;
+                if (cat.id === 'long_term') actual += Number(data.autoLTSIn)||0;
                 return `
                     <tr>
                         <td class="py-2.5 px-3 font-bold text-slate-800">${getCatName(cat.id)}</td>
@@ -2251,7 +3425,7 @@ appTitle: 'Votre argent aujourd’hui façonne votre avenir de demain',         
             }).join('');
 
             // Chronological Ledger
-            const sortedTxs = [...data.txs].sort((a, b) => a.date.localeCompare(b.date));
+            const sortedTxs = [...(data.txs || [])].sort((a, b) => a.date.localeCompare(b.date));
             let runningBalance = 0;
             const ledgerRows = sortedTxs.map(tx => {
                 const cat = getCategoryObj(tx.categoryId);
@@ -2261,11 +3435,11 @@ appTitle: 'Votre argent aujourd’hui façonne votre avenir de demain',         
 
                 return `
                     <tr>
-                        <td class="py-2.5 px-3 text-xs text-slate-500 font-bold">${tx.date}</td>
-                        <td class="py-2.5 px-3 font-bold text-slate-800">${tx.desc}</td>
+                        <td class="py-2.5 px-3 text-xs text-slate-500 font-bold" dir="ltr">${fmtDate(tx.date)}</td>
+                        <td class="py-2.5 px-3 font-bold text-slate-800">${escapeHtml(tx.desc)}</td>
                         <td class="py-2.5 px-3 text-xs font-bold text-slate-600">${getTypeName(cat.typeKey)}</td>
-                        <td class="py-2.5 px-3 font-bold text-emerald-700">${isCredit ? formatMoney(amt) : '-'}</td>
-                        <td class="py-2.5 px-3 font-bold text-rose-600">${!isCredit ? formatMoney(amt) : '-'}</td>
+                        <td class="py-2.5 px-3 font-bold text-emerald-700">${isCredit ? formatMoney(amt) : ''}</td>
+                        <td class="py-2.5 px-3 font-bold text-rose-600">${!isCredit ? formatMoney(amt) : ''}</td>
                         <td class="py-2.5 px-3 font-extrabold text-slate-900" dir="ltr">${formatMoney(runningBalance)}</td>
                     </tr>
                 `;
@@ -2278,7 +3452,7 @@ appTitle: 'Votre argent aujourd’hui façonne votre avenir de demain',         
                         <td class="py-2.5 px-3 text-xs text-forest-700 font-bold">${tr.endOfMonth}</td>
                         <td class="py-2.5 px-3 font-bold text-forest-900">${tr.autoEfDesc}</td>
                         <td class="py-2.5 px-3 text-xs font-bold text-forest-800">${tr.autoTypeLabel}</td>
-                        <td class="py-2.5 px-3">-</td>
+                        <td class="py-2.5 px-3"></td>
                         <td class="py-2.5 px-3 font-bold text-forest-800">${formatMoney(data.autoEFIn)}</td>
                         <td class="py-2.5 px-3 font-extrabold text-slate-900" dir="ltr">${formatMoney(runningBalance)}</td>
                     </tr>
@@ -2291,49 +3465,154 @@ appTitle: 'Votre argent aujourd’hui façonne votre avenir de demain',         
                         <td class="py-2.5 px-3 text-xs text-indigo-700 font-bold">${tr.endOfMonth}</td>
                         <td class="py-2.5 px-3 font-bold text-indigo-900">${tr.autoLtsDesc}</td>
                         <td class="py-2.5 px-3 text-xs font-bold text-indigo-800">${tr.autoTypeLabel}</td>
-                        <td class="py-2.5 px-3">-</td>
+                        <td class="py-2.5 px-3"></td>
                         <td class="py-2.5 px-3 font-bold text-indigo-800">${formatMoney(data.autoLTSIn)}</td>
                         <td class="py-2.5 px-3 font-extrabold text-slate-900" dir="ltr">${formatMoney(runningBalance)}</td>
                     </tr>
                 `);
             }
 
-            document.getElementById('stmt-ledger-body').innerHTML = ledgerRows.length > 0
+            __safeEl('stmt-ledger-body').innerHTML = ledgerRows.length > 0
                 ? ledgerRows.join('')
                 : `<tr><td colspan="6" class="py-6 text-center text-slate-400">${tr.noTxMonth}</td></tr>`;
         }
 
         function exportStatementCSV() {
             const tr = t();
-            const year = document.getElementById('global-year').value;
-            const month = String(document.getElementById('global-month').value).padStart(2, '0');
-            const activeYM = `${year}-${month}`;
-            const txs = state.transactions.filter(tx => tx.date && tx.date.startsWith(activeYM));
-
-            let csv = `\uFEFF${tr.thDate},${tr.thDesc},${tr.thCat},${tr.thType},${tr.thAmt},${tr.setCurrLbl}
-`;
+            const from = getDateField('statement-date-from');
+            const to = getDateField('statement-date-to');
+            if (!from || !to || from > to) {
+                showToast(state.settings.lang === 'fr' ? 'Veuillez vérifier la période sélectionnée.' : state.settings.lang === 'en' ? 'Please check the selected date range.' : 'يرجى التحقق من فترة التاريخ المحددة.', 'error');
+                return;
+            }
+            const txs = state.transactions.filter(tx => tx.date && tx.date >= from && tx.date <= to).sort((a,b) => a.date.localeCompare(b.date));
+            let csv = `\uFEFF"${tr.thDate}","${tr.thDesc}","${tr.thCat}","${tr.thType}","${tr.thAmt}","${tr.setCurrLbl}"\n`;
             txs.forEach(tx => {
                 const cat = getCategoryObj(tx.categoryId);
-                csv += `${tx.date},"${tx.desc.replace(/"/g, '""')}","${getCatName(cat.id)}","${getTypeName(cat.typeKey)}",${tx.amount},${state.settings.currency}
-`;
+                csv += `"${fmtDate(tx.date)}","${String(tx.desc || '').replace(/"/g, '""')}","${getCatName(cat.id)}","${getTypeName(cat.typeKey)}",${Number(tx.amount)||0},${state.settings.currency}\n`;
             });
-
             const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = `statement_${activeYM}.csv`;
+            a.download = `statement_${from}_to_${to}.csv`;
             a.click();
             URL.revokeObjectURL(url);
             showToast(tr.toasts.csvExported, 'success');
         }
 
+        function applyStatementDateRange() {
+            const fromEl = document.getElementById('statement-date-from');
+            const toEl = document.getElementById('statement-date-to');
+            const from = parseBritishDate(normalizeLatinDigits(fromEl ? fromEl.value : ''));
+            const to = parseBritishDate(normalizeLatinDigits(toEl ? toEl.value : ''));
+            const error = document.getElementById('statement-range-error');
+            const lang = state.settings.lang || 'ar';
+            const fail = (message) => {
+                if (error) { error.textContent = message; error.classList.remove('hidden'); }
+                return false;
+            };
+            if (!from || !to) return fail(lang === 'fr' ? 'Saisissez les dates au format JJ/MM/AAAA.' : lang === 'en' ? 'Enter dates in DD/MM/YYYY format.' : 'أدخل التاريخين بصيغة يوم/شهر/سنة (DD/MM/YYYY).');
+            if (from > to) return fail(lang === 'fr' ? 'La date de début doit précéder la date de fin.' : lang === 'en' ? 'The start date must be on or before the end date.' : 'يجب أن يكون تاريخ البداية قبل تاريخ النهاية أو مساوياً له.');
+            if (error) error.classList.add('hidden');
+
+            // Build the requested statement directly from transactions in the selected interval.
+            // Annual ledger calculation is optional here: a calculation issue must never block the statement.
+            const txs = (state.transactions || []).filter(tx => tx.date && tx.date >= from && tx.date <= to)
+                .sort((a,b) => String(a.date).localeCompare(String(b.date)));
+            const data = { income:0, needs:0, wants:0, totalExpenses:0, totalEFAdded:0, debtPaid:0,
+                totalLTSAdded:0, autoEFIn:0, autoLTSIn:0, txs };
+            txs.forEach(tx => {
+                const cat = getCategoryObj(tx.categoryId);
+                const type = cat ? cat.typeKey : '';
+                const amount = Number(tx.amount) || 0;
+                if (type === 'INCOME') data.income += amount;
+                else if (type === 'NEEDS') data.needs += amount;
+                else if (type === 'WANTS') data.wants += amount;
+                else if (type === 'EF_IN') data.totalEFAdded += amount;
+                else if (type === 'DEBT') data.debtPaid += amount;
+                else if (type === 'LTS') data.totalLTSAdded += amount;
+            });
+
+            try {
+                const ledger = computeLongitudinalLedger();
+                const monthlyMap = ledger && ledger.monthlyMap ? ledger.monthlyMap : {};
+                Object.values(monthlyMap).forEach(monthData => {
+                    if (!monthData || !monthData.ym) return;
+                    const parts = monthData.ym.split('-').map(Number);
+                    const y = parts[0], m = parts[1];
+                    const monthEnd = `${monthData.ym}-${String(new Date(y,m,0).getDate()).padStart(2,'0')}`;
+                    if (monthEnd >= from && monthEnd <= to) {
+                        data.autoEFIn += Number(monthData.autoEFIn) || 0;
+                        data.autoLTSIn += Number(monthData.autoLTSIn) || 0;
+                    }
+                });
+            } catch (ledgerError) {
+                console.warn('KANZ: automatic allocations unavailable for custom statement; transaction rows are still shown.', ledgerError);
+            }
+            data.totalEFAdded += data.autoEFIn;
+            data.totalLTSAdded += data.autoLTSIn;
+            data.totalExpenses = data.needs + data.wants;
+            window.statementCustomRange = true;
+            const fromDate = new Date(`${from}T00:00:00`);
+            const label = `${fmtDate(from)} — ${fmtDate(to)}`;
+            try {
+                renderStatement(data, 0, fromDate.getMonth()+1, fromDate.getFullYear(), label);
+            } catch (renderError) {
+                console.error('KANZ statement rendering error:', renderError);
+                return fail(lang === 'fr' ? 'Impossible d’afficher le relevé. Vérifiez les opérations.' : lang === 'en' ? 'The statement could not be displayed. Please check the transactions.' : 'تعذر عرض الكشف. يرجى مراجعة سجل العمليات.');
+            }
+            return true;
+        }
+
+        function resetStatementDateRange() {
+            window.statementCustomRange = false;
+            const year = Number(document.getElementById('global-year').value);
+            const month = Number(document.getElementById('global-month').value);
+            const mm = String(month).padStart(2,'0');
+            const lastDay = new Date(year, month, 0).getDate();
+            setDateField('statement-date-from', `${year}-${mm}-01`);
+            setDateField('statement-date-to', `${year}-${mm}-${String(lastDay).padStart(2,'0')}`);
+            const { monthlyMap, efTarget } = computeLongitudinalLedger();
+            const key = `${year}-${mm}`;
+            const data = monthlyMap[key] || { income:0, totalExpenses:0, totalEFAdded:0, debtPaid:0, totalLTSAdded:0, autoEFIn:0, autoLTSIn:0, txs:[] };
+            renderStatement(data, efTarget, month, year);
+        }
+
+        // Annual withdrawal columns are optional to keep the table compact by default.
+        let annualWithdrawalColumnsVisible = false;
+        function toggleAnnualWithdrawalColumns() {
+            annualWithdrawalColumnsVisible = !annualWithdrawalColumnsVisible;
+            document.querySelectorAll('#tab-annual .annual-withdrawal-col').forEach(el => {
+                el.classList.toggle('hidden', !annualWithdrawalColumnsVisible);
+            });
+            const label = document.getElementById('annual-withdrawals-toggle-label');
+            const button = document.getElementById('annual-withdrawals-toggle');
+            const tr = t();
+            const buttonText = annualWithdrawalColumnsVisible ? tr.withdrawalHide : tr.withdrawalShow;
+            if (label) label.textContent = buttonText;
+            if (button) {
+                const icon = button.querySelector('i');
+                if (icon) icon.className = annualWithdrawalColumnsVisible ? 'fa-solid fa-eye-slash' : 'fa-solid fa-eye';
+            }
+        }
+
         // --- 9. ANNUAL TRACKING TAB ---
         function renderAnnualTable(monthlyMap, yearNum) {
             const tr = t();
-            document.getElementById('annual-year-label').textContent = yearNum;
-            let sumIncome = 0, sumNeeds = 0, sumWants = 0, sumEFAdded = 0, sumDebtPaid = 0, sumLTSAdded = 0;
+            __safeEl('annual-year-label').textContent = yearNum;
+            let sumIncome = 0, sumNeeds = 0, sumWants = 0, sumEFAdded = 0, sumEFWithdrawn = 0, sumDebtPaid = 0, sumLTSAdded = 0, sumLTSWithdrawn = 0;
             let lastEF = 0, lastDebt = 0, lastLTS = 0;
+            let yearEFOpen = 0, yearDebtOpen = 0, yearLTSOpen = 0;
+            const selectedMonth = Number(document.getElementById('global-month').value);
+
+            // Annual opening balances are carried forward from the closing balances
+            // of December in the previous year (not recalculated from January's row).
+            const previousDecember = monthlyMap[`${yearNum - 1}-12`];
+            const januaryData = monthlyMap[`${yearNum}-01`];
+            yearEFOpen = previousDecember ? previousDecember.efClosingBalance : (januaryData ? januaryData.efOpeningBalance : (Number(state.settings.efOpening) || 0));
+            yearDebtOpen = previousDecember ? previousDecember.debtClosingBalance : (januaryData ? januaryData.debtOpeningBalance : (Number(state.settings.debtOpening) || 0));
+            yearLTSOpen = previousDecember ? previousDecember.ltsClosingBalance : (januaryData ? januaryData.ltsOpeningBalance : (Number(state.settings.ltsOpening) || 0));
 
             const rowsHtml = tr.monthsShort.map((mName, idx) => {
                 const ym = `${yearNum}-${String(idx + 1).padStart(2, '0')}`;
@@ -2343,14 +3622,16 @@ appTitle: 'Votre argent aujourd’hui façonne votre avenir de demain',         
                 sumNeeds += d.needs;
                 sumWants += d.wants;
                 sumEFAdded += d.totalEFAdded;
+                sumEFWithdrawn += d.manualEFOut;
                 sumDebtPaid += d.debtPaid;
                 sumLTSAdded += d.totalLTSAdded;
+                sumLTSWithdrawn += d.manualLTSOut;
 
                 lastEF = d.efClosingBalance;
                 lastDebt = d.debtClosingBalance;
                 lastLTS = d.ltsClosingBalance;
 
-                const isSelected = (idx + 1) === Number(document.getElementById('global-month').value);
+                const isSelected = (idx + 1) === selectedMonth;
 
                 return `
                     <tr class="${isSelected ? 'bg-emerald-50/70 font-bold' : 'hover:bg-slate-50'}">
@@ -2358,28 +3639,39 @@ appTitle: 'Votre argent aujourd’hui façonne votre avenir de demain',         
                         <td class="py-2.5 px-3 text-emerald-700 font-bold">${formatNumber(d.income)}</td>
                         <td class="py-2.5 px-3 text-slate-700">${formatNumber(d.needs)}</td>
                         <td class="py-2.5 px-3 text-slate-700">${formatNumber(d.wants)}</td>
-                        <td class="py-2.5 px-3 text-teal-700 font-bold">+${formatNumber(d.totalEFAdded)}</td>
+                        <td class="py-2.5 px-3 text-slate-500">${formatNumber(d.efOpeningBalance)}</td>
+                        <td class="py-2.5 px-3 text-teal-700 font-bold">${formatNumber(d.totalEFAdded)}</td>
+                        <td class="annual-withdrawal-col hidden py-2.5 px-3 text-rose-700 font-bold">${formatNumber(d.manualEFOut)}</td>
                         <td class="py-2.5 px-3 bg-forest-50/60 font-extrabold text-forest-900">${formatNumber(d.efClosingBalance)}</td>
+                        <td class="py-2.5 px-3 text-slate-500">${formatNumber(d.debtOpeningBalance)}</td>
                         <td class="py-2.5 px-3 text-amber-700 font-bold">${formatNumber(d.debtPaid)}</td>
                         <td class="py-2.5 px-3 bg-amber-50/40 font-extrabold text-amber-900">${formatNumber(d.debtClosingBalance)}</td>
-                        <td class="py-2.5 px-3 text-indigo-700 font-bold">+${formatNumber(d.totalLTSAdded)}</td>
+                        <td class="py-2.5 px-3 text-slate-500">${formatNumber(d.ltsOpeningBalance)}</td>
+                        <td class="py-2.5 px-3 text-indigo-700 font-bold">${formatNumber(d.totalLTSAdded)}</td>
+                        <td class="annual-withdrawal-col hidden py-2.5 px-3 text-rose-700 font-bold">${formatNumber(d.manualLTSOut)}</td>
                         <td class="py-2.5 px-3 bg-indigo-50/40 font-extrabold text-indigo-900">${formatNumber(d.ltsClosingBalance)}</td>
                     </tr>
                 `;
             }).join('');
 
-            document.getElementById('annual-table-body').innerHTML = rowsHtml;
-            document.getElementById('annual-table-foot').innerHTML = `
+            __safeEl('annual-table-body').innerHTML = rowsHtml;
+            // Footer: the year opens with the previous year's closing balance and closes with December's balance
+            __safeEl('annual-table-foot').innerHTML = `
                 <tr>
                     <td class="py-3 px-3">${tr.thTotalRow}</td>
                     <td class="py-3 px-3 text-emerald-800">${formatNumber(sumIncome)}</td>
                     <td class="py-3 px-3">${formatNumber(sumNeeds)}</td>
                     <td class="py-3 px-3">${formatNumber(sumWants)}</td>
-                    <td class="py-3 px-3 text-teal-800">+${formatNumber(sumEFAdded)}</td>
+                    <td class="py-3 px-3 text-slate-600">${formatNumber(yearEFOpen)}</td>
+                    <td class="py-3 px-3 text-teal-800">${formatNumber(sumEFAdded)}</td>
+                    <td class="annual-withdrawal-col hidden py-3 px-3 text-rose-800">${formatNumber(sumEFWithdrawn)}</td>
                     <td class="py-3 px-3 text-forest-900">${formatNumber(lastEF)}</td>
+                    <td class="py-3 px-3 text-slate-600">${formatNumber(yearDebtOpen)}</td>
                     <td class="py-3 px-3 text-amber-800">${formatNumber(sumDebtPaid)}</td>
                     <td class="py-3 px-3 text-amber-900">${formatNumber(lastDebt)}</td>
-                    <td class="py-3 px-3 text-indigo-800">+${formatNumber(sumLTSAdded)}</td>
+                    <td class="py-3 px-3 text-slate-600">${formatNumber(yearLTSOpen)}</td>
+                    <td class="py-3 px-3 text-indigo-800">${formatNumber(sumLTSAdded)}</td>
+                    <td class="annual-withdrawal-col hidden py-3 px-3 text-rose-800">${formatNumber(sumLTSWithdrawn)}</td>
                     <td class="py-3 px-3 text-indigo-900">${formatNumber(lastLTS)}</td>
                 </tr>
             `;
@@ -2480,7 +3772,7 @@ appTitle: 'Votre argent aujourd’hui façonne votre avenir de demain',         
                             return found ? { ...def, pct: Number(found.pct) || 0 } : { ...def };
                         });
                     }
-                    state.transactions = imported.transactions;
+                    state.transactions = sanitizeTransactions(imported.transactions);
                     saveState();
                     applyTranslations();
                     populateSettingsInputs();
@@ -2498,6 +3790,10 @@ appTitle: 'Votre argent aujourd’hui façonne votre avenir de demain',         
 
         // --- 11. NAVIGATION & TOASTS ---
         function switchTab(tabName) {
+            document.querySelectorAll('.kanz-bottom-nav button').forEach(b => b.classList.remove('active'));
+            const bottomActive = document.getElementById('kanz-bottom-' + tabName);
+            if (bottomActive) bottomActive.classList.add('active');
+
             document.querySelectorAll('.tab-content').forEach(sec => sec.classList.add('hidden'));
             document.getElementById(`tab-${tabName}`).classList.remove('hidden');
 
@@ -2508,6 +3804,14 @@ appTitle: 'Votre argent aujourd’hui façonne votre avenir de demain',         
             activeBtn.className = 'tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition flex items-center gap-2 bg-white text-forest-900 shadow-sm';
 
             if (tabName === 'dashboard') refreshAll();
+            if (tabName === 'journal') {
+                populateTransactionCategories();
+                const categorySelect = document.getElementById('tx-category');
+                if (categorySelect) {
+                    categorySelect.disabled = false;
+                    categorySelect.style.pointerEvents = 'auto';
+                }
+            }
         }
 
         function showToast(message, type = 'success') {
@@ -2552,7 +3856,10 @@ appTitle: 'Votre argent aujourd’hui façonne votre avenir de demain',         
             const yyyy = now.getFullYear();
             const mm = String(now.getMonth() + 1).padStart(2, '0');
             const dd = String(now.getDate()).padStart(2, '0');
-            document.getElementById('tx-date').value = `${yyyy}-${mm}-${dd}`;
+            initBritishDateInput('tx-date'); initBritishDateInput('qa-date');
+            initBritishDateInput('statement-date-from'); initBritishDateInput('statement-date-to');
+            setDateField('tx-date', `${yyyy}-${mm}-${dd}`);
+            setDateField('qa-date', `${yyyy}-${mm}-${dd}`);
 
             applyTranslations();
             syncCurrencySelectors();
@@ -2562,5 +3869,141 @@ appTitle: 'Votre argent aujourd’hui façonne votre avenir de demain',         
             refreshAll();
         });
     </script>
+
+    <nav id="kanz-bottom-nav" class="kanz-bottom-nav no-print" aria-label="التنقل الرئيسي">
+        <button type="button" onclick="switchTab('settings')" id="kanz-bottom-settings"><i class="fa-solid fa-user-gear"></i><span id="kanz-bn-settings">الإعدادات</span></button>
+        <button type="button" onclick="switchTab('annual')" id="kanz-bottom-annual"><i class="fa-solid fa-chart-column"></i><span id="kanz-bn-annual">السنوية</span></button>
+        <button type="button" class="kanz-bottom-home active" onclick="switchTab('dashboard')" id="kanz-bottom-dashboard"><span class="kanz-bottom-logo"><img src="images/img2.webp" alt="KANZ emblem"><b>KANZ</b></span><span id="kanz-bn-dashboard">الرئيسية</span></button>
+        <button type="button" onclick="switchTab('journal')" id="kanz-bottom-journal"><i class="fa-solid fa-arrow-right-arrow-left"></i><span id="kanz-bn-journal">العمليات</span></button>
+        <button type="button" onclick="switchTab('statement')" id="kanz-bottom-statement"><i class="fa-solid fa-file-invoice"></i><span id="kanz-bn-statement">كشف الحساب</span></button>
+    </nav>
+
+<script id="kanz-square-home-navigation">
+function showKanzFundDetail(kind){
+    window.kanzActiveFundDetailKind = kind;
+    const menu=document.getElementById('kanz-home-menu');
+    const detail=document.getElementById('kanz-fund-detail');
+    const grid=document.getElementById('kanz-all-fund-cards');
+    if(!menu||!detail||!grid)return;
+    menu.hidden=true; detail.hidden=false;
+    const titles={
+      ar:{emergency:'صندوق الطوارئ',debt:'صندوق الديون',saving:'الادخار طويل الأجل',all:'تفاصيل الصناديق'},
+      fr:{emergency:'Fonds d’urgence',debt:'Fonds des dettes',saving:'Épargne à long terme',all:'Détails des fonds'},
+      en:{emergency:'Emergency Fund',debt:'Debt Fund',saving:'Long-term Savings',all:'Fund Details'}
+    };
+    const lang=(state && state.settings && state.settings.lang) || 'ar';
+    const title=document.getElementById('kanz-detail-title');
+    if(title) title.textContent=(titles[lang]||titles.ar)[kind] || (titles[lang]||titles.ar).all;
+    if(kind==='emergency'||kind==='saving') addKanzFundWithdrawButtons(kind);
+    const cards=[...grid.children];
+    cards.forEach((card,i)=>{card.style.display=(kind==='emergency'?i===0:kind==='debt'?i===1:i===2)?'flex':'none';});
+    window.scrollTo({top:0,behavior:'smooth'});
+}
+function hideKanzFundDetail(){
+    window.kanzActiveFundDetailKind = null;
+    const menu=document.getElementById('kanz-home-menu');
+    const detail=document.getElementById('kanz-fund-detail');
+    const grid=document.getElementById('kanz-all-fund-cards');
+    if(menu)menu.hidden=false;
+    if(detail)detail.hidden=true;
+    if(grid)[...grid.children].forEach(card=>card.style.display='');
+    window.scrollTo({top:0,behavior:'smooth'});
+}
+</script>
+
+
+<script id="kanz-fund-detail-withdraw-buttons-v9">
+function addKanzFundWithdrawButtons(kind){
+    const cards=document.querySelectorAll('#kanz-all-fund-cards > div');
+    const index=kind==='emergency'?0:(kind==='saving'?2:-1);
+    if(index<0 || !cards[index]) return;
+    const card=cards[index];
+    let btn=card.querySelector('.kanz-fund-withdraw-action');
+    if(!btn){
+        btn=document.createElement('button');
+        btn.type='button';
+        btn.className='kanz-fund-withdraw-action';
+        btn.addEventListener('click',()=>openQuickActionModal(kind==='emergency'?'ef_withdraw':'lts_withdraw'));
+        card.appendChild(btn);
+    }
+    const lang=(state && state.settings && state.settings.lang) || 'ar';
+    const labels={
+      ar:{emergency:'سحب من صندوق الطوارئ',saving:'سحب من الادخار طويل الأجل'},
+      fr:{emergency:'Retirer du fonds d’urgence',saving:'Retirer de l’épargne à long terme'},
+      en:{emergency:'Withdraw from Emergency Fund',saving:'Withdraw from Long-term Savings'}
+    };
+    const words=labels[lang]||labels.ar;
+    btn.innerHTML=kind==='emergency'
+      ? `<i class="fa-solid fa-arrow-up-from-bracket"></i><span>${words.emergency}</span>`
+      : `<i class="fa-solid fa-arrow-up-from-bracket"></i><span>${words.saving}</span>`;
+}
+</script>
+
+
+<style id="kanz-home-heading-spacing-v14">
+/* Add a little breathing room between the green controls strip and the welcome section. */
+#tab-dashboard > #kanz-home-menu {
+    margin-top: 14px !important;
+}
+</style>
+
+<style id="kanz-masthead-right-logo-centered-copy-v15">
+/* Three-part luxury masthead: reserved balance/QR space on the left,
+   centered brand copy, and the emblem on the right. */
+.kanz-luxury-masthead{
+  display:grid!important;
+  grid-template-columns:minmax(110px,1fr) minmax(220px,1.25fr) minmax(90px,1fr)!important;
+  grid-template-areas:"reserve copy emblem"!important;
+  align-items:center!important;
+  justify-items:center!important;
+  gap:12px!important;
+}
+.kanz-masthead-reserved{grid-area:reserve;width:100%;min-height:72px}
+.kanz-masthead-copy{
+  grid-area:copy!important;
+  width:100%!important;
+  text-align:center!important;
+  justify-self:center!important;
+}
+.kanz-masthead-name{text-align:center!important}
+.kanz-masthead-ar,.kanz-masthead-en{
+  text-align:center!important;
+  margin-inline:auto!important;
+}
+.kanz-masthead-emblem{
+  grid-area:emblem!important;
+  justify-self:end!important;
+  margin-inline-end:clamp(8px,2vw,28px)!important;
+}
+@media(max-width:640px){
+  .kanz-luxury-masthead{
+    grid-template-columns:minmax(48px,.7fr) minmax(150px,1.5fr) minmax(62px,.8fr)!important;
+    gap:5px!important;
+    padding:7px 7px!important;
+    min-height:82px!important;
+  }
+  .kanz-masthead-reserved{min-height:54px}
+  .kanz-masthead-emblem{
+    width:58px!important;height:58px!important;flex-basis:58px!important;
+    border-radius:15px!important;margin-inline-end:4px!important;
+  }
+  .kanz-masthead-emblem img{width:52px!important;height:52px!important}
+  .kanz-masthead-name{font-size:21px!important;letter-spacing:.16em!important}
+  .kanz-masthead-ar{font-size:12px!important;line-height:1.35!important;margin-top:4px!important}
+  .kanz-masthead-en{font-size:6px!important;letter-spacing:.035em!important;margin-top:3px!important}
+}
+@media(max-width:370px){
+  .kanz-luxury-masthead{
+    grid-template-columns:minmax(35px,.55fr) minmax(140px,1.7fr) minmax(54px,.7fr)!important;
+    gap:3px!important;
+  }
+  .kanz-masthead-emblem{width:51px!important;height:51px!important;flex-basis:51px!important}
+  .kanz-masthead-emblem img{width:46px!important;height:46px!important}
+  .kanz-masthead-name{font-size:19px!important}
+  .kanz-masthead-ar{font-size:11px!important}
+  .kanz-masthead-en{font-size:5.5px!important}
+}
+</style>
+
 </body>
 </html>
